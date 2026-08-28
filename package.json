@@ -1,6 +1,6 @@
 {
 	"name": "subtui",
-	"module": "src/index.tsx",
+	"module": "./index.tsx",
 	"type": "module",
 	"private": true,
 	"devDependencies": {
