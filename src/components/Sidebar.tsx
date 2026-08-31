@@ -1,12 +1,30 @@
-import { focus, SECTIONS, section } from "@/state/navigation.ts";
+import { components, SECTIONS, section } from "@/state/navigation.ts";
+import { theme } from "@/themes/themes.ts";
+
+const sidebar = components.sidebar;
 
 export const Sidebar = () => (
-	<box border padding={1} title="Library" width={24}>
+	<box
+		border
+		borderColor={sidebar.isFocused() ? theme.borderFocused : theme.border}
+		titleColor={sidebar.isFocused() ? theme.titleFocused : theme.title}
+		padding={1}
+		title="Library"
+		width={24}
+	>
 		<select
-			focused={focus() === "sidebar"}
+			focused={sidebar.isFocused()}
 			width="100%"
 			flexGrow={1}
 			showDescription={false}
+			backgroundColor={theme.bg}
+			focusedBackgroundColor={theme.bg}
+			textColor={theme.fg}
+			focusedTextColor={theme.fg}
+			selectedBackgroundColor={
+				sidebar.isFocused() ? theme.selectionBg : theme.selectionBgInactive
+			}
+			selectedTextColor={theme.selectionFg}
 			options={SECTIONS.map((key) => ({
 				name: section(key).getName(),
 				description: section(key).getDescription(),

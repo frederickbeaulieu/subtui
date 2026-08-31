@@ -31,12 +31,15 @@ const SONG_TAB_REGISTRY = {
 	{ name: string; description: string; fetch: () => Promise<Child[]> }
 >;
 
-export type SongTab = keyof typeof SONG_TAB_REGISTRY;
+type SongTab = keyof typeof SONG_TAB_REGISTRY;
 
-export const SONG_TABS = Object.keys(SONG_TAB_REGISTRY) as SongTab[];
+const SONG_TABS = Object.keys(SONG_TAB_REGISTRY) as SongTab[];
 
-export const songTab = (key: SongTab) => ({
+const songTab = (key: SongTab) => ({
 	getName: () => SONG_TAB_REGISTRY[key].name,
 	getDescription: () => SONG_TAB_REGISTRY[key].description,
 	getSongs: () => SONG_TAB_REGISTRY[key].fetch(),
 });
+
+export type { SongTab };
+export { SONG_TABS, songTab };

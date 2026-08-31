@@ -2,8 +2,9 @@ import { useKeyboard } from "@opentui/solid";
 
 import { Sidebar } from "@/components/Sidebar.tsx";
 import { SongPane } from "@/components/SongPane.tsx";
-import { setFocus, setSongsTab, songsTab } from "@/state/navigation.ts";
+import { components, setSongsTab, songsTab } from "@/state/navigation.ts";
 import { SONG_TABS } from "@/subsonic/song.ts";
+import { theme } from "@/themes/themes.ts";
 
 export const Browser = () => {
 	useKeyboard((key) => {
@@ -18,12 +19,12 @@ export const Browser = () => {
 			const index = SONG_TABS.indexOf(songsTab());
 			setSongsTab(SONG_TABS[(index + 1) % SONG_TABS.length] ?? "random");
 		}
-		if (key.ctrl && key.name === "h") setFocus("sidebar");
-		if (key.ctrl && key.name === "l") setFocus("pane");
+		if (key.ctrl && key.name === "h") components.sidebar.set();
+		if (key.ctrl && key.name === "l") components.pane.set();
 	});
 
 	return (
-		<box flexDirection="row" gap={1} height="100%">
+		<box flexDirection="row" gap={1} height="100%" backgroundColor={theme.bg}>
 			<Sidebar />
 			<SongPane />
 		</box>

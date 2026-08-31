@@ -2,10 +2,13 @@ import { createEffect, createSignal } from "solid-js";
 import type { Child } from "subsonic-api";
 
 import { SongList } from "@/components/SongList.tsx";
-import { focus, setSongsTab, songsTab } from "@/state/navigation.ts";
+import { components, setSongsTab, songsTab } from "@/state/navigation.ts";
 import { SONG_TABS, songTab } from "@/subsonic/song.ts";
+import { theme } from "@/themes/themes.ts";
 
 let tabsRef: { setSelectedIndex: (index: number) => void } | undefined;
+
+const pane = components.pane;
 
 export const SongPane = () => {
 	const [songs, setSongs] = createSignal<Child[]>([]);
@@ -31,7 +34,14 @@ export const SongPane = () => {
 	});
 
 	return (
-		<box border padding={1} title="Songs" flexGrow={1}>
+		<box
+			border
+			borderColor={pane.isFocused() ? theme.borderFocused : theme.border}
+			titleColor={pane.isFocused() ? theme.titleFocused : theme.title}
+			padding={1}
+			title="Songs"
+			flexGrow={1}
+		>
 			<tab_select
 				ref={(el) => {
 					tabsRef = el;
@@ -40,6 +50,15 @@ export const SongPane = () => {
 				tabWidth={12}
 				showDescription={false}
 				showUnderline={false}
+				backgroundColor={theme.bg}
+				textColor={theme.muted}
+				selectedBackgroundColor={
+					pane.isFocused() ? theme.tabActiveBg : theme.tabActiveBgInactive
+				}
+				selectedTextColor={
+					pane.isFocused() ? theme.tabActiveFg : theme.tabActiveFgInactive
+				}
+				selectedDescriptionColor={theme.muted}
 				options={SONG_TABS.map((key) => ({
 					tab: key,
 					name: songTab(key).getName(),
@@ -48,11 +67,11 @@ export const SongPane = () => {
 				onChange={(index) => setSongsTab(SONG_TABS[index] ?? "random")}
 			/>
 			{error() ? (
-				<text fg="red">{error()}</text>
+				<text fg={theme.error}>{error()}</text>
 			) : songs().length === 0 ? (
-				<text fg="#888">Loading…</text>
+				<text fg={theme.muted}>Loading…</text>
 			) : (
-				<SongList songs={songs()} focused={focus() === "pane"} />
+				<SongList songs={songs()} focused={pane.isFocused()} />
 			)}
 		</box>
 	);

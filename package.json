@@ -14,6 +14,7 @@
 	},
 	"dependencies": {
 		"@opentui/solid": "^0.5.9",
+		"culori": "^4.0.2",
 		"solid-js": "1.9.12",
 		"subsonic-api": "^3.3.1"
 	}

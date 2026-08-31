@@ -9,20 +9,32 @@ const SECTION_REGISTRY = {
 	genres: { name: "Genres" },
 } as const;
 
+const COMPONENTS = {
+	sidebar: { name: "Sidebar" },
+	pane: { name: "Pane" },
+} as const;
+
 type Section = keyof typeof SECTION_REGISTRY;
-
-export const SECTIONS = Object.keys(SECTION_REGISTRY) as Section[];
-
-export const section = (key: Section) => ({
-	getName: () => SECTION_REGISTRY[key].name,
-	getDescription: () => "",
-});
-
-const FOCUS = ["sidebar", "pane"] as const;
-
-type Focus = (typeof FOCUS)[number];
+type Focus = keyof typeof COMPONENTS;
 
 const [songsTab, setSongsTab] = createSignal<SongTab>("random");
 const [focus, setFocus] = createSignal<Focus>("pane");
 
-export { focus, setFocus, setSongsTab, songsTab };
+const section = (key: Section) => ({
+	getName: () => SECTION_REGISTRY[key].name,
+	getDescription: () => "",
+});
+
+const component = (key: Focus) => ({
+	getName: () => COMPONENTS[key].name,
+	isFocused: () => focus() === key,
+	set: () => setFocus(key),
+});
+
+const SECTIONS = Object.keys(SECTION_REGISTRY) as Section[];
+
+const components = Object.fromEntries(
+	Object.keys(COMPONENTS).map((key) => [key, component(key as Focus)]),
+) as { [K in Focus]: ReturnType<typeof component> };
+
+export { components, SECTIONS, section, setSongsTab, songsTab };
