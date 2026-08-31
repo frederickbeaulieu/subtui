@@ -1,12 +1,13 @@
 import { createSignal } from "solid-js";
 
+import { translate } from "@/i18n/i18n.ts";
 import type { SongTab } from "@/subsonic/song.ts";
 
 const SECTION_REGISTRY = {
-	songs: { name: "Songs" },
-	albums: { name: "Albums" },
-	artists: { name: "Artists" },
-	genres: { name: "Genres" },
+	songs: { name: "sections.songs.name" },
+	albums: { name: "sections.albums.name" },
+	artists: { name: "sections.artists.name" },
+	genres: { name: "sections.genres.name" },
 } as const;
 
 const COMPONENTS = {
@@ -21,7 +22,7 @@ const [songsTab, setSongsTab] = createSignal<SongTab>("random");
 const [focus, setFocus] = createSignal<Focus>("pane");
 
 const section = (key: Section) => ({
-	getName: () => SECTION_REGISTRY[key].name,
+	getName: () => translate(SECTION_REGISTRY[key].name),
 	getDescription: () => "",
 });
 

@@ -1,22 +1,23 @@
 import type { Child } from "subsonic-api";
-
+import type { MessageKey } from "@/i18n/i18n.ts";
+import { translate } from "@/i18n/i18n.ts";
 import { songQuery } from "@/state/filters.ts";
 import { api } from "@/subsonic/api.ts";
 
 const SONG_TAB_REGISTRY = {
 	random: {
-		name: "Random",
-		description: "Random songs",
+		name: "tabs.random.name",
+		description: "tabs.random.description",
 		fetch: async () => (await api.getRandomSongs()).randomSongs.song ?? [],
 	},
 	starred: {
-		name: "Starred",
-		description: "Starred songs",
+		name: "tabs.starred.name",
+		description: "tabs.starred.description",
 		fetch: async () => (await api.getStarred2()).starred2.song ?? [],
 	},
 	search: {
-		name: "Search",
-		description: "Search",
+		name: "tabs.search.name",
+		description: "tabs.search.description",
 		fetch: async () =>
 			(
 				await api.search3({
@@ -28,7 +29,7 @@ const SONG_TAB_REGISTRY = {
 	},
 } satisfies Record<
 	string,
-	{ name: string; description: string; fetch: () => Promise<Child[]> }
+	{ name: MessageKey; description: MessageKey; fetch: () => Promise<Child[]> }
 >;
 
 type SongTab = keyof typeof SONG_TAB_REGISTRY;
@@ -36,8 +37,8 @@ type SongTab = keyof typeof SONG_TAB_REGISTRY;
 const SONG_TABS = Object.keys(SONG_TAB_REGISTRY) as SongTab[];
 
 const songTab = (key: SongTab) => ({
-	getName: () => SONG_TAB_REGISTRY[key].name,
-	getDescription: () => SONG_TAB_REGISTRY[key].description,
+	getName: () => translate(SONG_TAB_REGISTRY[key].name),
+	getDescription: () => translate(SONG_TAB_REGISTRY[key].description),
 	getSongs: () => SONG_TAB_REGISTRY[key].fetch(),
 });
 

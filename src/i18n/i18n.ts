@@ -1,0 +1,22 @@
+import * as i18n from "@solid-primitives/i18n";
+
+import { LOCALE } from "@/config/config.ts";
+import { dict as en } from "@/i18n/en.ts";
+import { dict as fr } from "@/i18n/fr.ts";
+
+const dictionaries = { en, fr };
+type Locale = keyof typeof dictionaries;
+
+const normalizeLocale = (raw: string): Locale =>
+	raw.toLowerCase().startsWith("fr") ? "fr" : "en";
+
+const locale: Locale = normalizeLocale(LOCALE);
+
+const dict = i18n.flatten(dictionaries[locale]);
+
+const translate = i18n.translator(() => dict, i18n.resolveTemplate);
+
+type MessageKey = keyof typeof dict;
+
+export type { MessageKey };
+export { translate };

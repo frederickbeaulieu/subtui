@@ -2,6 +2,7 @@ import { createEffect, createSignal } from "solid-js";
 import type { Child } from "subsonic-api";
 
 import { SongList } from "@/components/SongList.tsx";
+import { translate } from "@/i18n/i18n.ts";
 import { components, setSongsTab, songsTab } from "@/state/navigation.ts";
 import { SONG_TABS, songTab } from "@/subsonic/song.ts";
 import { theme } from "@/themes/themes.ts";
@@ -39,7 +40,7 @@ export const SongPane = () => {
 			borderColor={pane.isFocused() ? theme.borderFocused : theme.border}
 			titleColor={pane.isFocused() ? theme.titleFocused : theme.title}
 			padding={1}
-			title="Songs"
+			title={translate("app.paneTitle")}
 			flexGrow={1}
 		>
 			<tab_select
@@ -69,7 +70,7 @@ export const SongPane = () => {
 			{error() ? (
 				<text fg={theme.error}>{error()}</text>
 			) : songs().length === 0 ? (
-				<text fg={theme.muted}>Loading…</text>
+				<text fg={theme.muted}>{translate("app.loading")}</text>
 			) : (
 				<SongList songs={songs()} focused={pane.isFocused()} />
 			)}

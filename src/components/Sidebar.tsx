@@ -1,3 +1,4 @@
+import { translate } from "@/i18n/i18n.ts";
 import { components, SECTIONS, section } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -9,7 +10,7 @@ export const Sidebar = () => (
 		borderColor={sidebar.isFocused() ? theme.borderFocused : theme.border}
 		titleColor={sidebar.isFocused() ? theme.titleFocused : theme.title}
 		padding={1}
-		title="Library"
+		title={translate("app.sidebarTitle")}
 		width={24}
 	>
 		<select

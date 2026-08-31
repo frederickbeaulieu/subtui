@@ -5,7 +5,6 @@
 		"jsxImportSource": "@opentui/solid",
 
 		// Import prath
-		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./src/*"]
 		},
