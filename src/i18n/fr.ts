@@ -5,7 +5,6 @@ type Dict = typeof en;
 export const dict: Dict = {
 	app: {
 		sidebarTitle: "Bibliothèque",
-		paneTitle: "Chansons",
 		loading: "Chargement…",
 	},
 	sections: {
@@ -13,11 +12,24 @@ export const dict: Dict = {
 		albums: { name: "Albums" },
 		artists: { name: "Artistes" },
 		genres: { name: "Genres" },
+		years: { name: "Années" },
 	},
 	tabs: {
 		random: { name: "Aléatoire", description: "Chansons aléatoires" },
 		starred: { name: "Favoris", description: "Chansons favorites" },
 		search: { name: "Recherche", description: "Recherche" },
+		albums: {
+			all: { name: "Tous", description: "Tous les albums" },
+			newest: { name: "Nouveautés", description: "Albums récemment ajoutés" },
+			recentlyPlayed: {
+				name: "Récemment écoutés",
+				description: "Albums récemment écoutés",
+			},
+			topRated: { name: "Mieux notés", description: "Albums les mieux notés" },
+			starred: { name: "Favoris", description: "Albums favoris" },
+			random: { name: "Aléatoire", description: "Albums aléatoires" },
+			search: { name: "Recherche", description: "Recherche" },
+		},
 	},
 	songs: {
 		unknownArtist: "Inconnu",

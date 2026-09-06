@@ -1,24 +1,18 @@
 import { useKeyboard } from "@opentui/solid";
 
+import { AlbumPane, cycleAlbumTab } from "@/components/AlbumPane.tsx";
 import { Sidebar } from "@/components/Sidebar.tsx";
-import { SongPane } from "@/components/SongPane.tsx";
-import { components, setSongsTab, songsTab } from "@/state/navigation.ts";
-import { SONG_TABS } from "@/subsonic/song.ts";
+import { cycleSongTab, SongPane } from "@/components/SongPane.tsx";
+import { activeSection, components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
+
+const cycleTab = (delta: number) =>
+	activeSection() === "albums" ? cycleAlbumTab(delta) : cycleSongTab(delta);
 
 export const Browser = () => {
 	useKeyboard((key) => {
-		if (key.shift && key.name === "h") {
-			const index = SONG_TABS.indexOf(songsTab());
-			setSongsTab(
-				SONG_TABS[(index - 1 + SONG_TABS.length) % SONG_TABS.length] ??
-					"random",
-			);
-		}
-		if (key.shift && key.name === "l") {
-			const index = SONG_TABS.indexOf(songsTab());
-			setSongsTab(SONG_TABS[(index + 1) % SONG_TABS.length] ?? "random");
-		}
+		if (key.shift && key.name === "h") cycleTab(-1);
+		if (key.shift && key.name === "l") cycleTab(1);
 		if (key.ctrl && key.name === "h") components.sidebar.set();
 		if (key.ctrl && key.name === "l") components.pane.set();
 	});
@@ -26,7 +20,7 @@ export const Browser = () => {
 	return (
 		<box flexDirection="row" gap={1} height="100%" backgroundColor={theme.bg}>
 			<Sidebar />
-			<SongPane />
+			{activeSection() === "albums" ? <AlbumPane /> : <SongPane />}
 		</box>
 	);
 };

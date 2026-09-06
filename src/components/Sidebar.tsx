@@ -1,5 +1,10 @@
 import { translate } from "@/i18n/i18n.ts";
-import { components, SECTIONS, section } from "@/state/navigation.ts";
+import {
+	components,
+	SECTIONS,
+	section,
+	setActiveSection,
+} from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
 const sidebar = components.sidebar;
@@ -30,6 +35,7 @@ export const Sidebar = () => (
 				name: section(key).getName(),
 				description: section(key).getDescription(),
 			}))}
+			onChange={(index) => setActiveSection(SECTIONS[index] ?? "songs")}
 			keyBindings={[
 				{ name: "j", action: "move-down" },
 				{ name: "k", action: "move-up" },
