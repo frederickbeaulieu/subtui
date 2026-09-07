@@ -5,6 +5,7 @@ import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
 const SECTION_REGISTRY = {
+	home: { name: "sections.home.name" },
 	songs: { name: "sections.songs.name" },
 	albums: { name: "sections.albums.name" },
 	artists: { name: "sections.artists.name" },
@@ -16,7 +17,7 @@ type Section = keyof typeof SECTION_REGISTRY;
 
 const SECTIONS = Object.keys(SECTION_REGISTRY) as Section[];
 
-const [activeSection, setActiveSection] = createSignal<Section>("songs");
+const [activeSection, setActiveSection] = createSignal<Section>("home");
 
 const sidebar = components.sidebar;
 
@@ -46,7 +47,7 @@ export const Sidebar = () => (
 				name: translate(SECTION_REGISTRY[key].name),
 				description: "",
 			}))}
-			onChange={(index) => setActiveSection(SECTIONS[index] ?? "songs")}
+			onChange={(index) => setActiveSection(SECTIONS[index] ?? "home")}
 			keyBindings={[
 				{ name: "j", action: "move-down" },
 				{ name: "k", action: "move-up" },
@@ -57,4 +58,5 @@ export const Sidebar = () => (
 	</box>
 );
 
+export type { Section };
 export { activeSection };

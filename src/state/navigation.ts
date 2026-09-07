@@ -7,7 +7,7 @@ const COMPONENTS = {
 
 type Focus = keyof typeof COMPONENTS;
 
-const [focus, setFocus] = createSignal<Focus>("pane");
+const [focus, setFocus] = createSignal<Focus>("sidebar");
 
 const component = (key: Focus) => ({
 	getName: () => COMPONENTS[key].name,

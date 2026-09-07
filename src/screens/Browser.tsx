@@ -1,13 +1,23 @@
 import { useKeyboard } from "@opentui/solid";
+import { type Component, Show } from "solid-js";
 
 import { AlbumPane, cycleAlbumTab } from "@/components/AlbumPane.tsx";
-import { activeSection, Sidebar } from "@/components/Sidebar.tsx";
+import { activeSection, type Section, Sidebar } from "@/components/Sidebar.tsx";
 import { cycleSongTab, SongPane } from "@/components/SongPane.tsx";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
-const cycleTab = (delta: number) =>
-	activeSection() === "albums" ? cycleAlbumTab(delta) : cycleSongTab(delta);
+type Pane = {
+	component: Component;
+	cycleTab: (delta: number) => void;
+};
+
+const PANES: Partial<Record<Section, Pane>> = {
+	songs: { component: SongPane, cycleTab: cycleSongTab },
+	albums: { component: AlbumPane, cycleTab: cycleAlbumTab },
+};
+
+const cycleTab = (delta: number) => PANES[activeSection()]?.cycleTab(delta);
 
 export const Browser = () => {
 	useKeyboard((key) => {
@@ -20,7 +30,9 @@ export const Browser = () => {
 	return (
 		<box flexDirection="row" gap={1} height="100%" backgroundColor={theme.bg}>
 			<Sidebar />
-			{activeSection() === "albums" ? <AlbumPane /> : <SongPane />}
+			<Show when={PANES[activeSection()]} keyed>
+				{(pane: Pane) => <pane.component />}
+			</Show>
 		</box>
 	);
 };
