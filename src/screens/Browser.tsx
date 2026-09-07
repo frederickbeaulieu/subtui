@@ -1,9 +1,9 @@
 import { useKeyboard } from "@opentui/solid";
 
 import { AlbumPane, cycleAlbumTab } from "@/components/AlbumPane.tsx";
-import { Sidebar } from "@/components/Sidebar.tsx";
+import { activeSection, Sidebar } from "@/components/Sidebar.tsx";
 import { cycleSongTab, SongPane } from "@/components/SongPane.tsx";
-import { activeSection, components } from "@/state/navigation.ts";
+import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
 const cycleTab = (delta: number) =>

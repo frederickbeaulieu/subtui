@@ -1,11 +1,22 @@
+import { createSignal } from "solid-js";
+import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
-import {
-	components,
-	SECTIONS,
-	section,
-	setActiveSection,
-} from "@/state/navigation.ts";
+import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
+
+const SECTION_REGISTRY = {
+	songs: { name: "sections.songs.name" },
+	albums: { name: "sections.albums.name" },
+	artists: { name: "sections.artists.name" },
+	genres: { name: "sections.genres.name" },
+	years: { name: "sections.years.name" },
+} satisfies Record<string, { name: MessageKey }>;
+
+type Section = keyof typeof SECTION_REGISTRY;
+
+const SECTIONS = Object.keys(SECTION_REGISTRY) as Section[];
+
+const [activeSection, setActiveSection] = createSignal<Section>("songs");
 
 const sidebar = components.sidebar;
 
@@ -32,8 +43,8 @@ export const Sidebar = () => (
 			}
 			selectedTextColor={theme.selectionFg}
 			options={SECTIONS.map((key) => ({
-				name: section(key).getName(),
-				description: section(key).getDescription(),
+				name: translate(SECTION_REGISTRY[key].name),
+				description: "",
 			}))}
 			onChange={(index) => setActiveSection(SECTIONS[index] ?? "songs")}
 			keyBindings={[
@@ -45,3 +56,5 @@ export const Sidebar = () => (
 		/>
 	</box>
 );
+
+export { activeSection };
