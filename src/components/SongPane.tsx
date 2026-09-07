@@ -60,7 +60,6 @@ export const SongPane = () => (
 		tab={songsTab}
 		setTab={setSongsTab}
 		getName={(key) => translate(SONG_TABS_REGISTRY[key].name)}
-		getDescription={(key) => translate(SONG_TABS_REGISTRY[key].description)}
 		focused={pane.isFocused}
 		load={(key) => SONG_TABS_REGISTRY[key].fetch()}
 		renderList={(songs) => (

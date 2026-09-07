@@ -90,7 +90,6 @@ export const AlbumPane = () => (
 		tab={albumsTab}
 		setTab={setAlbumsTab}
 		getName={(key) => translate(ALBUM_TABS_REGISTRY[key].name)}
-		getDescription={(key) => translate(ALBUM_TABS_REGISTRY[key].description)}
 		focused={pane.isFocused}
 		load={(key) => ALBUM_TABS_REGISTRY[key].fetch()}
 		renderList={(albums) => (
