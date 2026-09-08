@@ -8,6 +8,7 @@ export const dict: Dict = {
 		loading: "Chargement…",
 	},
 	sections: {
+		home: { name: "Acceuil" },
 		songs: { name: "Chansons" },
 		albums: { name: "Albums" },
 		artists: { name: "Artistes" },

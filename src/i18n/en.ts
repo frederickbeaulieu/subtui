@@ -4,6 +4,7 @@ export const dict = {
 		loading: "Loading…",
 	},
 	sections: {
+		home: { name: "Home" },
 		songs: { name: "Songs" },
 		albums: { name: "Albums" },
 		artists: { name: "Artists" },

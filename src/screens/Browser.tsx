@@ -2,12 +2,14 @@ import { useKeyboard } from "@opentui/solid";
 import { type Component, Show } from "solid-js";
 
 import { AlbumPane } from "@/components/AlbumPane.tsx";
+import { HomePane } from "@/components/HomePane.tsx";
 import { activeSection, type Section, Sidebar } from "@/components/Sidebar.tsx";
 import { SongPane } from "@/components/SongPane.tsx";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
 const PANES: Partial<Record<Section, Component>> = {
+	home: HomePane,
 	songs: SongPane,
 	albums: AlbumPane,
 };
