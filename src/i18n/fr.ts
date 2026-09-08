@@ -19,6 +19,13 @@ export const dict: Dict = {
 		random: { name: "Aléatoire", description: "Chansons aléatoires" },
 		starred: { name: "Favoris", description: "Chansons favorites" },
 		search: { name: "Recherche", description: "Recherche" },
+		home: {
+			newest: { name: "Nouveautés", description: "Albums récemment ajoutés" },
+			recentlyPlayed: {
+				name: "Récemment écoutés",
+				description: "Albums récemment écoutés",
+			},
+		},
 		albums: {
 			all: { name: "Tous", description: "Tous les albums" },
 			newest: { name: "Nouveautés", description: "Albums récemment ajoutés" },
