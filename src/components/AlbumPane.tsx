@@ -73,14 +73,6 @@ const ALBUM_TABS = Object.keys(ALBUM_TABS_REGISTRY) as AlbumTab[];
 
 const [albumsTab, setAlbumsTab] = createSignal<AlbumTab>("all");
 
-const cycleAlbumTab = (delta: number) => {
-	const index = ALBUM_TABS.indexOf(albumsTab());
-	setAlbumsTab(
-		ALBUM_TABS[(index + delta + ALBUM_TABS.length) % ALBUM_TABS.length] ??
-			"all",
-	);
-};
-
 const pane = components.pane;
 
 export const AlbumPane = () => (
@@ -97,5 +89,3 @@ export const AlbumPane = () => (
 		)}
 	/>
 );
-
-export { cycleAlbumTab };

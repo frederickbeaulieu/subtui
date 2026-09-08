@@ -1,3 +1,4 @@
+import { useKeyboard } from "@opentui/solid";
 import { type Accessor, createEffect, createSignal, type JSX } from "solid-js";
 
 import { TabBar } from "@/components/TabBar.tsx";
@@ -33,6 +34,18 @@ export const TabbedPane = <K extends string, T>(
 	createEffect(() => {
 		props.tab();
 		void load();
+	});
+
+	const cycleTab = (delta: number) => {
+		const index = props.tabs.indexOf(props.tab());
+		const next =
+			props.tabs[(index + delta + props.tabs.length) % props.tabs.length];
+		if (next !== undefined) props.setTab(next);
+	};
+
+	useKeyboard((key) => {
+		if (key.shift && key.name === "h") cycleTab(-1);
+		if (key.shift && key.name === "l") cycleTab(1);
 	});
 
 	return (

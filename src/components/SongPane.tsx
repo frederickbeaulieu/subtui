@@ -43,14 +43,6 @@ const SONG_TABS = Object.keys(SONG_TABS_REGISTRY) as SongTab[];
 
 const [songsTab, setSongsTab] = createSignal<SongTab>("random");
 
-const cycleSongTab = (delta: number) => {
-	const index = SONG_TABS.indexOf(songsTab());
-	setSongsTab(
-		SONG_TABS[(index + delta + SONG_TABS.length) % SONG_TABS.length] ??
-			"random",
-	);
-};
-
 const pane = components.pane;
 
 export const SongPane = () => (
@@ -67,5 +59,3 @@ export const SongPane = () => (
 		)}
 	/>
 );
-
-export { cycleSongTab };
