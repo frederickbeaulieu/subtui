@@ -41,12 +41,10 @@ const [activeSection, setActiveSection] = createSignal<HomeTab>("newest");
 
 const pane = components.pane;
 
-const cycleSection = (delta: number) => {
+const moveSection = (delta: number) => {
 	const index = HOME_TABS.indexOf(activeSection());
-	setActiveSection(
-		HOME_TABS[(index + delta + HOME_TABS.length) % HOME_TABS.length] ??
-			"newest",
-	);
+	const next = HOME_TABS[index + delta];
+	if (next !== undefined) setActiveSection(next);
 };
 
 const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
@@ -94,8 +92,8 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 export const HomePane = () => {
 	useKeyboard((key) => {
 		if (!pane.isFocused()) return;
-		if (key.name === "j" || key.name === "down") cycleSection(1);
-		if (key.name === "k" || key.name === "up") cycleSection(-1);
+		if (key.name === "j" || key.name === "down") moveSection(1);
+		if (key.name === "k" || key.name === "up") moveSection(-1);
 	});
 
 	return (

@@ -41,8 +41,7 @@ export const TabBar = <K extends string>(props: TabBarProps<K>) => {
 		if (key.name !== "left" && key.name !== "right") return;
 		const delta = key.name === "left" ? -1 : 1;
 		const index = props.tabs.indexOf(props.selected());
-		const next =
-			props.tabs[(index + delta + props.tabs.length) % props.tabs.length];
+		const next = props.tabs[index + delta];
 		if (next !== undefined) props.onSelect(next);
 	});
 

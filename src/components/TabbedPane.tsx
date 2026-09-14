@@ -36,16 +36,15 @@ export const TabbedPane = <K extends string, T>(
 		void load();
 	});
 
-	const cycleTab = (delta: number) => {
+	const moveTab = (delta: number) => {
 		const index = props.tabs.indexOf(props.tab());
-		const next =
-			props.tabs[(index + delta + props.tabs.length) % props.tabs.length];
+		const next = props.tabs[index + delta];
 		if (next !== undefined) props.setTab(next);
 	};
 
 	useKeyboard((key) => {
-		if (key.shift && key.name === "h") cycleTab(-1);
-		if (key.shift && key.name === "l") cycleTab(1);
+		if (key.shift && key.name === "h") moveTab(-1);
+		if (key.shift && key.name === "l") moveTab(1);
 	});
 
 	return (

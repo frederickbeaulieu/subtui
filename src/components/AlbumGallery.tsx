@@ -25,16 +25,15 @@ export const AlbumGallery = (props: Props) => {
 			),
 		);
 
-	const cycle = (delta: number) => {
-		const count = props.albums.length;
-		if (count === 0) return;
-		setSelected((selected() + delta + count) % count);
+	const move = (delta: number) => {
+		const next = selected() + delta;
+		if (next >= 0 && next < props.albums.length) setSelected(next);
 	};
 
 	useKeyboard((key) => {
 		if (!props.focused) return;
-		if (key.name === "left" || key.name === "h") cycle(-1);
-		if (key.name === "right" || key.name === "l") cycle(1);
+		if (key.name === "left" || key.name === "h") move(-1);
+		if (key.name === "right" || key.name === "l") move(1);
 	});
 
 	const offset = createMemo(() =>
