@@ -9,27 +9,39 @@ import { components } from "@/state/navigation.ts";
 import { api } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
+const PAGE_SIZE = 20;
+
 const HOME_TABS_REGISTRY = {
 	newest: {
 		name: "tabs.home.newest.name",
 		description: "tabs.home.newest.description",
-		fetch: async (): Promise<AlbumID3[]> =>
-			(await api.getAlbumList2({ type: "newest", size: 20 })).albumList2
-				.album ?? [],
+		fetch: async (offset: number): Promise<AlbumID3[]> =>
+			(
+				await api.getAlbumList2({
+					type: "newest",
+					size: PAGE_SIZE,
+					offset,
+				})
+			).albumList2.album ?? [],
 	},
 	recentlyPlayed: {
 		name: "tabs.home.recentlyPlayed.name",
 		description: "tabs.home.recentlyPlayed.description",
-		fetch: async (): Promise<AlbumID3[]> =>
-			(await api.getAlbumList2({ type: "recent", size: 20 })).albumList2
-				.album ?? [],
+		fetch: async (offset: number): Promise<AlbumID3[]> =>
+			(
+				await api.getAlbumList2({
+					type: "recent",
+					size: PAGE_SIZE,
+					offset,
+				})
+			).albumList2.album ?? [],
 	},
 } satisfies Record<
 	string,
 	{
 		name: MessageKey;
 		description: MessageKey;
-		fetch: () => Promise<AlbumID3[]>;
+		fetch: (offset: number) => Promise<AlbumID3[]>;
 	}
 >;
 
@@ -48,7 +60,27 @@ const moveSection = (delta: number) => {
 };
 
 const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
-	const [albums] = createResource(() => HOME_TABS_REGISTRY[props.tab].fetch());
+	const [exhausted, setExhausted] = createSignal(false);
+	const [loadingMore, setLoadingMore] = createSignal(false);
+	const [albums, { mutate }] = createResource(async () => {
+		const page = await HOME_TABS_REGISTRY[props.tab].fetch(0);
+		if (page.length < PAGE_SIZE) setExhausted(true);
+		return page;
+	});
+
+	const loadMore = async () => {
+		if (loadingMore()) return;
+		setLoadingMore(true);
+		try {
+			const current = albums() ?? [];
+			const next = await HOME_TABS_REGISTRY[props.tab].fetch(current.length);
+			if (next.length < PAGE_SIZE) setExhausted(true);
+			mutate([...current, ...next]);
+		} finally {
+			setLoadingMore(false);
+		}
+	};
+
 	const active = () => props.active && pane.isFocused();
 
 	return (
@@ -83,6 +115,7 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 				<AlbumGallery
 					albums={albums() ?? []}
 					focused={props.active && pane.isFocused()}
+					onSeeMore={exhausted() ? undefined : () => void loadMore()}
 				/>
 			)}
 		</box>

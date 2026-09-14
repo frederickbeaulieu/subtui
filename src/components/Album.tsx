@@ -10,6 +10,8 @@ const LABEL_WIDTH = 18;
 const COVER_ART_SIZE = 300;
 const ELLIPSIS = "…";
 
+const ALBUM_CELL_HEIGHT = COVER_HEIGHT + 2;
+
 const truncate = (value: string, max: number) =>
 	value.length <= max ? value : `${value.slice(0, max - 1)}${ELLIPSIS}`;
 
@@ -56,4 +58,4 @@ export const Album = (props: Props) => (
 	</box>
 );
 
-export { CELL_WIDTH as ALBUM_CELL_WIDTH };
+export { ALBUM_CELL_HEIGHT, CELL_WIDTH as ALBUM_CELL_WIDTH };
