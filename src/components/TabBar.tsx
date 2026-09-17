@@ -46,7 +46,7 @@ export const TabBar = <K extends string>(props: TabBarProps<K>) => {
 	});
 
 	return (
-		<box flexDirection="row" width="100%" flexGrow={1}>
+		<box flexDirection="row" width="100%">
 			<For each={props.tabs}>
 				{(key, index) => {
 					const isSelected = () => key === props.selected();
