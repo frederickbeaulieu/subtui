@@ -50,6 +50,7 @@ export const AlbumGallery = (props: Props) => {
 
 	useKeyboard((key) => {
 		if (!props.focused) return;
+		if (key.ctrl || key.meta || key.shift || key.option) return;
 		if (key.name === "left" || key.name === "h") move(-1);
 		if (key.name === "right" || key.name === "l") move(1);
 		if (key.name === "return" && isSeeMore()) props.onSeeMore?.();
