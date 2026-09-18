@@ -1,5 +1,5 @@
 import { useKeyboard, useTerminalDimensions } from "@opentui/solid";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import type { AlbumID3 } from "subsonic-api";
 
 import {
@@ -16,12 +16,17 @@ const CELL_GAP = 1;
 type Props = {
 	albums: AlbumID3[];
 	focused?: boolean;
+	active?: boolean;
 	onSeeMore?: () => void;
 };
 
 export const AlbumGallery = (props: Props) => {
 	const dimensions = useTerminalDimensions();
 	const [selected, setSelected] = createSignal(0);
+
+	createEffect(() => {
+		if (props.active) setSelected(0);
+	});
 
 	const total = () => props.albums.length + (props.onSeeMore ? 1 : 0);
 
@@ -40,6 +45,8 @@ export const AlbumGallery = (props: Props) => {
 	};
 
 	const isSeeMore = () => selected() === props.albums.length;
+
+	const selectionVisible = () => props.active ?? true;
 
 	useKeyboard((key) => {
 		if (!props.focused) return;
@@ -63,7 +70,7 @@ export const AlbumGallery = (props: Props) => {
 				{(album, index) => (
 					<Album
 						album={album}
-						selected={offset() + index() === selected()}
+						selected={selectionVisible() && offset() + index() === selected()}
 						onSelect={() => setSelected(offset() + index())}
 					/>
 				)}
@@ -79,11 +86,17 @@ export const AlbumGallery = (props: Props) => {
 					height={ALBUM_CELL_HEIGHT}
 					flexShrink={0}
 					justifyContent="center"
-					backgroundColor={isSeeMore() ? theme.selectionBg : theme.bg}
+					backgroundColor={
+						isSeeMore() && selectionVisible() ? theme.selectionBg : theme.bg
+					}
 					onMouseUp={() => props.onSeeMore?.()}
 				>
 					<text
-						fg={isSeeMore() ? theme.selectionFg : theme.muted}
+						fg={
+							isSeeMore() && selectionVisible()
+								? theme.selectionFg
+								: theme.muted
+						}
 						marginLeft={1}
 					>
 						{translate("app.seeMore")}
