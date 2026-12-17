@@ -4,6 +4,7 @@ import type { AlbumID3 } from "subsonic-api";
 
 import { AlbumGallery } from "@/components/AlbumGallery.tsx";
 import { Panel } from "@/components/Panel.tsx";
+import { tabColors } from "@/components/TabBar.tsx";
 import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { components } from "@/state/navigation.ts";
@@ -83,30 +84,12 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 	};
 
 	const active = () => props.active && pane.isFocused();
+	const colors = () => tabColors(props.active, active());
 
 	return (
 		<box flexDirection="column" width="100%">
-			<box
-				width="100%"
-				height={1}
-				paddingX={1}
-				backgroundColor={
-					props.active
-						? active()
-							? theme.tabActiveBg
-							: theme.tabActiveBgInactive
-						: theme.bg
-				}
-			>
-				<text
-					fg={
-						props.active
-							? active()
-								? theme.tabActiveFg
-								: theme.tabActiveFgInactive
-							: theme.muted
-					}
-				>
+			<box width="100%" height={1} paddingX={1} backgroundColor={colors().bg}>
+				<text fg={colors().fg}>
 					{translate(HOME_TABS_REGISTRY[props.tab].name)}
 				</text>
 			</box>

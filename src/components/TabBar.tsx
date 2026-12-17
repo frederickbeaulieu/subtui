@@ -15,6 +15,12 @@ type TabBarProps<K extends string> = {
 	focused: () => boolean;
 };
 
+export const tabColors = (isSelected: boolean, isFocused: boolean) => {
+	if (!isSelected) return { bg: theme.bg, fg: theme.muted };
+	if (isFocused) return { bg: theme.tabActiveBg, fg: theme.tabActiveFg };
+	return { bg: theme.tabActiveBgInactive, fg: theme.tabActiveFgInactive };
+};
+
 export const TabBar = <K extends string>(props: TabBarProps<K>) => {
 	const dimensions = useTerminalDimensions();
 
@@ -47,32 +53,17 @@ export const TabBar = <K extends string>(props: TabBarProps<K>) => {
 		<box flexDirection="row" width="100%">
 			<For each={props.tabs}>
 				{(key, index) => {
-					const isSelected = () => key === props.selected();
+					const colors = () =>
+						tabColors(key === props.selected(), props.focused());
 					return (
 						<box
 							width={widths()[index()] ?? TAB_WIDTH_MIN}
 							height={1}
 							paddingX={TAB_PAD}
-							backgroundColor={
-								isSelected()
-									? props.focused()
-										? theme.tabActiveBg
-										: theme.tabActiveBgInactive
-									: theme.bg
-							}
+							backgroundColor={colors().bg}
 							onMouseUp={() => props.onSelect(key)}
 						>
-							<text
-								fg={
-									isSelected()
-										? props.focused()
-											? theme.tabActiveFg
-											: theme.tabActiveFgInactive
-										: theme.muted
-								}
-							>
-								{props.getName(key)}
-							</text>
+							<text fg={colors().fg}>{props.getName(key)}</text>
 						</box>
 					);
 				}}
