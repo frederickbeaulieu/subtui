@@ -15,6 +15,7 @@ import {
 } from "solid-js";
 import type { AlbumID3, Child } from "subsonic-api";
 
+import { CoverList } from "@/components/CoverList.tsx";
 import { FilterInput } from "@/components/FilterInput.tsx";
 import { List } from "@/components/List.tsx";
 import { Panel } from "@/components/Panel.tsx";
@@ -50,7 +51,7 @@ const SONGS_COLUMN = 2;
 const pane = components.pane;
 const search = components.search;
 
-type Option = { name: string; description: string };
+type Option = { name: string; description: string; coverArt?: string };
 
 type ColumnState = {
 	column: Accessor<number>;
@@ -72,6 +73,8 @@ type Props<E> = {
 	loadAlbums?: (entry: E) => Promise<AlbumID3[]>;
 	// When given, the second column lists the entry's songs and there is no third column.
 	loadEntrySongs?: (entry: E) => Promise<Child[]>;
+	// For entries with a cover of their own, such as artists.
+	entryCovers?: boolean;
 	// For entries whose description only repeats their name.
 	hideEntryDescriptions?: boolean;
 	// Shown above the columns.
@@ -92,11 +95,13 @@ type ColumnView<T> = {
 const albumOption = (album: AlbumID3): Option => ({
 	name: album.name,
 	description: album.artist ?? album.year?.toString() ?? "",
+	coverArt: album.coverArt,
 });
 
 const songOption = (song: Child): Option => ({
 	name: song.title,
 	description: song.artist ?? translate("songs.unknownArtist"),
+	coverArt: song.coverArt,
 });
 
 // Case and accents are ignored: "feijao" finds "Feijão".
@@ -235,6 +240,8 @@ const FilteredList = <T,>(props: {
 	option: (item: T) => Option;
 	focused: boolean;
 	showDescription?: boolean;
+	// Rows show their cover; for lists whose items have different ones.
+	withCovers?: boolean;
 }) => (
 	<Show
 		when={props.view.visible().length > 0}
@@ -242,13 +249,25 @@ const FilteredList = <T,>(props: {
 	>
 		<Remount on={props.query}>
 			{() => (
-				<List
-					focused={props.focused}
-					showDescription={props.showDescription}
-					options={props.view.visible().map(props.option)}
-					selectedIndex={untrack(props.view.position)}
-					onChange={props.view.select}
-				/>
+				<Show
+					when={props.withCovers}
+					fallback={
+						<List
+							focused={props.focused}
+							showDescription={props.showDescription}
+							options={props.view.visible().map(props.option)}
+							selectedIndex={untrack(props.view.position)}
+							onChange={props.view.select}
+						/>
+					}
+				>
+					<CoverList
+						focused={props.focused}
+						options={props.view.visible().map(props.option)}
+						selectedIndex={untrack(props.view.position)}
+						onChange={props.view.select}
+					/>
+				</Show>
 			)}
 		</Remount>
 	</Show>
@@ -447,6 +466,7 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 						query={query()}
 						option={songOption}
 						focused={isActive(index)}
+						withCovers={props.loadEntrySongs !== undefined}
 					/>
 				)}
 			</ResourceView>
@@ -470,6 +490,7 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 								option={props.describe}
 								focused={isActive(ENTRIES_COLUMN)}
 								showDescription={!props.hideEntryDescriptions}
+								withCovers={props.entryCovers}
 							/>
 						)}
 					</ResourceView>
@@ -494,6 +515,7 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 												view={albumView}
 												query={query()}
 												option={albumOption}
+												withCovers
 												focused={isActive(ALBUMS_COLUMN)}
 											/>
 										)}

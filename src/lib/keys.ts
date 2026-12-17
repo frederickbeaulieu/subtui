@@ -1,3 +1,7 @@
+export const NEXT_KEYS: readonly string[] = ["j", "down"];
+export const PREVIOUS_KEYS: readonly string[] = ["k", "up"];
+// Rows moved at once with Shift, as in a select.
+export const FAST_STEP = 5;
 export const LEFT_KEYS: readonly string[] = ["h", "left"];
 export const RIGHT_KEYS: readonly string[] = ["l", "right"];
 

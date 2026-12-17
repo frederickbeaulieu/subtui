@@ -29,8 +29,10 @@ export const ArtistPane = () => (
 		title={translate("sections.artists.name")}
 		state={state}
 		loadEntries={loadArtists}
+		entryCovers
 		describe={(artist) => ({
 			name: artist.name,
+			coverArt: artist.coverArt,
 			description: translateCount(
 				{ one: "counts.albums.one", other: "counts.albums.other" },
 				artist.albumCount ?? 0,
