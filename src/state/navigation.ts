@@ -1,22 +1,18 @@
 import { createSignal } from "solid-js";
 
-const COMPONENTS = {
-	sidebar: { name: "Sidebar" },
-	pane: { name: "Pane" },
-} as const;
+const FOCUS_TARGETS = ["sidebar", "pane"] as const;
 
-type Focus = keyof typeof COMPONENTS;
+type Focus = (typeof FOCUS_TARGETS)[number];
 
 const [focus, setFocus] = createSignal<Focus>("sidebar");
 
 const component = (key: Focus) => ({
-	getName: () => COMPONENTS[key].name,
 	isFocused: () => focus() === key,
 	set: () => setFocus(key),
 });
 
 const components = Object.fromEntries(
-	Object.keys(COMPONENTS).map((key) => [key, component(key as Focus)]),
+	FOCUS_TARGETS.map((key) => [key, component(key)]),
 ) as { [K in Focus]: ReturnType<typeof component> };
 
 export { components };
