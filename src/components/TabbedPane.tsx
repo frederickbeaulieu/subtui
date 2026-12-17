@@ -14,7 +14,6 @@ import { TabBar } from "@/components/TabBar.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { adjacentItem } from "@/lib/collections.ts";
 import { SEARCH_CHARACTER } from "@/lib/keys.ts";
-import { searchQuery } from "@/state/filters.ts";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -25,7 +24,11 @@ type TabbedPaneProps<K extends string, T> = {
 	setTab: (key: K) => void;
 	getName: (key: K) => string;
 	focused: () => boolean;
-	searchTab?: K;
+	search?: {
+		tab: K;
+		query: Accessor<string>;
+		setQuery: (query: string) => void;
+	};
 	load: (key: K) => Promise<T[]>;
 	renderList: (items: Accessor<T[]>) => JSX.Element;
 };
@@ -33,7 +36,8 @@ type TabbedPaneProps<K extends string, T> = {
 export const TabbedPane = <K extends string, T>(
 	props: TabbedPaneProps<K, T>,
 ) => {
-	const isSearchTab = () => props.tab() === props.searchTab;
+	const isSearchTab = () => props.tab() === props.search?.tab;
+	const searchQuery = () => props.search?.query() ?? "";
 	const isAwaitingQuery = () => isSearchTab() && searchQuery() === "";
 
 	// The search tab asks nothing until a query is typed, then asks again for each new query.
@@ -78,7 +82,10 @@ export const TabbedPane = <K extends string, T>(
 				focused={props.focused}
 			/>
 			<Show when={isSearchTab()}>
-				<SearchInput />
+				<SearchInput
+					query={searchQuery}
+					setQuery={(query) => props.search?.setQuery(query)}
+				/>
 			</Show>
 			<Switch fallback={props.renderList(loadedItems)}>
 				<Match when={isAwaitingQuery()}>
