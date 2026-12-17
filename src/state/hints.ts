@@ -26,6 +26,7 @@ const HINTS = {
 	enqueue: { keys: "a", label: "hints.enqueue" },
 	playPause: { keys: "space", label: "hints.playPause" },
 	skip: { keys: "n/p", label: "hints.skip" },
+	remove: { keys: "d", label: "hints.remove" },
 } as const satisfies Record<string, Hint>;
 
 type HintSource = { isActive: Accessor<boolean>; hints: Accessor<Hint[]> };

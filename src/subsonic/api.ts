@@ -60,3 +60,21 @@ export const getAlbumList = async (params: AlbumListParams) =>
 
 export const getAlbumSongs = async (id: string) =>
 	(await api.getAlbum({ id })).album.song ?? [];
+
+// Songs fetched for a play mode: about three hours of music.
+export const PLAY_MODE_SIZE = 50;
+
+// Without a size, the server's default (10).
+export const getRandomSongs = async (size?: number) =>
+	(await api.getRandomSongs({ size })).randomSongs.song ?? [];
+
+// Navidrome takes a song, album, artist or playlist id, and fills from the library when its
+// external sources (Last.fm) know too few.
+export const getSimilarSongs = async (id: string) =>
+	(await api.getSimilarSongs2({ id, count: PLAY_MODE_SIZE })).similarSongs2
+		.song ?? [];
+
+// Without external sources, Navidrome returns the artist's starred or 5-star songs only.
+export const getTopSongs = async (artistId: string) =>
+	(await api.getTopSongs({ id: artistId, count: PLAY_MODE_SIZE })).topSongs
+		.song ?? [];

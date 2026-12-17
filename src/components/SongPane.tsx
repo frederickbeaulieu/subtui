@@ -2,13 +2,13 @@ import type { Child } from "subsonic-api";
 
 import { ColumnPane, createColumnState } from "@/components/ColumnPane.tsx";
 import { type MessageKey, translate } from "@/i18n/i18n.ts";
-import { api } from "@/subsonic/api.ts";
+import { api, getRandomSongs } from "@/subsonic/api.ts";
 
 const SONG_CATEGORY_REGISTRY = {
 	random: {
 		name: "tabs.random.name",
 		description: "tabs.random.description",
-		fetch: async () => (await api.getRandomSongs()).randomSongs.song ?? [],
+		fetch: () => getRandomSongs(),
 	},
 	starred: {
 		name: "tabs.starred.name",

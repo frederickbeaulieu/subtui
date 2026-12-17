@@ -1,7 +1,8 @@
 import { useKeyboard } from "@opentui/solid";
 import { type Accessor, createMemo, createSignal, For, Show } from "solid-js";
+import type { Child } from "subsonic-api";
 
-import { type MessageKey, translate } from "@/i18n/i18n.ts";
+import { type MessageKey, type TextKey, translate } from "@/i18n/i18n.ts";
 import {
 	BACK_KEY,
 	COMMAND_CHARACTER,
@@ -13,9 +14,14 @@ import { useQuit } from "@/lib/quit.ts";
 import { HINTS, registerHints } from "@/state/hints.ts";
 import { components, type Focus, focus } from "@/state/navigation.ts";
 import {
+	clearQueue,
+	continueWith,
+	current,
 	cycleRepeat,
 	next,
+	play,
 	previous,
+	showMessage,
 	togglePause,
 	toggleShuffle,
 } from "@/state/player.ts";
@@ -25,6 +31,12 @@ import {
 	setActiveSection,
 } from "@/state/sections.ts";
 import { toggleArtwork } from "@/state/settings.ts";
+import {
+	getRandomSongs,
+	getSimilarSongs,
+	getTopSongs,
+	PLAY_MODE_SIZE,
+} from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
 const SUGGESTION_LIMIT = 8;
@@ -36,6 +48,10 @@ const ACTION_REGISTRY = {
 	previous: { description: "commands.previous" },
 	shuffle: { description: "commands.shuffle" },
 	repeat: { description: "commands.repeat" },
+	random: { description: "commands.random" },
+	mix: { description: "commands.mix" },
+	top: { description: "commands.top" },
+	clear: { description: "commands.clear" },
 	quit: { description: "commands.quit" },
 } satisfies Record<string, { description: MessageKey }>;
 
@@ -43,7 +59,22 @@ type Action = keyof typeof ACTION_REGISTRY;
 
 const ACTIONS = Object.keys(ACTION_REGISTRY) as Action[];
 
-type Command = { name: string; description: string; run: () => void };
+// A command returns a message instead of running when it cannot: the bar stays open to show it.
+type Command = {
+	name: string;
+	description: string;
+	run: () => TextKey | undefined;
+};
+
+// Loads songs for a play mode; a mode that finds none says so on the player line.
+const loadPlayMode = (
+	load: () => Promise<Child[]>,
+	then: (songs: Child[]) => void,
+) =>
+	void load().then(
+		(songs) => (songs.length > 0 ? then(songs) : showMessage("player.noSongs")),
+		() => showMessage("player.noSongs"),
+	);
 
 const command = components.command;
 
@@ -60,13 +91,32 @@ export const CommandBar = () => {
 	const [error, setError] = createSignal<string>();
 	let returnFocus: Focus = "pane";
 
-	const runAction: Record<Action, () => void> = {
-		artwork: toggleArtwork,
-		pause: togglePause,
-		next,
-		previous,
-		shuffle: toggleShuffle,
-		repeat: cycleRepeat,
+	// Each returns a message when it cannot run, undefined when it ran.
+	const runAction: Record<Action, () => TextKey | undefined> = {
+		artwork: () => void toggleArtwork(),
+		pause: () => void togglePause(),
+		next: () => void next(),
+		previous: () => void previous(),
+		shuffle: () => void toggleShuffle(),
+		repeat: () => void cycleRepeat(),
+		random: () => loadPlayMode(() => getRandomSongs(PLAY_MODE_SIZE), play),
+		mix: () => {
+			const song = current();
+			if (song === undefined) return "commands.nothingPlaying";
+			return loadPlayMode(
+				async () =>
+					(await getSimilarSongs(song.id)).filter(
+						(similar) => similar.id !== song.id,
+					),
+				continueWith,
+			);
+		},
+		top: () => {
+			const artistId = current()?.artistId;
+			if (artistId === undefined) return "commands.nothingPlaying";
+			return loadPlayMode(() => getTopSongs(artistId), continueWith);
+		},
+		clear: () => void clearQueue(),
 		quit: () => void quit(),
 	};
 
@@ -76,7 +126,7 @@ export const CommandBar = () => {
 			description: translate("commands.goTo", {
 				section: translate(SECTION_REGISTRY[section].name),
 			}),
-			run: () => setActiveSection(section),
+			run: () => void setActiveSection(section),
 		})),
 		...ACTIONS.map((action) => ({
 			name: action,
@@ -108,8 +158,12 @@ export const CommandBar = () => {
 			setError(translate("commands.unknown", { name: typed() }));
 			return;
 		}
+		const message = chosen.run();
+		if (message !== undefined) {
+			setError(translate(message));
+			return;
+		}
 		close();
-		chosen.run();
 	};
 
 	const moveHighlight = (delta: number) => {

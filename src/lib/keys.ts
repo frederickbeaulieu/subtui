@@ -30,3 +30,4 @@ export const PLAYER_KEYS = {
 	repeat: ["r"],
 } as const satisfies Record<string, readonly string[]>;
 export const ENQUEUE_CHARACTER = "a";
+export const REMOVE_CHARACTER = "d";

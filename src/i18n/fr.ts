@@ -15,6 +15,7 @@ export const dict: Dict = {
 		artists: { name: "Artistes" },
 		genres: { name: "Genres" },
 		years: { name: "Années" },
+		queue: { name: "File d’attente" },
 	},
 	tabs: {
 		genre: {
@@ -70,6 +71,7 @@ export const dict: Dict = {
 		enqueue: "ajouter à la file",
 		playPause: "pause/lecture",
 		skip: "suivante/précédente",
+		remove: "retirer",
 	},
 	commands: {
 		goTo: "Aller à {{section}}",
@@ -79,6 +81,11 @@ export const dict: Dict = {
 		previous: "Jouer la chanson précédente, ou reprendre celle-ci",
 		shuffle: "Mélanger la file, ou rétablir son ordre",
 		repeat: "Sans répétition, répéter la file ou une chanson",
+		random: "Jouer 50 chansons au hasard",
+		mix: "Après cette chanson, jouer des chansons semblables",
+		top: "Après cette chanson, jouer les meilleures chansons de l’artiste",
+		clear: "Arrêter et vider la file",
+		nothingPlaying: "Rien ne joue",
 		quit: "Quitter subtui",
 		unknown: "Commande inconnue : {{name}}",
 	},
@@ -89,8 +96,13 @@ export const dict: Dict = {
 			one: "répéter la chanson",
 		},
 		failed: "Lecture impossible : chanson passée",
+		noSongs: "Le serveur n’a trouvé aucune chanson",
 		shuffle: "aléatoire",
 		volume: "vol {{percent}} %",
+	},
+	queue: {
+		empty:
+			"La file est vide : appuyez sur Entrée sur une chanson pour la jouer",
 	},
 	search: {
 		placeholder: "Rechercher…",

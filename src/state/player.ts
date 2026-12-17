@@ -3,7 +3,7 @@ import { clamp, shuffle } from "es-toolkit";
 import { batch, createSignal } from "solid-js";
 import type { Child } from "subsonic-api";
 
-import type { MessageKey } from "@/i18n/i18n.ts";
+import type { MessageKey, TextKey } from "@/i18n/i18n.ts";
 import { api } from "@/subsonic/api.ts";
 import { openSongStream } from "@/subsonic/stream.ts";
 
@@ -25,14 +25,16 @@ type RepeatMode = keyof typeof REPEAT_REGISTRY;
 const REPEAT_MODES = Object.keys(REPEAT_REGISTRY) as RepeatMode[];
 
 const [queue, setQueue] = createSignal<Child[]>([]);
-// The queue in the order it was given, kept while shuffled so that unshuffling restores it.
-const [unshuffledQueue, setUnshuffledQueue] = createSignal<Child[]>();
+// The queue in the order it was given, kept beside the shuffled one so that unshuffling
+// restores it.
+const [unshuffledQueue, setUnshuffledQueue] = createSignal<Child[]>([]);
+const [isShuffled, setShuffled] = createSignal(false);
 const [index, setIndex] = createSignal(-1);
 const [isPaused, setPaused] = createSignal(false);
 const [elapsed, setElapsed] = createSignal(0);
 const [volume, setVolume] = createSignal(1);
 const [repeat, setRepeat] = createSignal<RepeatMode>("off");
-const [error, setError] = createSignal<MessageKey>();
+const [error, setError] = createSignal<TextKey>();
 
 let audio: Audio | undefined;
 let stream: AudioStream | undefined;
@@ -44,7 +46,6 @@ let hasScrobbled = false;
 let hasRetried = false;
 
 const current = () => queue()[index()];
-const isShuffled = () => unshuffledQueue() !== undefined;
 
 const engine = () => {
 	if (audio === undefined) {
@@ -168,12 +169,12 @@ const play = (songs: Child[], start = 0) => {
 	const first = songs[start];
 	if (first === undefined) return;
 	batch(() => {
-		if (isShuffled()) {
-			setUnshuffledQueue(songs);
-			setQueue([first, ...shuffle(songs.filter((_, at) => at !== start))]);
-		} else {
-			setQueue(songs);
-		}
+		setUnshuffledQueue(songs);
+		setQueue(
+			isShuffled()
+				? [first, ...shuffle(songs.filter((_, at) => at !== start))]
+				: songs,
+		);
 	});
 	resume();
 	void startSong(isShuffled() ? 0 : start);
@@ -186,7 +187,47 @@ const enqueue = (songs: Child[]) => {
 	}
 	batch(() => {
 		setQueue((queued) => [...queued, ...songs]);
-		setUnshuffledQueue((queued) => queued && [...queued, ...songs]);
+		setUnshuffledQueue((queued) => [...queued, ...songs]);
+	});
+};
+
+// The playing song goes on, followed by these instead of the rest of the queue.
+const continueWith = (songs: Child[]) => {
+	const song = current();
+	if (song === undefined) {
+		play(songs);
+		return;
+	}
+	batch(() => {
+		setUnshuffledQueue([song, ...songs]);
+		setQueue([song, ...(isShuffled() ? shuffle(songs) : songs)]);
+		setIndex(0);
+	});
+};
+
+const jumpTo = (position: number) => {
+	resume();
+	void startSong(position);
+};
+
+const removeAt = (position: number) => {
+	const song = queue()[position];
+	if (song === undefined) return;
+	const wasPlaying = position === index();
+	batch(() => {
+		setQueue((queued) => queued.filter((_, at) => at !== position));
+		setUnshuffledQueue((queued) => queued.filter((other) => other !== song));
+		if (position < index()) setIndex((at) => at - 1);
+	});
+	// The song after it now holds its place; stop() when there is none.
+	if (wasPlaying) void startSong(position);
+};
+
+const clearQueue = () => {
+	stop();
+	batch(() => {
+		setQueue([]);
+		setUnshuffledQueue([]);
 	});
 };
 
@@ -231,14 +272,14 @@ const changeVolume = (delta: number) => {
 // The playing song stays first; the rest of the queue is shuffled after it.
 const toggleShuffle = () => {
 	const song = current();
-	const original = unshuffledQueue();
 	batch(() => {
-		if (original !== undefined) {
-			setQueue(original);
-			setUnshuffledQueue(undefined);
-			if (song !== undefined) setIndex(original.indexOf(song));
+		if (isShuffled()) {
+			setShuffled(false);
+			setQueue(unshuffledQueue());
+			if (song !== undefined) setIndex(unshuffledQueue().indexOf(song));
 			return;
 		}
+		setShuffled(true);
 		setUnshuffledQueue(queue());
 		if (song === undefined) {
 			setQueue(shuffle(queue()));
@@ -262,21 +303,31 @@ const shutDown = () => {
 	audio = undefined;
 };
 
+// For a message from outside the player, such as a play mode that found no songs.
+const showMessage = (key: TextKey) => setError(key);
+
 export {
 	changeVolume,
+	clearQueue,
+	continueWith,
 	current,
 	cycleRepeat,
 	elapsed,
 	enqueue,
 	error,
+	index,
 	isPaused,
 	isShuffled,
+	jumpTo,
 	next,
 	play,
 	previous,
+	queue,
 	REPEAT_REGISTRY,
+	removeAt,
 	repeat,
 	seek,
+	showMessage,
 	shutDown,
 	togglePause,
 	toggleShuffle,

@@ -9,6 +9,7 @@ const SECTION_REGISTRY = {
 	artists: { name: "sections.artists.name" },
 	genres: { name: "sections.genres.name" },
 	years: { name: "sections.years.name" },
+	queue: { name: "sections.queue.name" },
 } satisfies Record<string, { name: MessageKey }>;
 
 type Section = keyof typeof SECTION_REGISTRY;

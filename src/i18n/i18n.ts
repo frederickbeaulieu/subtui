@@ -32,5 +32,5 @@ const translateCount = (
 		count,
 	});
 
-export type { MessageKey };
+export type { MessageKey, TextKey };
 export { translate, translateCount };

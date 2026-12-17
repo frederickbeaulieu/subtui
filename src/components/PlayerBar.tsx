@@ -2,7 +2,7 @@ import { useKeyboard } from "@opentui/solid";
 import { type Accessor, Show } from "solid-js";
 import type { Child } from "subsonic-api";
 
-import { type MessageKey, translate } from "@/i18n/i18n.ts";
+import { type TextKey, translate } from "@/i18n/i18n.ts";
 import { PLAYER_KEYS } from "@/lib/keys.ts";
 import { formatPlayTime } from "@/lib/time.ts";
 import { components } from "@/state/navigation.ts";
@@ -121,7 +121,7 @@ export const PlayerBar = () => {
 							</text>
 						}
 					>
-						{(message: Accessor<MessageKey>) => (
+						{(message: Accessor<TextKey>) => (
 							<text fg={theme.error} flexShrink={0}>
 								{translate(message())}
 							</text>

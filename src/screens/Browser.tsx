@@ -5,6 +5,7 @@ import { AlbumPane } from "@/components/AlbumPane.tsx";
 import { ArtistPane } from "@/components/ArtistPane.tsx";
 import { GenrePane } from "@/components/GenrePane.tsx";
 import { HomePane } from "@/components/HomePane.tsx";
+import { QueuePane } from "@/components/QueuePane.tsx";
 import { Sidebar } from "@/components/Sidebar.tsx";
 import { SongPane } from "@/components/SongPane.tsx";
 import { YearPane } from "@/components/YearPane.tsx";
@@ -22,6 +23,7 @@ const PANES: Partial<Record<Section, Component>> = {
 	artists: ArtistPane,
 	genres: GenrePane,
 	years: YearPane,
+	queue: QueuePane,
 };
 
 export const Browser = () => {

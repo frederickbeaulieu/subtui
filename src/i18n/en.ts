@@ -11,6 +11,7 @@ export const dict = {
 		artists: { name: "Artists" },
 		genres: { name: "Genres" },
 		years: { name: "Years" },
+		queue: { name: "Queue" },
 	},
 	tabs: {
 		genre: {
@@ -66,6 +67,7 @@ export const dict = {
 		enqueue: "add to queue",
 		playPause: "pause/play",
 		skip: "next/previous",
+		remove: "remove",
 	},
 	commands: {
 		goTo: "Go to {{section}}",
@@ -75,14 +77,23 @@ export const dict = {
 		previous: "Play the previous song, or restart this one",
 		shuffle: "Shuffle the queue, or restore its order",
 		repeat: "Repeat off, the whole queue, or one song",
+		random: "Play 50 random songs",
+		mix: "After this song, play similar songs",
+		top: "After this song, play its artist's top songs",
+		clear: "Stop and empty the queue",
+		nothingPlaying: "Nothing is playing",
 		quit: "Quit subtui",
 		unknown: "Unknown command: {{name}}",
 	},
 	player: {
 		repeat: { off: "repeat off", all: "repeat all", one: "repeat one" },
 		failed: "Could not play the song: skipped",
+		noSongs: "The server found no songs",
 		shuffle: "shuffle",
 		volume: "vol {{percent}}%",
+	},
+	queue: {
+		empty: "The queue is empty: press enter on a song to play it",
 	},
 	search: {
 		placeholder: "Search…",
