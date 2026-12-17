@@ -43,5 +43,6 @@ export const dict = {
 	search: {
 		placeholder: "Search…",
 		hint: "Press / to search",
+		tooShort: "Nothing here. Try at least 2 characters.",
 	},
 };

@@ -17,6 +17,9 @@ import { SEARCH_CHARACTER } from "@/lib/keys.ts";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
+// Navidrome (0.65) answers a one-character search with nothing, whatever the library holds.
+const SHORT_QUERY_LENGTH = 1;
+
 type TabbedPaneProps<K extends string, T> = {
 	title: string;
 	tabs: readonly K[];
@@ -39,6 +42,8 @@ export const TabbedPane = <K extends string, T>(
 	const isSearchTab = () => props.tab() === props.search?.tab;
 	const searchQuery = () => props.search?.query() ?? "";
 	const isAwaitingQuery = () => isSearchTab() && searchQuery() === "";
+	const isShortQuery = () =>
+		isSearchTab() && searchQuery().length <= SHORT_QUERY_LENGTH;
 
 	// The search tab asks nothing until a query is typed, then asks again for each new query.
 	const request = () =>
@@ -100,7 +105,9 @@ export const TabbedPane = <K extends string, T>(
 					)}
 				</Match>
 				<Match when={loadedItems().length === 0}>
-					<text fg={theme.muted}>{translate("app.empty")}</text>
+					<text fg={theme.muted}>
+						{translate(isShortQuery() ? "search.tooShort" : "app.empty")}
+					</text>
 				</Match>
 			</Switch>
 		</Panel>
