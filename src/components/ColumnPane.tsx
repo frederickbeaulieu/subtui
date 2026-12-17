@@ -19,9 +19,9 @@ import { translate } from "@/i18n/i18n.ts";
 import { CONFIRM_KEY, LEFT_KEYS, RIGHT_KEYS } from "@/lib/keys.ts";
 import { components, registerBack } from "@/state/navigation.ts";
 import { getAlbumSongs } from "@/subsonic/api.ts";
+import { theme } from "@/themes/themes.ts";
 
 const TITLE_SEPARATOR = " › ";
-const COLUMN_GAP = 2;
 
 // Share of the pane's width for each column, as in yazi: entry names are short, titles are long.
 const COLUMN_GROW = { entries: 2, albums: 3, songs: 3 };
@@ -69,10 +69,22 @@ export const createColumnState = (): ColumnState => {
 	};
 };
 
+const SEPARATOR_MARGIN = 1;
+
 const Column = (props: { grow: number; children: JSX.Element }) => (
 	<box flexDirection="column" flexGrow={props.grow} flexBasis={0}>
 		{props.children}
 	</box>
+);
+
+// A vertical line between two columns: a box with only its left border, one cell wide.
+const Separator = () => (
+	<box
+		width={1}
+		marginX={SEPARATOR_MARGIN}
+		border={["left"]}
+		borderColor={theme.border}
+	/>
 );
 
 export const ColumnPane = <E,>(props: Props<E>) => {
@@ -157,7 +169,7 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 	return (
 		<Panel title={title()} focused={pane.isFocused()} flexGrow={1}>
 			{props.header}
-			<box flexDirection="row" gap={COLUMN_GAP} flexGrow={1}>
+			<box flexDirection="row" flexGrow={1}>
 				<Column grow={COLUMN_GROW.entries}>
 					<ResourceView items={entries} emptyMessage={translate("app.empty")}>
 						{(items) => (
@@ -173,6 +185,7 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 						)}
 					</ResourceView>
 				</Column>
+				<Separator />
 				<Column grow={COLUMN_GROW.albums}>
 					<Show when={entry()} keyed>
 						{(_entry: E) => (
@@ -210,6 +223,7 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 					</Show>
 				</Column>
 				<Show when={!props.loadEntrySongs}>
+					<Separator />
 					<Column grow={COLUMN_GROW.songs}>
 						<Show when={album()} keyed>
 							{(_album: AlbumID3) => (
