@@ -15,12 +15,12 @@ import {
 } from "solid-js";
 import type { AlbumID3, Child } from "subsonic-api";
 
-import { Cover } from "@/components/Cover.tsx";
 import { FilterInput } from "@/components/FilterInput.tsx";
 import { List } from "@/components/List.tsx";
 import { Panel } from "@/components/Panel.tsx";
+import { Preview } from "@/components/Preview.tsx";
 import { ResourceView } from "@/components/ResourceView.tsx";
-import { translate } from "@/i18n/i18n.ts";
+import { translate, translateCount } from "@/i18n/i18n.ts";
 import {
 	CONFIRM_KEY,
 	LEFT_KEYS,
@@ -30,16 +30,18 @@ import {
 import { paneContentWidth } from "@/lib/layout.ts";
 import { HINTS, type Hint, registerHints } from "@/state/hints.ts";
 import { components, registerBack } from "@/state/navigation.ts";
-import { showArtwork } from "@/state/settings.ts";
 import { getAlbumSongs } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
 const TITLE_SEPARATOR = " › ";
 const SEPARATOR_MARGIN = 1;
-const COVER_HEIGHT = 10;
+const DETAIL_SEPARATOR = " · ";
+const SECONDS_PER_MINUTE = 60;
 
 // Share of the pane's width for each column, as in yazi: entry names are short, titles are long.
 const COLUMN_GROW = { entries: 2, albums: 3, songs: 3 };
+// Past these widths, a wide terminal gives its space to the songs column and its preview.
+const COLUMN_MAX_WIDTH = { entries: 32, albums: 48 };
 
 const ENTRIES_COLUMN = 0;
 const ALBUMS_COLUMN = 1;
@@ -154,11 +156,55 @@ export const createColumnState = (): ColumnState => {
 	};
 };
 
-const Column = (props: { grow: number; children: JSX.Element }) => (
-	<box flexDirection="column" flexGrow={props.grow} flexBasis={0}>
+type Size = { width: number; height: number };
+
+type PreviewContent = { coverArt?: string; lines: string[] };
+
+const Column = (props: {
+	grow: number;
+	maxWidth?: number;
+	onResize?: (size: Size) => void;
+	children: JSX.Element;
+}) => (
+	<box
+		flexDirection="column"
+		flexGrow={props.grow}
+		flexBasis={0}
+		maxWidth={props.maxWidth}
+		onSizeChange={function () {
+			props.onResize?.({ width: this.width, height: this.height });
+		}}
+	>
 		{props.children}
 	</box>
 );
+
+const joinDetails = (parts: (string | number | undefined)[]) =>
+	parts
+		.filter((part) => part !== undefined && part !== "")
+		.join(DETAIL_SEPARATOR);
+
+const albumDetails = (album: AlbumID3) => [
+	album.name,
+	album.artist ?? "",
+	joinDetails([album.year, album.genre]),
+	joinDetails([
+		translateCount(
+			{ one: "counts.songs.one", other: "counts.songs.other" },
+			album.songCount,
+		),
+		translate("counts.minutes", {
+			count: Math.round(album.duration / SECONDS_PER_MINUTE),
+		}),
+	]),
+];
+
+const songDetails = (song: Child) => [
+	song.title,
+	song.artist ?? translate("songs.unknownArtist"),
+	song.album ?? "",
+	joinDetails([song.year]),
+];
 
 // A vertical line between two columns: a box with only its left border, one cell wide.
 const Separator = () => (
@@ -276,10 +322,23 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 		setCursor: state.setSongCursor,
 	});
 
-	// The art of what the last column lists: the highlighted album, or the highlighted song when
-	// the entry's songs are listed directly.
-	const coverArt = () =>
-		props.loadEntrySongs ? songView.selected()?.coverArt : album()?.coverArt;
+	const [songColumnSize, setSongColumnSize] = createSignal<Size>({
+		width: 0,
+		height: 0,
+	});
+
+	// What the songs column is about: the highlighted album, or the highlighted song when the
+	// entry's songs are listed directly.
+	const preview = () => {
+		if (props.loadEntrySongs) {
+			const song = songView.selected();
+			return song && { coverArt: song.coverArt, lines: songDetails(song) };
+		}
+		const current = album();
+		return (
+			current && { coverArt: current.coverArt, lines: albumDetails(current) }
+		);
+	};
 
 	const activeView = () => {
 		if (column() === ENTRIES_COLUMN) return entryView;
@@ -372,8 +431,14 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 
 	const songList = (index: number) => (
 		<>
-			<Show when={showArtwork() && coverArt()}>
-				{(id: Accessor<string>) => <Cover id={id()} height={COVER_HEIGHT} />}
+			<Show when={preview()}>
+				{(current: Accessor<PreviewContent>) => (
+					<Preview
+						coverArt={current().coverArt}
+						lines={current().lines}
+						size={songColumnSize()}
+					/>
+				)}
 			</Show>
 			<ResourceView items={songs()} emptyMessage={translate("app.empty")}>
 				{() => (
@@ -396,7 +461,7 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 		>
 			{props.header}
 			<box flexDirection="row" flexGrow={1}>
-				<Column grow={COLUMN_GROW.entries}>
+				<Column grow={COLUMN_GROW.entries} maxWidth={COLUMN_MAX_WIDTH.entries}>
 					<ResourceView items={entries} emptyMessage={translate("app.empty")}>
 						{() => (
 							<FilteredList
@@ -410,7 +475,11 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 					</ResourceView>
 				</Column>
 				<Separator />
-				<Column grow={COLUMN_GROW.albums}>
+				<Column
+					grow={COLUMN_GROW.albums}
+					maxWidth={props.loadEntrySongs ? undefined : COLUMN_MAX_WIDTH.albums}
+					onResize={props.loadEntrySongs ? setSongColumnSize : undefined}
+				>
 					<Show when={entry()} keyed>
 						{(_entry: E) => (
 							<Show
@@ -438,7 +507,7 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 				</Column>
 				<Show when={!props.loadEntrySongs}>
 					<Separator />
-					<Column grow={COLUMN_GROW.songs}>
+					<Column grow={COLUMN_GROW.songs} onResize={setSongColumnSize}>
 						<Show when={album()} keyed>
 							{(_album: AlbumID3) => songList(SONGS_COLUMN)}
 						</Show>

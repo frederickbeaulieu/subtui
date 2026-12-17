@@ -44,6 +44,7 @@ export const dict = {
 	counts: {
 		albums: { one: "{{count}} album", other: "{{count}} albums" },
 		songs: { one: "{{count}} song", other: "{{count}} songs" },
+		minutes: "{{count}} min",
 	},
 	hints: {
 		navigate: "navigate",
