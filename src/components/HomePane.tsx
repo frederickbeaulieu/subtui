@@ -94,7 +94,7 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 			) : (
 				<AlbumGallery
 					albums={albums() ?? []}
-					focused={props.active && pane.isFocused()}
+					focused={active()}
 					active={props.active}
 					onSeeMore={exhausted() ? undefined : () => void loadMore()}
 				/>
