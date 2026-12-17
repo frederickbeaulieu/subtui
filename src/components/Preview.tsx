@@ -2,12 +2,10 @@ import { clamp } from "es-toolkit";
 import { type Accessor, For, Show } from "solid-js";
 
 import { Cover } from "@/components/Cover.tsx";
+import { CELL_ASPECT } from "@/lib/layout.ts";
 import { showArtwork } from "@/state/settings.ts";
 import { theme } from "@/themes/themes.ts";
 
-// A terminal cell is about twice as tall as it is wide: a square cover spans twice as many
-// columns as rows.
-const CELL_ASPECT = 2;
 // The cover leaves most of the column's width to the details beside it, and most of its
 // height to the list below.
 const COVER_WIDTH_SHARE = 0.4;

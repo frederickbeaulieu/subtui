@@ -31,3 +31,4 @@ export const PLAYER_KEYS = {
 } as const satisfies Record<string, readonly string[]>;
 export const ENQUEUE_CHARACTER = "a";
 export const REMOVE_CHARACTER = "d";
+export const NOW_PLAYING_CHARACTER = "o";

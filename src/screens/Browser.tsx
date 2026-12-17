@@ -5,15 +5,20 @@ import { AlbumPane } from "@/components/AlbumPane.tsx";
 import { ArtistPane } from "@/components/ArtistPane.tsx";
 import { GenrePane } from "@/components/GenrePane.tsx";
 import { HomePane } from "@/components/HomePane.tsx";
+import { NowPlayingPane } from "@/components/NowPlayingPane.tsx";
 import { QueuePane } from "@/components/QueuePane.tsx";
 import { Sidebar } from "@/components/Sidebar.tsx";
 import { SongPane } from "@/components/SongPane.tsx";
 import { YearPane } from "@/components/YearPane.tsx";
-import { BACK_KEY, QUIT_KEY } from "@/lib/keys.ts";
+import { BACK_KEY, NOW_PLAYING_CHARACTER, QUIT_KEY } from "@/lib/keys.ts";
 import { GAP_WIDTH } from "@/lib/layout.ts";
 import { useQuit } from "@/lib/quit.ts";
 import { components, goBack } from "@/state/navigation.ts";
-import { activeSection, type Section } from "@/state/sections.ts";
+import {
+	activeSection,
+	type Section,
+	setActiveSection,
+} from "@/state/sections.ts";
 import { theme } from "@/themes/themes.ts";
 
 const PANES: Partial<Record<Section, Component>> = {
@@ -23,17 +28,34 @@ const PANES: Partial<Record<Section, Component>> = {
 	artists: ArtistPane,
 	genres: GenrePane,
 	years: YearPane,
+	playing: NowPlayingPane,
 	queue: QueuePane,
 };
 
 export const Browser = () => {
 	const quit = useQuit();
+	let sectionBefore: Section = "home";
+
+	// The same key goes back to where it was opened from.
+	const toggleNowPlaying = () => {
+		if (activeSection() === "playing") {
+			setActiveSection(sectionBefore);
+			return;
+		}
+		sectionBefore = activeSection();
+		setActiveSection("playing");
+		components.pane.set();
+	};
 
 	useKeyboard((key) => {
 		const isBrowsing =
 			components.sidebar.isFocused() || components.pane.isFocused();
 		if (isBrowsing && key.name === QUIT_KEY && !key.ctrl && !key.shift) {
 			void quit();
+		}
+		if (isBrowsing && key.sequence === NOW_PLAYING_CHARACTER) {
+			key.preventDefault();
+			toggleNowPlaying();
 		}
 		if (key.ctrl && key.name === "h") components.sidebar.set();
 		if (key.ctrl && key.name === "l") components.pane.set();

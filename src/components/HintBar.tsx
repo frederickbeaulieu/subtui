@@ -18,7 +18,9 @@ export const HintBar = () => {
 			? [
 					HINTS.quit,
 					...activeHints(),
-					...(current() === undefined ? [] : [HINTS.playPause, HINTS.skip]),
+					...(current() === undefined
+						? []
+						: [HINTS.playPause, HINTS.skip, HINTS.nowPlaying]),
 					HINTS.command,
 				]
 			: activeHints();

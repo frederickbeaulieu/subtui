@@ -15,6 +15,7 @@ export const dict: Dict = {
 		artists: { name: "Artistes" },
 		genres: { name: "Genres" },
 		years: { name: "Années" },
+		playing: { name: "Lecture en cours" },
 		queue: { name: "File d’attente" },
 	},
 	tabs: {
@@ -72,6 +73,7 @@ export const dict: Dict = {
 		playPause: "pause/lecture",
 		skip: "suivante/précédente",
 		remove: "retirer",
+		nowPlaying: "lecture en cours",
 	},
 	commands: {
 		goTo: "Aller à {{section}}",
@@ -99,6 +101,15 @@ export const dict: Dict = {
 		noSongs: "Le serveur n’a trouvé aucune chanson",
 		shuffle: "aléatoire",
 		volume: "vol {{percent}} %",
+		volumeLabel: "vol",
+		playing: "lecture",
+		paused: "pause",
+		position: "{{position}} sur {{total}}",
+		bitRate: "{{bitRate}} kb/s",
+		nothingPlaying:
+			"Rien ne joue : appuyez sur Entrée sur une chanson pour la jouer",
+		upNext: "À suivre",
+		lastSong: "C’est la dernière chanson de la file",
 	},
 	queue: {
 		empty:

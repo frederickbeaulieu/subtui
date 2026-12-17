@@ -11,6 +11,7 @@ export const dict = {
 		artists: { name: "Artists" },
 		genres: { name: "Genres" },
 		years: { name: "Years" },
+		playing: { name: "Now playing" },
 		queue: { name: "Queue" },
 	},
 	tabs: {
@@ -68,6 +69,7 @@ export const dict = {
 		playPause: "pause/play",
 		skip: "next/previous",
 		remove: "remove",
+		nowPlaying: "now playing",
 	},
 	commands: {
 		goTo: "Go to {{section}}",
@@ -91,6 +93,14 @@ export const dict = {
 		noSongs: "The server found no songs",
 		shuffle: "shuffle",
 		volume: "vol {{percent}}%",
+		volumeLabel: "vol",
+		playing: "playing",
+		paused: "paused",
+		position: "{{position}} of {{total}}",
+		bitRate: "{{bitRate}} kbps",
+		nothingPlaying: "Nothing is playing: press enter on a song to play it",
+		upNext: "Up next",
+		lastSong: "This is the last song in the queue",
 	},
 	queue: {
 		empty: "The queue is empty: press enter on a song to play it",

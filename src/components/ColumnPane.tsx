@@ -23,6 +23,7 @@ import { Panel } from "@/components/Panel.tsx";
 import { Preview } from "@/components/Preview.tsx";
 import { ResourceView } from "@/components/ResourceView.tsx";
 import { translate, translateCount } from "@/i18n/i18n.ts";
+import { joinDetails } from "@/lib/details.ts";
 import {
 	CONFIRM_KEY,
 	ENQUEUE_CHARACTER,
@@ -40,7 +41,6 @@ import { theme } from "@/themes/themes.ts";
 
 const TITLE_SEPARATOR = " › ";
 const SEPARATOR_MARGIN = 1;
-const DETAIL_SEPARATOR = " · ";
 
 // Share of the pane's width for each column, as in yazi: entry names are short, titles are long.
 const COLUMN_GROW = { entries: 2, albums: 3, songs: 3 };
@@ -186,11 +186,6 @@ const Column = (props: {
 		{props.children}
 	</box>
 );
-
-const joinDetails = (parts: (string | number | undefined)[]) =>
-	parts
-		.filter((part) => part !== undefined && part !== "")
-		.join(DETAIL_SEPARATOR);
 
 const albumDetails = (album: AlbumID3) => [
 	album.name,

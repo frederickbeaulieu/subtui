@@ -9,6 +9,7 @@ const SECTION_REGISTRY = {
 	artists: { name: "sections.artists.name" },
 	genres: { name: "sections.genres.name" },
 	years: { name: "sections.years.name" },
+	playing: { name: "sections.playing.name" },
 	queue: { name: "sections.queue.name" },
 } satisfies Record<string, { name: MessageKey }>;
 
