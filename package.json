@@ -6,6 +6,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
 		"@types/bun": "latest",
+		"@types/culori": "^4.0.1",
 		"@types/node": "^26.6.12",
 		"knip": "^6.56.2"
 	},
