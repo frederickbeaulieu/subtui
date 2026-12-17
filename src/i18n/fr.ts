@@ -9,7 +9,7 @@ export const dict: Dict = {
 		seeMore: "Voir plus…",
 	},
 	sections: {
-		home: { name: "Acceuil" },
+		home: { name: "Accueil" },
 		songs: { name: "Chansons" },
 		albums: { name: "Albums" },
 		artists: { name: "Artistes" },
