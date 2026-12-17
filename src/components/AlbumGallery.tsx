@@ -8,7 +8,7 @@ import {
 	Album,
 } from "@/components/Album.tsx";
 import { translate } from "@/i18n/i18n.ts";
-import { GAP_WIDTH, PANE_CHROME, SIDEBAR_WIDTH } from "@/lib/layout.ts";
+import { paneContentWidth } from "@/lib/layout.ts";
 import { theme } from "@/themes/themes.ts";
 
 const CELL_GAP = 1;
@@ -30,8 +30,7 @@ export const AlbumGallery = (props: Props) => {
 		Math.max(
 			1,
 			Math.floor(
-				(dimensions().width - SIDEBAR_WIDTH - GAP_WIDTH - PANE_CHROME) /
-					(ALBUM_CELL_WIDTH + CELL_GAP),
+				paneContentWidth(dimensions().width) / (ALBUM_CELL_WIDTH + CELL_GAP),
 			),
 		);
 

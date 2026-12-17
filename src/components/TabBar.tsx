@@ -2,7 +2,7 @@ import { useKeyboard, useTerminalDimensions } from "@opentui/solid";
 import { For } from "solid-js";
 
 import { adjacentItem } from "@/lib/collections.ts";
-import { GAP_WIDTH, PANE_CHROME, SIDEBAR_WIDTH } from "@/lib/layout.ts";
+import { paneContentWidth } from "@/lib/layout.ts";
 import { theme } from "@/themes/themes.ts";
 
 const TAB_PAD = 3;
@@ -25,8 +25,7 @@ export const tabColors = (isSelected: boolean, isFocused: boolean) => {
 export const TabBar = <K extends string>(props: TabBarProps<K>) => {
 	const dimensions = useTerminalDimensions();
 
-	const available = () =>
-		dimensions().width - SIDEBAR_WIDTH - GAP_WIDTH - PANE_CHROME;
+	const available = () => paneContentWidth(dimensions().width);
 
 	const widths = () => {
 		const natural = props.tabs.map(
