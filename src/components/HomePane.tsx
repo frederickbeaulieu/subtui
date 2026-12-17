@@ -9,7 +9,7 @@ import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { adjacentItem } from "@/lib/collections.ts";
 import { components } from "@/state/navigation.ts";
-import { api } from "@/subsonic/api.ts";
+import { getAlbumList } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
 const PAGE_SIZE = 20;
@@ -18,26 +18,22 @@ const HOME_TABS_REGISTRY = {
 	newest: {
 		name: "tabs.home.newest.name",
 		description: "tabs.home.newest.description",
-		fetch: async (offset: number): Promise<AlbumID3[]> =>
-			(
-				await api.getAlbumList2({
-					type: "newest",
-					size: PAGE_SIZE,
-					offset,
-				})
-			).albumList2.album ?? [],
+		fetch: (offset: number) =>
+			getAlbumList({
+				type: "newest",
+				size: PAGE_SIZE,
+				offset,
+			}),
 	},
 	recentlyPlayed: {
 		name: "tabs.home.recentlyPlayed.name",
 		description: "tabs.home.recentlyPlayed.description",
-		fetch: async (offset: number): Promise<AlbumID3[]> =>
-			(
-				await api.getAlbumList2({
-					type: "recent",
-					size: PAGE_SIZE,
-					offset,
-				})
-			).albumList2.album ?? [],
+		fetch: (offset: number) =>
+			getAlbumList({
+				type: "recent",
+				size: PAGE_SIZE,
+				offset,
+			}),
 	},
 } satisfies Record<
 	string,

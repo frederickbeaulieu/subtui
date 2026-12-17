@@ -7,7 +7,7 @@ import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { songQuery } from "@/state/filters.ts";
 import { components } from "@/state/navigation.ts";
-import { api } from "@/subsonic/api.ts";
+import { api, getAlbumList } from "@/subsonic/api.ts";
 
 const ALL_ALBUMS_SIZE = 500;
 
@@ -15,31 +15,26 @@ const ALBUM_TABS_REGISTRY = {
 	all: {
 		name: "tabs.albums.all.name",
 		description: "tabs.albums.all.description",
-		fetch: async () =>
-			(
-				await api.getAlbumList2({
-					type: "alphabeticalByName",
-					size: ALL_ALBUMS_SIZE,
-				})
-			).albumList2.album ?? [],
+		fetch: () =>
+			getAlbumList({
+				type: "alphabeticalByName",
+				size: ALL_ALBUMS_SIZE,
+			}),
 	},
 	newest: {
 		name: "tabs.albums.newest.name",
 		description: "tabs.albums.newest.description",
-		fetch: async () =>
-			(await api.getAlbumList2({ type: "newest" })).albumList2.album ?? [],
+		fetch: () => getAlbumList({ type: "newest" }),
 	},
 	recentlyPlayed: {
 		name: "tabs.albums.recentlyPlayed.name",
 		description: "tabs.albums.recentlyPlayed.description",
-		fetch: async () =>
-			(await api.getAlbumList2({ type: "recent" })).albumList2.album ?? [],
+		fetch: () => getAlbumList({ type: "recent" }),
 	},
 	topRated: {
 		name: "tabs.albums.topRated.name",
 		description: "tabs.albums.topRated.description",
-		fetch: async () =>
-			(await api.getAlbumList2({ type: "highest" })).albumList2.album ?? [],
+		fetch: () => getAlbumList({ type: "highest" }),
 	},
 	starred: {
 		name: "tabs.albums.starred.name",
@@ -49,8 +44,7 @@ const ALBUM_TABS_REGISTRY = {
 	random: {
 		name: "tabs.albums.random.name",
 		description: "tabs.albums.random.description",
-		fetch: async () =>
-			(await api.getAlbumList2({ type: "random" })).albumList2.album ?? [],
+		fetch: () => getAlbumList({ type: "random" }),
 	},
 	search: {
 		name: "tabs.albums.search.name",
