@@ -18,6 +18,10 @@ export const dict: Dict = {
 		years: { name: "Années" },
 	},
 	tabs: {
+		genre: {
+			albums: { name: "Albums" },
+			songs: { name: "Chansons" },
+		},
 		random: { name: "Aléatoire", description: "Chansons aléatoires" },
 		starred: { name: "Favoris", description: "Chansons favorites" },
 		search: { name: "Recherche", description: "Recherche" },

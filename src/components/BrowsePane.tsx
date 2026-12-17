@@ -3,6 +3,7 @@ import {
 	createEffect,
 	createResource,
 	createSignal,
+	type JSX,
 	Show,
 	untrack,
 } from "solid-js";
@@ -33,7 +34,7 @@ type Props<E> = {
 	state: BrowseState<E>;
 	loadEntries: () => Promise<E[]>;
 	describe: (entry: E) => Entry;
-	loadAlbums: (entry: E) => Promise<AlbumID3[]>;
+	renderOpened: (entry: E) => JSX.Element;
 };
 
 // Created at module level by each section, so the open entry and the cursor outlive the pane,
@@ -70,8 +71,8 @@ const EntryList = <E,>(props: Props<E>) => {
 	);
 };
 
-const EntryAlbums = <E,>(props: { entry: E; load: Props<E>["loadAlbums"] }) => {
-	const [albums] = createResource(() => props.load(props.entry));
+export const LoadedAlbums = (props: { load: () => Promise<AlbumID3[]> }) => {
+	const [albums] = createResource(() => props.load());
 
 	return (
 		<ResourceView items={albums} emptyMessage={translate("app.empty")}>
@@ -100,7 +101,7 @@ export const BrowsePane = <E,>(props: Props<E>) => {
 				keyed
 				fallback={<EntryList {...props} />}
 			>
-				{(entry: E) => <EntryAlbums entry={entry} load={props.loadAlbums} />}
+				{(entry: E) => props.renderOpened(entry)}
 			</Show>
 		</Panel>
 	);

@@ -1,6 +1,10 @@
 import type { AlbumID3 } from "subsonic-api";
 
-import { BrowsePane, createBrowseState } from "@/components/BrowsePane.tsx";
+import {
+	BrowsePane,
+	createBrowseState,
+	LoadedAlbums,
+} from "@/components/BrowsePane.tsx";
 import { translate, translateCount } from "@/i18n/i18n.ts";
 import { getAlbumList, MAX_LIST_SIZE } from "@/subsonic/api.ts";
 
@@ -41,6 +45,6 @@ export const YearPane = () => (
 				entry.albums.length,
 			),
 		})}
-		loadAlbums={async (entry) => entry.albums}
+		renderOpened={(entry) => <LoadedAlbums load={async () => entry.albums} />}
 	/>
 );

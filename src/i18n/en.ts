@@ -14,6 +14,10 @@ export const dict = {
 		years: { name: "Years" },
 	},
 	tabs: {
+		genre: {
+			albums: { name: "Albums" },
+			songs: { name: "Songs" },
+		},
 		random: { name: "Random", description: "Random songs" },
 		starred: { name: "Favorites", description: "Favorite songs" },
 		search: { name: "Search", description: "Search" },
