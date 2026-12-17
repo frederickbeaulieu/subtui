@@ -6,6 +6,7 @@ export const dict: Dict = {
 	app: {
 		sidebarTitle: "Bibliothèque",
 		loading: "Chargement…",
+		empty: "Rien ici",
 		seeMore: "Voir plus…",
 	},
 	sections: {

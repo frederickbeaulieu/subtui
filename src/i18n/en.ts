@@ -2,6 +2,7 @@ export const dict = {
 	app: {
 		sidebarTitle: "Library",
 		loading: "Loading…",
+		empty: "Nothing here",
 		seeMore: "See more…",
 	},
 	sections: {

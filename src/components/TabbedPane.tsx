@@ -1,5 +1,11 @@
 import { useKeyboard } from "@opentui/solid";
-import { type Accessor, createEffect, createSignal, type JSX } from "solid-js";
+import {
+	type Accessor,
+	createResource,
+	type JSX,
+	Match,
+	Switch,
+} from "solid-js";
 
 import { Panel } from "@/components/Panel.tsx";
 import { TabBar } from "@/components/TabBar.tsx";
@@ -21,27 +27,16 @@ type TabbedPaneProps<K extends string, T> = {
 export const TabbedPane = <K extends string, T>(
 	props: TabbedPaneProps<K, T>,
 ) => {
-	const [items, setItems] = createSignal<T[]>([]);
-	const [error, setError] = createSignal<string | null>(null);
+	// A newer tab's request supersedes an older one: createResource drops the late answer.
+	const [items] = createResource(props.tab, (key) => props.load(key));
 
-	const load = async () => {
-		setError(null);
-		try {
-			setItems(await props.load(props.tab()));
-		} catch (err) {
-			setError(err instanceof Error ? err.message : String(err));
-		}
-	};
+	// Reading items() while the resource holds an error throws, so check the error first.
+	const loadedItems = () => (items.error ? [] : (items() ?? []));
 
 	const moveTab = (delta: number) => {
 		const next = adjacentItem(props.tabs, props.tab(), delta);
 		if (next !== undefined) props.setTab(next);
 	};
-
-	createEffect(() => {
-		props.tab();
-		void load();
-	});
 
 	useKeyboard((key) => {
 		if (key.shift && key.name === "h") moveTab(-1);
@@ -57,13 +52,19 @@ export const TabbedPane = <K extends string, T>(
 				onSelect={props.setTab}
 				focused={props.focused}
 			/>
-			{error() ? (
-				<text fg={theme.error}>{error()}</text>
-			) : items().length === 0 ? (
-				<text fg={theme.muted}>{translate("app.loading")}</text>
-			) : (
-				props.renderList(items)
-			)}
+			<Switch fallback={props.renderList(loadedItems)}>
+				<Match when={items.loading}>
+					<text fg={theme.muted}>{translate("app.loading")}</text>
+				</Match>
+				<Match when={items.error}>
+					{(error: Accessor<Error>) => (
+						<text fg={theme.error}>{error().message}</text>
+					)}
+				</Match>
+				<Match when={loadedItems().length === 0}>
+					<text fg={theme.muted}>{translate("app.empty")}</text>
+				</Match>
+			</Switch>
 		</Panel>
 	);
 };
