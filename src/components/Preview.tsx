@@ -15,7 +15,6 @@ const COVER_HEIGHT_SHARE = 0.4;
 const MIN_COVER_ROWS = 4;
 const MAX_COVER_ROWS = 24;
 const DETAILS_GAP = 2;
-const PREVIEW_ART_SIZE = 600;
 
 type Size = { width: number; height: number };
 
@@ -46,7 +45,8 @@ export const Preview = (props: Props) => {
 				{(id: Accessor<string>) => (
 					<Cover
 						id={id()}
-						size={PREVIEW_ART_SIZE}
+						kind="preview"
+						placeholder="thumbnail"
 						width={rows() * CELL_ASPECT}
 						height={rows()}
 					/>

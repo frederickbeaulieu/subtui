@@ -18,7 +18,6 @@ import { theme } from "@/themes/themes.ts";
 const ROW_HEIGHT = 2;
 // Square in cells: twice as many columns as rows.
 const THUMBNAIL_WIDTH = 4;
-const THUMBNAIL_SIZE = 96;
 const THUMBNAIL_GAP = 1;
 // Below this width a thumbnail would leave too little room for the name.
 const THUMBNAIL_MIN_LIST_WIDTH = 24;
@@ -84,7 +83,7 @@ export const CoverList = (props: Props) => {
 			}}
 		>
 			<For each={visibleOptions()}>
-				{(option) => {
+				{(option, row) => {
 					const isSelected = () => options().indexOf(option) === selected();
 					const nameColor = () => (isSelected() ? theme.selectionFg : theme.fg);
 					return (
@@ -118,7 +117,9 @@ export const CoverList = (props: Props) => {
 									{(id: Accessor<string>) => (
 										<Cover
 											id={id()}
-											size={THUMBNAIL_SIZE}
+											kind="thumbnail"
+											// Top to bottom: the first rows in view download first.
+											priority={-row()}
 											width={THUMBNAIL_WIDTH}
 											height={ROW_HEIGHT}
 										/>

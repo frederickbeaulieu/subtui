@@ -1,31 +1,103 @@
 import { LRUCache } from "lru-cache";
-import pLimit from "p-limit";
+import PQueue from "p-queue";
 
 import { api } from "@/subsonic/api.ts";
 
+// Pixels asked of the server. A thumbnail spans 4×2 cells, about 40 pixels square; the preview
+// is downloaded only for the highlighted item.
+const COVER_SIZES = { thumbnail: 48, preview: 600 } as const;
+
+export type CoverKind = keyof typeof COVER_SIZES;
+
 // A few screens of thumbnails plus their previews.
 const COVER_CACHE_SIZE = 500;
-// A screenful of thumbnails is asked for at once; more requests in parallel only queue on the server.
-const COVER_CONCURRENCY = 6;
 
-type CoverRequest = { id: string; size: number };
+// Each kind has its own queue, so the preview never waits behind a screenful of thumbnails.
+// Several thumbnails download at once.
+const queues: Record<CoverKind, PQueue> = {
+	thumbnail: new PQueue({ concurrency: 6 }),
+	preview: new PQueue({ concurrency: 2 }),
+};
 
-const limit = pLimit(COVER_CONCURRENCY);
-
-// Bytes, not the Response: a Response body reads only once, and one cover feeds several images
-// (an album's thumbnail and its preview, every song of the album).
-const covers = new LRUCache<string, Uint8Array, CoverRequest>({
-	max: COVER_CACHE_SIZE,
-	fetchMethod: (_key, _stale, { context }) =>
-		limit(async () => {
-			const response = await api.getCoverArt(context);
-			if (!response.ok) {
-				throw new Error(`cover ${context.id}: HTTP ${response.status}`);
-			}
-			return new Uint8Array(await response.arrayBuffer());
-		}),
+// The server resizes one image at a time, more or less: while the highlighted item's preview
+// waits, no new thumbnail is started ahead of it. Those already running finish.
+queues.preview.addEventListener("add", () => queues.thumbnail.pause());
+queues.preview.addEventListener("next", () => {
+	if (queues.preview.size === 0 && queues.preview.pending === 0) {
+		queues.thumbnail.start();
+	}
 });
 
-// Concurrent asks for the same cover share one request.
-export const loadCover = (request: CoverRequest) =>
-	covers.fetch(`${request.id}@${request.size}`, { context: request });
+type Download = {
+	promise: Promise<Uint8Array>;
+	controller: AbortController;
+	wanted: number;
+};
+
+// Bytes, not the Response: a Response body reads only once, and one cover feeds several images.
+const cache = new LRUCache<string, Uint8Array>({ max: COVER_CACHE_SIZE });
+const downloads = new Map<string, Download>();
+
+const keyOf = (id: string, kind: CoverKind) => `${id}@${kind}`;
+
+// Fetched here rather than with getCoverArt, which takes no signal: a download let go of while
+// running then stops, instead of holding the server after its slot was given away.
+const download = async (id: string, kind: CoverKind, signal?: AbortSignal) => {
+	const url = await api.getCoverArtURL({ id, size: COVER_SIZES[kind] });
+	const response = await fetch(url, { signal });
+	if (!response.ok) {
+		throw new Error(`cover ${id}: HTTP ${response.status}`);
+	}
+	return new Uint8Array(await response.arrayBuffer());
+};
+
+const startDownload = (id: string, kind: CoverKind, priority: number) => {
+	const key = keyOf(id, kind);
+	const controller = new AbortController();
+	const promise = queues[kind]
+		.add(
+			async ({ signal }) => {
+				const bytes = await download(id, kind, signal);
+				cache.set(key, bytes);
+				return bytes;
+			},
+			{ priority, signal: controller.signal },
+		)
+		.finally(() => {
+			if (downloads.get(key) === entry) downloads.delete(key);
+		});
+	// Every holder may have let go: a dropped download must not crash the app.
+	promise.catch(() => undefined);
+	const entry: Download = { promise, controller, wanted: 0 };
+	downloads.set(key, entry);
+	return entry;
+};
+
+export const cachedCover = (id: string, kind: CoverKind) =>
+	cache.get(keyOf(id, kind));
+
+// Asks for a cover until release(). Holders of the same cover share one download, and one
+// nobody holds any more leaves the queue, so covers scrolled past never delay those in view.
+// A higher priority starts first.
+export const requestCover = (id: string, kind: CoverKind, priority = 0) => {
+	const cached = cachedCover(id, kind);
+	if (cached) {
+		return { promise: Promise.resolve(cached), release: () => undefined };
+	}
+	const entry =
+		downloads.get(keyOf(id, kind)) ?? startDownload(id, kind, priority);
+	entry.wanted++;
+	let released = false;
+	return {
+		promise: entry.promise,
+		release: () => {
+			if (released) return;
+			released = true;
+			entry.wanted--;
+			if (entry.wanted === 0) {
+				downloads.delete(keyOf(id, kind));
+				entry.controller.abort();
+			}
+		},
+	};
+};

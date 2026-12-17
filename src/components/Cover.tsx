@@ -1,24 +1,56 @@
-import { createResource } from "solid-js";
+import { createEffect, createSignal, onCleanup } from "solid-js";
 
-import { loadCover } from "@/subsonic/covers.ts";
+import {
+	type CoverKind,
+	cachedCover,
+	requestCover,
+} from "@/subsonic/covers.ts";
 import { theme } from "@/themes/themes.ts";
+
+// Covers are asked for once the cursor rests this long. Holding j then asks the server for
+// nothing: a cancelled request closes the connection, but the server still resizes the image,
+// and its backlog would delay the cover the cursor stops on.
+const SETTLE_DELAY_MS = 150;
 
 type Props = {
 	id: string;
-	// Pixels asked of the server: a thumbnail needs far fewer than a preview.
-	size: number;
+	kind: CoverKind;
 	width: number;
 	height: number;
+	// Higher starts downloading first. Read when the download is asked for.
+	priority?: number;
+	// A smaller cover already downloaded, shown until this one arrives.
+	placeholder?: CoverKind;
 };
 
-// createResource drops a late answer for a previous id, so a fast scroll never ends on the
-// wrong album's art. The box is shaded until the image arrives, and stays so if it fails.
+// The box is shaded until an image arrives, and stays so if the download fails.
 export const Cover = (props: Props) => {
-	const [source] = createResource(
-		() => ({ id: props.id, size: props.size }),
-		loadCover,
-	);
-	const image = () => (source.state === "ready" ? source() : undefined);
+	const [image, setImage] = createSignal<Uint8Array>();
+
+	createEffect(() => {
+		const { id, kind, placeholder } = props;
+		const cached = cachedCover(id, kind);
+		setImage(
+			cached ?? (placeholder ? cachedCover(id, placeholder) : undefined),
+		);
+		if (cached) return;
+
+		let request: ReturnType<typeof requestCover> | undefined;
+		let current = true;
+		const timer = setTimeout(() => {
+			request = requestCover(id, kind, props.priority);
+			request.promise.then(
+				(bytes) => current && setImage(bytes),
+				() => undefined,
+			);
+		}, SETTLE_DELAY_MS);
+		// Moving to another cover, or leaving the screen, lets go of this download.
+		onCleanup(() => {
+			current = false;
+			clearTimeout(timer);
+			request?.release();
+		});
+	});
 
 	return (
 		<box
