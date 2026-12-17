@@ -5,6 +5,7 @@ A terminal UI for [Navidrome](https://www.navidrome.org/) / OpenSubsonic / Subso
 ## Requirements
 
 - [Bun](https://bun.com)
+- [mpv](https://mpv.io), which plays the music (`brew install mpv`)
 
 ## Setup
 

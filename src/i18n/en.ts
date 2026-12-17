@@ -90,6 +90,7 @@ export const dict = {
 	player: {
 		repeat: { off: "repeat off", all: "repeat all", one: "repeat one" },
 		failed: "Could not play the song: skipped",
+		noMpv: "Could not run mpv, which plays the music: is it installed?",
 		noSongs: "The server found no songs",
 		shuffle: "shuffle",
 		volume: "vol {{percent}}%",

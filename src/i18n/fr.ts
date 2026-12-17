@@ -98,6 +98,7 @@ export const dict: Dict = {
 			one: "répéter la chanson",
 		},
 		failed: "Lecture impossible : chanson passée",
+		noMpv: "Impossible de lancer mpv, qui joue la musique : est-il installé ?",
 		noSongs: "Le serveur n’a trouvé aucune chanson",
 		shuffle: "aléatoire",
 		volume: "vol {{percent}} %",
