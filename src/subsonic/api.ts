@@ -57,3 +57,6 @@ type AlbumListParams = Parameters<SubsonicAPI["getAlbumList2"]>[0];
 
 export const getAlbumList = async (params: AlbumListParams) =>
 	(await api.getAlbumList2(params)).albumList2.album ?? [];
+
+export const getAlbumSongs = async (id: string) =>
+	(await api.getAlbum({ id })).album.song ?? [];

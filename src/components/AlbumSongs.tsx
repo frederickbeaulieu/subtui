@@ -5,18 +5,15 @@ import { ResourceView } from "@/components/ResourceView.tsx";
 import { SongList } from "@/components/SongList.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { components } from "@/state/navigation.ts";
-import { api } from "@/subsonic/api.ts";
+import { getAlbumSongs } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
 const HEADER_SEPARATOR = " · ";
 
 const pane = components.pane;
 
-const loadAlbumSongs = async (id: string) =>
-	(await api.getAlbum({ id })).album.song ?? [];
-
 export const AlbumSongs = (props: { album: AlbumID3 }) => {
-	const [songs] = createResource(() => props.album.id, loadAlbumSongs);
+	const [songs] = createResource(() => props.album.id, getAlbumSongs);
 
 	const header = () =>
 		[props.album.name, props.album.artist, props.album.year]

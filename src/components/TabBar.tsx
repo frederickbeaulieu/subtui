@@ -14,6 +14,8 @@ type TabBarProps<K extends string> = {
 	getName: (key: K) => string;
 	onSelect: (key: K) => void;
 	focused: () => boolean;
+	// Off where left and right already mean something else, such as moving between columns.
+	arrowKeys?: boolean;
 };
 
 export const tabColors = (isSelected: boolean, isFocused: boolean) => {
@@ -41,7 +43,7 @@ export const TabBar = <K extends string>(props: TabBarProps<K>) => {
 	};
 
 	useKeyboard((key) => {
-		if (!props.focused()) return;
+		if (!props.focused() || props.arrowKeys === false) return;
 		if (key.name !== "left" && key.name !== "right") return;
 		const delta = key.name === "left" ? -1 : 1;
 		const next = adjacentItem(props.tabs, props.selected(), delta);

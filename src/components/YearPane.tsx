@@ -1,10 +1,6 @@
 import type { AlbumID3 } from "subsonic-api";
 
-import {
-	BrowsePane,
-	createBrowseState,
-	LoadedAlbums,
-} from "@/components/BrowsePane.tsx";
+import { ColumnPane, createColumnState } from "@/components/ColumnPane.tsx";
 import { translate, translateCount } from "@/i18n/i18n.ts";
 import { getAlbumList, MAX_LIST_SIZE } from "@/subsonic/api.ts";
 
@@ -14,7 +10,7 @@ const OLDEST_YEAR = 1;
 
 type YearEntry = { year: number; albums: AlbumID3[] };
 
-const state = createBrowseState<YearEntry>();
+const state = createColumnState();
 
 const loadYears = async (): Promise<YearEntry[]> => {
 	const albums = await getAlbumList({
@@ -34,7 +30,7 @@ const loadYears = async (): Promise<YearEntry[]> => {
 };
 
 export const YearPane = () => (
-	<BrowsePane
+	<ColumnPane
 		title={translate("sections.years.name")}
 		state={state}
 		loadEntries={loadYears}
@@ -45,6 +41,6 @@ export const YearPane = () => (
 				entry.albums.length,
 			),
 		})}
-		renderOpened={(entry) => <LoadedAlbums load={async () => entry.albums} />}
+		loadAlbums={async (entry) => entry.albums}
 	/>
 );

@@ -10,6 +10,11 @@ type Props = {
 	focused?: boolean;
 };
 
+export const albumOption = (album: AlbumID3) => ({
+	name: album.name,
+	description: album.artist ?? album.year?.toString() ?? "",
+});
+
 export const AlbumList = (props: Props) => {
 	const [opened, setOpened] = createSignal<AlbumID3>();
 	const [cursor, setCursor] = createSignal(0);
@@ -26,10 +31,7 @@ export const AlbumList = (props: Props) => {
 			fallback={
 				<List
 					focused={props.focused}
-					options={props.albums.map((album) => ({
-						name: album.name,
-						description: album.artist ?? album.year?.toString() ?? "",
-					}))}
+					options={props.albums.map(albumOption)}
 					selectedIndex={untrack(cursor)}
 					onChange={setCursor}
 					onSelect={(index) => {
