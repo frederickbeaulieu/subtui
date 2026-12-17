@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import { Panel } from "@/components/Panel.tsx";
 import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { SIDEBAR_WIDTH } from "@/lib/layout.ts";
@@ -23,12 +24,9 @@ const [activeSection, setActiveSection] = createSignal<Section>("home");
 const sidebar = components.sidebar;
 
 export const Sidebar = () => (
-	<box
-		border
-		borderColor={sidebar.isFocused() ? theme.borderFocused : theme.border}
-		titleColor={sidebar.isFocused() ? theme.titleFocused : theme.title}
-		padding={1}
+	<Panel
 		title={translate("app.sidebarTitle")}
+		focused={sidebar.isFocused()}
 		width={SIDEBAR_WIDTH}
 	>
 		<select
@@ -56,7 +54,7 @@ export const Sidebar = () => (
 				{ name: "up", action: "move-up" },
 			]}
 		/>
-	</box>
+	</Panel>
 );
 
 export type { Section };

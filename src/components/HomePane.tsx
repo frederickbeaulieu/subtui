@@ -3,6 +3,7 @@ import { createResource, createSignal, For } from "solid-js";
 import type { AlbumID3 } from "subsonic-api";
 
 import { AlbumGallery } from "@/components/AlbumGallery.tsx";
+import { Panel } from "@/components/Panel.tsx";
 import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { components } from "@/state/navigation.ts";
@@ -131,17 +132,14 @@ export const HomePane = () => {
 	});
 
 	return (
-		<box
-			border
-			borderColor={pane.isFocused() ? theme.borderFocused : theme.border}
-			titleColor={pane.isFocused() ? theme.titleFocused : theme.title}
-			padding={1}
+		<Panel
 			title={translate("sections.home.name")}
+			focused={pane.isFocused()}
 			flexGrow={1}
 		>
 			<For each={HOME_TABS}>
 				{(tab) => <HomeSection tab={tab} active={activeSection() === tab} />}
 			</For>
-		</box>
+		</Panel>
 	);
 };

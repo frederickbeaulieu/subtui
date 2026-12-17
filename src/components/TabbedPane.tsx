@@ -1,6 +1,7 @@
 import { useKeyboard } from "@opentui/solid";
 import { type Accessor, createEffect, createSignal, type JSX } from "solid-js";
 
+import { Panel } from "@/components/Panel.tsx";
 import { TabBar } from "@/components/TabBar.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { theme } from "@/themes/themes.ts";
@@ -48,14 +49,7 @@ export const TabbedPane = <K extends string, T>(
 	});
 
 	return (
-		<box
-			border
-			borderColor={props.focused() ? theme.borderFocused : theme.border}
-			titleColor={props.focused() ? theme.titleFocused : theme.title}
-			padding={1}
-			title={props.title}
-			flexGrow={1}
-		>
+		<Panel title={props.title} focused={props.focused()} flexGrow={1}>
 			<TabBar
 				tabs={props.tabs}
 				selected={props.tab}
@@ -70,6 +64,6 @@ export const TabbedPane = <K extends string, T>(
 			) : (
 				props.renderList(items)
 			)}
-		</box>
+		</Panel>
 	);
 };
