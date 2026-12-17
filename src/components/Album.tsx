@@ -4,7 +4,7 @@ import type { AlbumID3 } from "subsonic-api";
 import { api } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
-const CELL_WIDTH = 20;
+const ALBUM_CELL_WIDTH = 20;
 const COVER_HEIGHT = 10;
 const LABEL_WIDTH = 18;
 const COVER_ART_SIZE = 300;
@@ -43,7 +43,7 @@ type Props = {
 export const Album = (props: Props) => (
 	<box
 		flexDirection="column"
-		width={CELL_WIDTH}
+		width={ALBUM_CELL_WIDTH}
 		flexShrink={0}
 		backgroundColor={props.selected ? theme.selectionBg : theme.bg}
 		onMouseUp={() => props.onSelect?.()}
@@ -58,4 +58,4 @@ export const Album = (props: Props) => (
 	</box>
 );
 
-export { ALBUM_CELL_HEIGHT, CELL_WIDTH as ALBUM_CELL_WIDTH };
+export { ALBUM_CELL_HEIGHT, ALBUM_CELL_WIDTH };

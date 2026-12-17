@@ -48,13 +48,13 @@ type HomeTab = keyof typeof HOME_TABS_REGISTRY;
 
 const HOME_TABS = Object.keys(HOME_TABS_REGISTRY) as HomeTab[];
 
-const [activeSection, setActiveSection] = createSignal<HomeTab>("newest");
+const [homeTab, setHomeTab] = createSignal<HomeTab>("newest");
 
 const pane = components.pane;
 
-const moveSection = (delta: number) => {
-	const next = adjacentItem(HOME_TABS, activeSection(), delta);
-	if (next !== undefined) setActiveSection(next);
+const moveHomeTab = (delta: number) => {
+	const next = adjacentItem(HOME_TABS, homeTab(), delta);
+	if (next !== undefined) setHomeTab(next);
 };
 
 const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
@@ -106,8 +106,8 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 export const HomePane = () => {
 	useKeyboard((key) => {
 		if (!pane.isFocused()) return;
-		if (key.name === "j" || key.name === "down") moveSection(1);
-		if (key.name === "k" || key.name === "up") moveSection(-1);
+		if (key.name === "j" || key.name === "down") moveHomeTab(1);
+		if (key.name === "k" || key.name === "up") moveHomeTab(-1);
 	});
 
 	return (
@@ -117,7 +117,7 @@ export const HomePane = () => {
 			flexGrow={1}
 		>
 			<For each={HOME_TABS}>
-				{(tab) => <HomeSection tab={tab} active={activeSection() === tab} />}
+				{(tab) => <HomeSection tab={tab} active={homeTab() === tab} />}
 			</For>
 		</Panel>
 	);

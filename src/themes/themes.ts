@@ -59,16 +59,17 @@ type Theme = {
 	tabActiveFgInactive: string;
 };
 
-const raw = (await Bun.file(`themes/${THEME}.json`).json()) as OpenCodeTheme;
+const themeFile = (await Bun.file(
+	`themes/${THEME}.json`,
+).json()) as OpenCodeTheme;
 
-const variant = raw[THEME_VARIANT as VariantName];
-const p = variant.palette;
-const o = variant.overrides;
+const variant = themeFile[THEME_VARIANT as VariantName];
+const { palette, overrides } = variant;
 
 const toOklch = converter("oklch");
 
-const surface = (delta: number): string => {
-	const color = toOklch(p.neutral);
+const neutralShade = (delta: number): string => {
+	const color = toOklch(palette.neutral);
 	const lightness = clamp((color?.l ?? 0) + delta, 0, 1);
 	return formatHex({
 		mode: "oklch",
@@ -78,41 +79,41 @@ const surface = (delta: number): string => {
 	});
 };
 
-const variantLight = THEME_VARIANT === VARIANT.light;
-const surfaceValue = surface(
-	variantLight ? -SURFACE_LIGHTNESS_DELTA : SURFACE_LIGHTNESS_DELTA,
+const isLight = THEME_VARIANT === VARIANT.light;
+const surfaceValue = neutralShade(
+	isLight ? -SURFACE_LIGHTNESS_DELTA : SURFACE_LIGHTNESS_DELTA,
 );
-const elementValue = surface(
-	variantLight ? -ELEMENT_LIGHTNESS_DELTA : ELEMENT_LIGHTNESS_DELTA,
+const elementValue = neutralShade(
+	isLight ? -ELEMENT_LIGHTNESS_DELTA : ELEMENT_LIGHTNESS_DELTA,
 );
 
 const theme: Theme = {
-	name: raw.name,
-	bg: p.neutral,
-	fg: p.ink,
+	name: themeFile.name,
+	bg: palette.neutral,
+	fg: palette.ink,
 	surface: surfaceValue,
 	element: elementValue,
-	focus: p.primary,
-	accent: p.accent,
-	error: p.error,
-	warning: p.warning,
-	success: p.success,
-	info: p.info,
-	muted: o["syntax-comment"],
-	highlight: o["syntax-keyword"],
-	constant: o["syntax-constant"],
-	primitive: o["syntax-primitive"],
-	border: o["syntax-comment"],
-	borderFocused: p.primary,
-	title: o["syntax-comment"],
-	titleFocused: p.primary,
+	focus: palette.primary,
+	accent: palette.accent,
+	error: palette.error,
+	warning: palette.warning,
+	success: palette.success,
+	info: palette.info,
+	muted: overrides["syntax-comment"],
+	highlight: overrides["syntax-keyword"],
+	constant: overrides["syntax-constant"],
+	primitive: overrides["syntax-primitive"],
+	border: overrides["syntax-comment"],
+	borderFocused: palette.primary,
+	title: overrides["syntax-comment"],
+	titleFocused: palette.primary,
 	selectionBg: surfaceValue,
-	selectionBgInactive: p.neutral,
-	selectionFg: o["syntax-keyword"],
-	tabActiveBg: o["syntax-keyword"],
-	tabActiveBgInactive: p.neutral,
-	tabActiveFg: p.neutral,
-	tabActiveFgInactive: o["syntax-keyword"],
+	selectionBgInactive: palette.neutral,
+	selectionFg: overrides["syntax-keyword"],
+	tabActiveBg: overrides["syntax-keyword"],
+	tabActiveBgInactive: palette.neutral,
+	tabActiveFg: palette.neutral,
+	tabActiveFgInactive: overrides["syntax-keyword"],
 };
 
 export { theme };
