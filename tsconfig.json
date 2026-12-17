@@ -4,7 +4,7 @@
 		"jsx": "preserve",
 		"jsxImportSource": "@opentui/solid",
 
-		// Import prath
+		// Import paths
 		"paths": {
 			"@/*": ["./src/*"]
 		},
