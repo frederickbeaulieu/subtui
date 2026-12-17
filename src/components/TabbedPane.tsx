@@ -4,6 +4,7 @@ import { type Accessor, createEffect, createSignal, type JSX } from "solid-js";
 import { Panel } from "@/components/Panel.tsx";
 import { TabBar } from "@/components/TabBar.tsx";
 import { translate } from "@/i18n/i18n.ts";
+import { adjacentItem } from "@/lib/collections.ts";
 import { theme } from "@/themes/themes.ts";
 
 type TabbedPaneProps<K extends string, T> = {
@@ -38,8 +39,7 @@ export const TabbedPane = <K extends string, T>(
 	});
 
 	const moveTab = (delta: number) => {
-		const index = props.tabs.indexOf(props.tab());
-		const next = props.tabs[index + delta];
+		const next = adjacentItem(props.tabs, props.tab(), delta);
 		if (next !== undefined) props.setTab(next);
 	};
 

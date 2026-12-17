@@ -7,6 +7,7 @@ import { Panel } from "@/components/Panel.tsx";
 import { tabColors } from "@/components/TabBar.tsx";
 import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
+import { adjacentItem } from "@/lib/collections.ts";
 import { components } from "@/state/navigation.ts";
 import { api } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
@@ -56,8 +57,7 @@ const [activeSection, setActiveSection] = createSignal<HomeTab>("newest");
 const pane = components.pane;
 
 const moveSection = (delta: number) => {
-	const index = HOME_TABS.indexOf(activeSection());
-	const next = HOME_TABS[index + delta];
+	const next = adjacentItem(HOME_TABS, activeSection(), delta);
 	if (next !== undefined) setActiveSection(next);
 };
 

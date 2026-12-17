@@ -1,6 +1,7 @@
 import { useKeyboard, useTerminalDimensions } from "@opentui/solid";
 import { For } from "solid-js";
 
+import { adjacentItem } from "@/lib/collections.ts";
 import { GAP_WIDTH, PANE_CHROME, SIDEBAR_WIDTH } from "@/lib/layout.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -44,8 +45,7 @@ export const TabBar = <K extends string>(props: TabBarProps<K>) => {
 		if (!props.focused()) return;
 		if (key.name !== "left" && key.name !== "right") return;
 		const delta = key.name === "left" ? -1 : 1;
-		const index = props.tabs.indexOf(props.selected());
-		const next = props.tabs[index + delta];
+		const next = adjacentItem(props.tabs, props.selected(), delta);
 		if (next !== undefined) props.onSelect(next);
 	});
 
