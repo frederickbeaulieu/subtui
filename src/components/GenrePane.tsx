@@ -4,6 +4,7 @@ import type { Genre } from "subsonic-api";
 import { ColumnPane, createColumnState } from "@/components/ColumnPane.tsx";
 import { TabBar } from "@/components/TabBar.tsx";
 import { type MessageKey, translate, translateCount } from "@/i18n/i18n.ts";
+import { HINTS } from "@/state/hints.ts";
 import { components } from "@/state/navigation.ts";
 import { api, getAlbumList, MAX_LIST_SIZE } from "@/subsonic/api.ts";
 
@@ -39,6 +40,7 @@ export const GenrePane = () => (
 	<ColumnPane
 		title={translate("sections.genres.name")}
 		state={state}
+		headerHints={[HINTS.tabs]}
 		header={
 			<TabBar
 				tabs={GENRE_TABS}

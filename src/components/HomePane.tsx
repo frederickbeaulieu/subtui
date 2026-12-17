@@ -16,6 +16,7 @@ import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { adjacentItem } from "@/lib/collections.ts";
 import { NEXT_KEYS, PREVIOUS_KEYS } from "@/lib/keys.ts";
+import { HINTS, registerHints } from "@/state/hints.ts";
 import { components, registerBack } from "@/state/navigation.ts";
 import { getAlbumList } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
@@ -114,6 +115,14 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 };
 
 export const HomePane = () => {
+	registerHints({
+		isActive: pane.isFocused,
+		hints: () =>
+			openedAlbum() === undefined
+				? [HINTS.album, HINTS.row, HINTS.open, HINTS.sidebar]
+				: [HINTS.navigate, HINTS.back, HINTS.sidebar],
+	});
+
 	createEffect(() => {
 		if (openedAlbum() === undefined) return;
 		registerBack(() => setOpenedAlbum(undefined));

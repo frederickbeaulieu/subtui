@@ -3,6 +3,7 @@ import { type Accessor, untrack } from "solid-js";
 
 import { translate } from "@/i18n/i18n.ts";
 import { BACK_KEY } from "@/lib/keys.ts";
+import { HINTS, registerHints } from "@/state/hints.ts";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -16,6 +17,11 @@ type Props = {
 // Enter keeps the filter and returns to the list; Escape clears it.
 export const FilterInput = (props: Props) => {
 	const leave = () => components.pane.set();
+
+	registerHints({
+		isActive: search.isFocused,
+		hints: () => [HINTS.apply, HINTS.clear],
+	});
 
 	useKeyboard((key) => {
 		if (!search.isFocused() || key.name !== BACK_KEY) return;

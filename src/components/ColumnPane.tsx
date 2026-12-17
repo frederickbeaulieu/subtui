@@ -26,6 +26,7 @@ import {
 	RIGHT_KEYS,
 	SEARCH_CHARACTER,
 } from "@/lib/keys.ts";
+import { HINTS, type Hint, registerHints } from "@/state/hints.ts";
 import { components, registerBack } from "@/state/navigation.ts";
 import { getAlbumSongs } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
@@ -69,6 +70,8 @@ type Props<E> = {
 	hideEntryDescriptions?: boolean;
 	// Shown above the columns.
 	header?: JSX.Element;
+	// Keys the header adds, such as its tabs.
+	headerHints?: Hint[];
 };
 
 // What one column shows under the filter. The cursor stays an index into the full list, so
@@ -303,6 +306,21 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 		setQuery("");
 		state.setColumn(next);
 	};
+
+	registerHints({
+		isActive: pane.isFocused,
+		hints: () => {
+			const isFiltered = query() !== "";
+			return [
+				HINTS.navigate,
+				HINTS.column,
+				...(props.headerHints ?? []),
+				isFiltered ? HINTS.clearFilter : HINTS.filter,
+				...(!isFiltered && column() > ENTRIES_COLUMN ? [HINTS.back] : []),
+				HINTS.sidebar,
+			];
+		},
+	});
 
 	useKeyboard((key) => {
 		if (!pane.isFocused()) return;

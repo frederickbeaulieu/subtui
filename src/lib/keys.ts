@@ -9,3 +9,4 @@ export const SEARCH_CHARACTER = "/";
 
 export const BACK_KEY = "escape";
 export const CONFIRM_KEY = "return";
+export const QUIT_KEY = "q";

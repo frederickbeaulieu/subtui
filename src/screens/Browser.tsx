@@ -8,8 +8,9 @@ import { HomePane } from "@/components/HomePane.tsx";
 import { Sidebar } from "@/components/Sidebar.tsx";
 import { SongPane } from "@/components/SongPane.tsx";
 import { YearPane } from "@/components/YearPane.tsx";
-import { BACK_KEY } from "@/lib/keys.ts";
+import { BACK_KEY, QUIT_KEY } from "@/lib/keys.ts";
 import { GAP_WIDTH } from "@/lib/layout.ts";
+import { useQuit } from "@/lib/quit.ts";
 import { components, goBack } from "@/state/navigation.ts";
 import { activeSection, type Section } from "@/state/sections.ts";
 import { theme } from "@/themes/themes.ts";
@@ -24,7 +25,14 @@ const PANES: Partial<Record<Section, Component>> = {
 };
 
 export const Browser = () => {
+	const quit = useQuit();
+
 	useKeyboard((key) => {
+		const isBrowsing =
+			components.sidebar.isFocused() || components.pane.isFocused();
+		if (isBrowsing && key.name === QUIT_KEY && !key.ctrl && !key.shift) {
+			void quit();
+		}
 		if (key.ctrl && key.name === "h") components.sidebar.set();
 		if (key.ctrl && key.name === "l") components.pane.set();
 		if (components.pane.isFocused() && key.name === BACK_KEY) goBack();
@@ -34,7 +42,7 @@ export const Browser = () => {
 		<box
 			flexDirection="row"
 			gap={GAP_WIDTH}
-			height="100%"
+			flexGrow={1}
 			backgroundColor={theme.bg}
 		>
 			<Sidebar />
