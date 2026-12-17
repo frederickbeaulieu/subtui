@@ -20,6 +20,11 @@ const HINTS = {
 	album: { keys: "h/l", label: "hints.album" },
 	row: { keys: "k/j", label: "hints.row" },
 	quit: { keys: "q", label: "hints.quit" },
+	command: { keys: ":", label: "hints.command" },
+	close: { keys: "esc", label: "hints.close" },
+	suggestions: { keys: "C-n/C-p", label: "hints.navigate" },
+	complete: { keys: "tab", label: "hints.complete" },
+	run: { keys: "enter", label: "hints.run" },
 } as const satisfies Record<string, Hint>;
 
 type HintSource = { isActive: Accessor<boolean>; hints: Accessor<Hint[]> };

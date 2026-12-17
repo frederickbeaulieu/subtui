@@ -12,7 +12,10 @@ const HINT_BAR_HEIGHT = 1;
 export const HintBar = () => {
 	const isBrowsing = () =>
 		components.sidebar.isFocused() || components.pane.isFocused();
-	const hints = () => [...(isBrowsing() ? [HINTS.quit] : []), ...activeHints()];
+	const hints = () =>
+		isBrowsing()
+			? [HINTS.quit, ...activeHints(), HINTS.command]
+			: activeHints();
 
 	return (
 		<box

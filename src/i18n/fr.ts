@@ -65,6 +65,15 @@ export const dict: Dict = {
 		album: "album",
 		row: "rangée",
 		quit: "quitter",
+		command: "commande",
+		close: "fermer",
+		complete: "compléter",
+		run: "exécuter",
+	},
+	commands: {
+		goTo: "Aller à {{section}}",
+		quit: "Quitter subtui",
+		unknown: "Commande inconnue : {{name}}",
 	},
 	search: {
 		placeholder: "Rechercher…",

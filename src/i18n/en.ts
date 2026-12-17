@@ -61,6 +61,15 @@ export const dict = {
 		album: "album",
 		row: "row",
 		quit: "quit",
+		command: "command",
+		close: "close",
+		complete: "complete",
+		run: "run",
+	},
+	commands: {
+		goTo: "Go to {{section}}",
+		quit: "Quit subtui",
+		unknown: "Unknown command: {{name}}",
 	},
 	search: {
 		placeholder: "Search…",

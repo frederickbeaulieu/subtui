@@ -5,6 +5,7 @@ import { SIDEBAR_WIDTH } from "@/lib/layout.ts";
 import { HINTS, registerHints } from "@/state/hints.ts";
 import { components } from "@/state/navigation.ts";
 import {
+	activeSection,
 	SECTION_REGISTRY,
 	SECTIONS,
 	setActiveSection,
@@ -31,6 +32,7 @@ export const Sidebar = () => {
 					name: translate(SECTION_REGISTRY[key].name),
 					description: "",
 				}))}
+				selectedIndex={SECTIONS.indexOf(activeSection())}
 				onChange={(index) => setActiveSection(SECTIONS[index] ?? "home")}
 			/>
 		</Panel>
