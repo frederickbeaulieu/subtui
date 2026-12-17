@@ -1,5 +1,5 @@
-import { createEffect, createSignal, onCleanup } from "solid-js";
-
+import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { terminalSize } from "@/state/terminal.ts";
 import {
 	type CoverKind,
 	cachedCover,
@@ -59,7 +59,13 @@ export const Cover = (props: Props) => {
 			flexShrink={0}
 			backgroundColor={image() ? undefined : theme.element}
 		>
-			<image source={image()} width="100%" height="100%" />
+			{/* A new image after each resize: the terminal keeps graphics placed for the old
+			layout, and only removing an image deletes its placement. */}
+			<Show when={terminalSize()} keyed>
+				{(_size: string) => (
+					<image source={image()} width="100%" height="100%" />
+				)}
+			</Show>
 		</box>
 	);
 };
