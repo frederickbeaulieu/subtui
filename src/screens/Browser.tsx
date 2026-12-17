@@ -8,8 +8,9 @@ import { HomePane } from "@/components/HomePane.tsx";
 import { Sidebar } from "@/components/Sidebar.tsx";
 import { SongPane } from "@/components/SongPane.tsx";
 import { YearPane } from "@/components/YearPane.tsx";
+import { BACK_KEY } from "@/lib/keys.ts";
 import { GAP_WIDTH } from "@/lib/layout.ts";
-import { components } from "@/state/navigation.ts";
+import { components, goBack } from "@/state/navigation.ts";
 import { activeSection, type Section } from "@/state/sections.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -26,6 +27,7 @@ export const Browser = () => {
 	useKeyboard((key) => {
 		if (key.ctrl && key.name === "h") components.sidebar.set();
 		if (key.ctrl && key.name === "l") components.pane.set();
+		if (components.pane.isFocused() && key.name === BACK_KEY) goBack();
 	});
 
 	return (

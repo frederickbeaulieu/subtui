@@ -1,6 +1,6 @@
-import { useKeyboard } from "@opentui/solid";
 import {
 	type Accessor,
+	createEffect,
 	createResource,
 	createSignal,
 	Show,
@@ -13,8 +13,7 @@ import { List } from "@/components/List.tsx";
 import { Panel } from "@/components/Panel.tsx";
 import { ResourceView } from "@/components/ResourceView.tsx";
 import { translate } from "@/i18n/i18n.ts";
-import { BACK_KEY } from "@/lib/keys.ts";
-import { components } from "@/state/navigation.ts";
+import { components, registerBack } from "@/state/navigation.ts";
 
 const TITLE_SEPARATOR = " › ";
 
@@ -89,9 +88,9 @@ export const BrowsePane = <E,>(props: Props<E>) => {
 			: `${props.title}${TITLE_SEPARATOR}${props.describe(entry).name}`;
 	};
 
-	useKeyboard((key) => {
-		if (!pane.isFocused() || key.name !== BACK_KEY) return;
-		props.state.setOpened(undefined);
+	createEffect(() => {
+		if (props.state.opened() === undefined) return;
+		registerBack(() => props.state.setOpened(undefined));
 	});
 
 	return (

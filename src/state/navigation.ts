@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createSignal, onCleanup } from "solid-js";
 
 const FOCUS_TARGETS = ["sidebar", "pane", "search"] as const;
 
@@ -16,3 +16,18 @@ const components = Object.fromEntries(
 ) as { [K in Focus]: ReturnType<typeof component> };
 
 export { components };
+
+// Each open level (an artist, an album) registers how to close itself; Back closes the innermost.
+const backHandlers: (() => void)[] = [];
+
+const registerBack = (handler: () => void) => {
+	backHandlers.push(handler);
+	onCleanup(() => {
+		const index = backHandlers.lastIndexOf(handler);
+		if (index !== -1) backHandlers.splice(index, 1);
+	});
+};
+
+const goBack = () => backHandlers.at(-1)?.();
+
+export { goBack, registerBack };
