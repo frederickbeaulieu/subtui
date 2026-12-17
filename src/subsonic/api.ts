@@ -6,11 +6,47 @@ import {
 	SUBSONIC_USERNAME,
 } from "@/config/config.ts";
 
-export const api = new SubsonicAPI({
+const FAILED_STATUS = "failed";
+
+type FailedResponse = {
+	status: typeof FAILED_STATUS;
+	error: { code: number; message: string };
+};
+
+class SubsonicError extends Error {
+	constructor(
+		readonly code: number,
+		message: string,
+	) {
+		super(message);
+	}
+}
+
+const isFailed = (response: unknown): response is FailedResponse =>
+	(response as { status?: unknown } | undefined)?.status === FAILED_STATUS;
+
+const client = new SubsonicAPI({
 	url: SUBSONIC_URL,
 	auth: {
 		username: SUBSONIC_USERNAME,
 		password: SUBSONIC_PASSWORD,
+	},
+});
+
+// subsonic-api resolves a failed request with { status: "failed", error } instead of rejecting,
+// so every call goes through this check: a caller then reads its fields or sees the server's error.
+// getCoverArt and the other binary endpoints resolve a fetch Response, whose numeric status passes.
+export const api = new Proxy(client, {
+	get(target, property, receiver) {
+		const value = Reflect.get(target, property, receiver);
+		if (typeof value !== "function") return value;
+		return async (...args: unknown[]) => {
+			const response = await value.apply(target, args);
+			if (isFailed(response)) {
+				throw new SubsonicError(response.error.code, response.error.message);
+			}
+			return response;
+		};
 	},
 });
 
