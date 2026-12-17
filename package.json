@@ -17,6 +17,7 @@
 		"@opentui/solid": "^0.9.18",
 		"@solid-primitives/i18n": "^2.2.1",
 		"culori": "^4.0.2",
+		"es-toolkit": "^1.54.0",
 		"solid-js": "1.9.12",
 		"subsonic-api": "^3.5.0"
 	}

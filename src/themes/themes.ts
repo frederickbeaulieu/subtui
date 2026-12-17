@@ -1,4 +1,5 @@
 import { converter, formatHex } from "culori";
+import { clamp } from "es-toolkit";
 
 import { THEME, THEME_VARIANT } from "@/config/config.ts";
 
@@ -68,7 +69,7 @@ const toOklch = converter("oklch");
 
 const surface = (delta: number): string => {
 	const color = toOklch(p.neutral);
-	const lightness = Math.min(1, Math.max(0, (color?.l ?? 0) + delta));
+	const lightness = clamp((color?.l ?? 0) + delta, 0, 1);
 	return formatHex({
 		mode: "oklch",
 		l: lightness,
