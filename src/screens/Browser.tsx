@@ -2,9 +2,12 @@ import { useKeyboard } from "@opentui/solid";
 import { type Component, Show } from "solid-js";
 
 import { AlbumPane } from "@/components/AlbumPane.tsx";
+import { ArtistPane } from "@/components/ArtistPane.tsx";
+import { GenrePane } from "@/components/GenrePane.tsx";
 import { HomePane } from "@/components/HomePane.tsx";
 import { Sidebar } from "@/components/Sidebar.tsx";
 import { SongPane } from "@/components/SongPane.tsx";
+import { YearPane } from "@/components/YearPane.tsx";
 import { GAP_WIDTH } from "@/lib/layout.ts";
 import { components } from "@/state/navigation.ts";
 import { activeSection, type Section } from "@/state/sections.ts";
@@ -14,6 +17,9 @@ const PANES: Partial<Record<Section, Component>> = {
 	home: HomePane,
 	songs: SongPane,
 	albums: AlbumPane,
+	artists: ArtistPane,
+	genres: GenrePane,
+	years: YearPane,
 };
 
 export const Browser = () => {

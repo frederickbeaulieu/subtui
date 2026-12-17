@@ -3,6 +3,7 @@ import { debounce } from "es-toolkit";
 import { type Accessor, onCleanup, untrack } from "solid-js";
 
 import { translate } from "@/i18n/i18n.ts";
+import { BACK_KEY } from "@/lib/keys.ts";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -28,7 +29,7 @@ export const SearchInput = (props: Props) => {
 	};
 
 	useKeyboard((key) => {
-		if (search.isFocused() && key.name === "escape") leave();
+		if (search.isFocused() && key.name === BACK_KEY) leave();
 	});
 
 	onCleanup(() => searchLater.flush());

@@ -44,6 +44,10 @@ export const dict: Dict = {
 	songs: {
 		unknownArtist: "Inconnu",
 	},
+	counts: {
+		albums: { one: "{{count}} album", other: "{{count}} albums" },
+		songs: { one: "{{count}} chanson", other: "{{count}} chansons" },
+	},
 	search: {
 		placeholder: "Rechercher…",
 		hint: "Appuyez sur / pour rechercher",

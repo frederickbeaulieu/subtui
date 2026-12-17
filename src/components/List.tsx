@@ -6,7 +6,9 @@ type Props = {
 	options: Option[];
 	focused?: boolean;
 	showDescription?: boolean;
+	selectedIndex?: number;
 	onChange?: (index: number) => void;
+	onSelect?: (index: number) => void;
 };
 
 export const List = (props: Props) => (
@@ -26,6 +28,8 @@ export const List = (props: Props) => (
 		descriptionColor={theme.muted}
 		selectedDescriptionColor={theme.muted}
 		options={props.options}
+		selectedIndex={props.selectedIndex ?? 0}
 		onChange={props.onChange}
+		onSelect={props.onSelect}
 	/>
 );

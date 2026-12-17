@@ -8,12 +8,15 @@ import {
 
 const FAILED_STATUS = "failed";
 
+// The most albums or songs Navidrome returns for one list request (size, count).
+export const MAX_LIST_SIZE = 500;
+
 type FailedResponse = {
 	status: typeof FAILED_STATUS;
 	error: { code: number; message: string };
 };
 
-class SubsonicError extends Error {
+export class SubsonicError extends Error {
 	constructor(
 		readonly code: number,
 		message: string,

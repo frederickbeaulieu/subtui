@@ -6,9 +6,7 @@ import { TabbedPane } from "@/components/TabbedPane.tsx";
 import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { components } from "@/state/navigation.ts";
-import { api, getAlbumList } from "@/subsonic/api.ts";
-
-const ALL_ALBUMS_SIZE = 500;
+import { api, getAlbumList, MAX_LIST_SIZE } from "@/subsonic/api.ts";
 
 const ALBUM_TABS_REGISTRY = {
 	all: {
@@ -17,7 +15,7 @@ const ALBUM_TABS_REGISTRY = {
 		fetch: () =>
 			getAlbumList({
 				type: "alphabeticalByName",
-				size: ALL_ALBUMS_SIZE,
+				size: MAX_LIST_SIZE,
 			}),
 	},
 	newest: {

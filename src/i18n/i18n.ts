@@ -18,5 +18,19 @@ const translate = i18n.translator(() => dict, i18n.resolveTemplate);
 
 type MessageKey = keyof typeof dict;
 
+const pluralRules = new Intl.PluralRules(locale);
+
+type TextKey = {
+	[Key in MessageKey]: (typeof dict)[Key] extends string ? Key : never;
+}[MessageKey];
+
+const translateCount = (
+	keys: { one: TextKey; other: TextKey },
+	count: number,
+) =>
+	translate(pluralRules.select(count) === "one" ? keys.one : keys.other, {
+		count,
+	});
+
 export type { MessageKey };
-export { translate };
+export { translate, translateCount };
