@@ -1,9 +1,13 @@
 import { useKeyboard } from "@opentui/solid";
-import type { Accessor } from "solid-js";
+import { debounce } from "es-toolkit";
+import { type Accessor, onCleanup, untrack } from "solid-js";
 
 import { translate } from "@/i18n/i18n.ts";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
+
+// Long enough that typing a word sends one request, short enough to feel live.
+const SEARCH_DELAY_MS = 250;
 
 const search = components.search;
 
@@ -13,33 +17,36 @@ type Props = {
 };
 
 export const SearchInput = (props: Props) => {
-	let input: { value: string } | undefined;
+	const searchLater = debounce(
+		(text: string) => props.setQuery(text.trim()),
+		SEARCH_DELAY_MS,
+	);
 
-	const submit = (query: string) => {
-		props.setQuery(query.trim());
+	const leave = () => {
+		searchLater.flush();
 		components.pane.set();
 	};
 
 	useKeyboard((key) => {
-		if (!search.isFocused() || key.name !== "escape") return;
-		if (input) input.value = props.query();
-		components.pane.set();
+		if (search.isFocused() && key.name === "escape") leave();
 	});
 
+	onCleanup(() => searchLater.flush());
+
+	// The box owns its text while it is shown: binding value to the query would overwrite
+	// keystrokes typed during the delay, and the trimmed query would drop a space between words.
 	return (
 		<input
-			ref={(node) => {
-				input = node;
-			}}
 			focused={search.isFocused()}
-			value={props.query()}
+			value={untrack(props.query)}
 			placeholder={translate("search.placeholder")}
 			backgroundColor={theme.bg}
 			focusedBackgroundColor={theme.surface}
 			textColor={theme.fg}
 			focusedTextColor={theme.fg}
 			placeholderColor={theme.muted}
-			onSubmit={submit}
+			onInput={searchLater}
+			onSubmit={leave}
 		/>
 	);
 };
