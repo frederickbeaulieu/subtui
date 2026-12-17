@@ -14,6 +14,7 @@ import {
 } from "solid-js";
 import type { AlbumID3, Child } from "subsonic-api";
 
+import { Cover } from "@/components/Cover.tsx";
 import { FilterInput } from "@/components/FilterInput.tsx";
 import { List } from "@/components/List.tsx";
 import { Panel } from "@/components/Panel.tsx";
@@ -28,11 +29,13 @@ import {
 } from "@/lib/keys.ts";
 import { HINTS, type Hint, registerHints } from "@/state/hints.ts";
 import { components, registerBack } from "@/state/navigation.ts";
+import { showArtwork } from "@/state/settings.ts";
 import { getAlbumSongs } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
 const TITLE_SEPARATOR = " › ";
 const SEPARATOR_MARGIN = 1;
+const COVER_HEIGHT = 10;
 
 // Share of the pane's width for each column, as in yazi: entry names are short, titles are long.
 const COLUMN_GROW = { entries: 2, albums: 3, songs: 3 };
@@ -266,6 +269,11 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 		setCursor: state.setSongCursor,
 	});
 
+	// The art of what the last column lists: the highlighted album, or the highlighted song when
+	// the entry's songs are listed directly.
+	const coverArt = () =>
+		props.loadEntrySongs ? songView.selected()?.coverArt : album()?.coverArt;
+
 	const activeView = () => {
 		if (column() === ENTRIES_COLUMN) return entryView;
 		if (column() === songsColumn()) return songView;
@@ -353,16 +361,21 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 	});
 
 	const songList = (index: number) => (
-		<ResourceView items={songs()} emptyMessage={translate("app.empty")}>
-			{() => (
-				<FilteredList
-					view={songView}
-					query={query()}
-					option={songOption}
-					focused={isActive(index)}
-				/>
-			)}
-		</ResourceView>
+		<>
+			<Show when={showArtwork() && coverArt()}>
+				{(id: Accessor<string>) => <Cover id={id()} height={COVER_HEIGHT} />}
+			</Show>
+			<ResourceView items={songs()} emptyMessage={translate("app.empty")}>
+				{() => (
+					<FilteredList
+						view={songView}
+						query={query()}
+						option={songOption}
+						focused={isActive(index)}
+					/>
+				)}
+			</ResourceView>
+		</>
 	);
 
 	return (

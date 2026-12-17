@@ -68,6 +68,7 @@ export const dict = {
 	},
 	commands: {
 		goTo: "Go to {{section}}",
+		artwork: "Show or hide album artwork",
 		quit: "Quit subtui",
 		unknown: "Unknown command: {{name}}",
 	},

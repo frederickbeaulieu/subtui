@@ -17,11 +17,13 @@ import {
 	SECTIONS,
 	setActiveSection,
 } from "@/state/sections.ts";
+import { toggleArtwork } from "@/state/settings.ts";
 import { theme } from "@/themes/themes.ts";
 
 const SUGGESTION_LIMIT = 8;
 
 const ACTION_REGISTRY = {
+	artwork: { description: "commands.artwork" },
 	quit: { description: "commands.quit" },
 } satisfies Record<string, { description: MessageKey }>;
 
@@ -47,6 +49,7 @@ export const CommandBar = () => {
 	let returnFocus: Focus = "pane";
 
 	const runAction: Record<Action, () => void> = {
+		artwork: toggleArtwork,
 		quit: () => void quit(),
 	};
 

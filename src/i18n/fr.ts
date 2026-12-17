@@ -72,6 +72,7 @@ export const dict: Dict = {
 	},
 	commands: {
 		goTo: "Aller à {{section}}",
+		artwork: "Afficher ou masquer les pochettes",
 		quit: "Quitter subtui",
 		unknown: "Commande inconnue : {{name}}",
 	},
