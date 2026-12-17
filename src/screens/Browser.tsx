@@ -5,6 +5,7 @@ import { AlbumPane } from "@/components/AlbumPane.tsx";
 import { HomePane } from "@/components/HomePane.tsx";
 import { activeSection, type Section, Sidebar } from "@/components/Sidebar.tsx";
 import { SongPane } from "@/components/SongPane.tsx";
+import { GAP_WIDTH } from "@/lib/layout.ts";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -21,7 +22,12 @@ export const Browser = () => {
 	});
 
 	return (
-		<box flexDirection="row" gap={1} height="100%" backgroundColor={theme.bg}>
+		<box
+			flexDirection="row"
+			gap={GAP_WIDTH}
+			height="100%"
+			backgroundColor={theme.bg}
+		>
 			<Sidebar />
 			<Show when={PANES[activeSection()]} keyed>
 				{(Pane: Component) => <Pane />}

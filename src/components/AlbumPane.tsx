@@ -9,13 +9,19 @@ import { songQuery } from "@/state/filters.ts";
 import { components } from "@/state/navigation.ts";
 import { api } from "@/subsonic/api.ts";
 
+const ALL_ALBUMS_SIZE = 500;
+
 const ALBUM_TABS_REGISTRY = {
 	all: {
 		name: "tabs.albums.all.name",
 		description: "tabs.albums.all.description",
 		fetch: async () =>
-			(await api.getAlbumList2({ type: "alphabeticalByName", size: 500 }))
-				.albumList2.album ?? [],
+			(
+				await api.getAlbumList2({
+					type: "alphabeticalByName",
+					size: ALL_ALBUMS_SIZE,
+				})
+			).albumList2.album ?? [],
 	},
 	newest: {
 		name: "tabs.albums.newest.name",

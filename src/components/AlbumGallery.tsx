@@ -7,8 +7,8 @@ import {
 	ALBUM_CELL_WIDTH,
 	Album,
 } from "@/components/Album.tsx";
-import { GAP_WIDTH, PANE_CHROME, SIDEBAR_WIDTH } from "@/components/TabBar.tsx";
 import { translate } from "@/i18n/i18n.ts";
+import { GAP_WIDTH, PANE_CHROME, SIDEBAR_WIDTH } from "@/lib/layout.ts";
 import { theme } from "@/themes/themes.ts";
 
 const CELL_GAP = 1;

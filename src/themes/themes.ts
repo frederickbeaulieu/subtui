@@ -2,6 +2,12 @@ import { converter, formatHex } from "culori";
 
 import { THEME, THEME_VARIANT } from "@/config/config.ts";
 
+const VARIANT = { dark: "dark", light: "light" } as const;
+const SURFACE_LIGHTNESS_DELTA = 0.06;
+const ELEMENT_LIGHTNESS_DELTA = 0.09;
+
+type VariantName = keyof typeof VARIANT;
+
 type ThemeVariant = {
 	palette: {
 		neutral: string;
@@ -21,11 +27,7 @@ type ThemeVariant = {
 	};
 };
 
-type OpenCodeTheme = {
-	name: string;
-	light: ThemeVariant;
-	dark: ThemeVariant;
-};
+type OpenCodeTheme = { name: string } & Record<VariantName, ThemeVariant>;
 
 type Theme = {
 	name: string;
@@ -58,7 +60,7 @@ type Theme = {
 
 const raw = (await Bun.file(`themes/${THEME}.json`).json()) as OpenCodeTheme;
 
-const variant = raw[THEME_VARIANT as "dark" | "light"];
+const variant = raw[THEME_VARIANT as VariantName];
 const p = variant.palette;
 const o = variant.overrides;
 
@@ -75,9 +77,13 @@ const surface = (delta: number): string => {
 	});
 };
 
-const variantLight = THEME_VARIANT === "light";
-const surfaceValue = surface(variantLight ? -0.06 : 0.06);
-const elementValue = surface(variantLight ? -0.09 : 0.09);
+const variantLight = THEME_VARIANT === VARIANT.light;
+const surfaceValue = surface(
+	variantLight ? -SURFACE_LIGHTNESS_DELTA : SURFACE_LIGHTNESS_DELTA,
+);
+const elementValue = surface(
+	variantLight ? -ELEMENT_LIGHTNESS_DELTA : ELEMENT_LIGHTNESS_DELTA,
+);
 
 const theme: Theme = {
 	name: raw.name,

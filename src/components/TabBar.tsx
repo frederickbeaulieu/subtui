@@ -1,11 +1,9 @@
 import { useKeyboard, useTerminalDimensions } from "@opentui/solid";
 import { For } from "solid-js";
 
+import { GAP_WIDTH, PANE_CHROME, SIDEBAR_WIDTH } from "@/lib/layout.ts";
 import { theme } from "@/themes/themes.ts";
 
-export const SIDEBAR_WIDTH = 24;
-export const GAP_WIDTH = 1;
-export const PANE_CHROME = 4; // border + padding, both sides
 const TAB_PAD = 3;
 const TAB_WIDTH_MIN = 6;
 

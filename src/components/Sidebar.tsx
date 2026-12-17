@@ -1,6 +1,7 @@
 import { createSignal } from "solid-js";
 import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
+import { SIDEBAR_WIDTH } from "@/lib/layout.ts";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -28,7 +29,7 @@ export const Sidebar = () => (
 		titleColor={sidebar.isFocused() ? theme.titleFocused : theme.title}
 		padding={1}
 		title={translate("app.sidebarTitle")}
-		width={24}
+		width={SIDEBAR_WIDTH}
 	>
 		<select
 			focused={sidebar.isFocused()}
