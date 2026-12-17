@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
 
-const [songQuery, _setSongQuery] = createSignal("");
+const [searchQuery, setSearchQuery] = createSignal("");
 
-export { songQuery };
+export { searchQuery, setSearchQuery };

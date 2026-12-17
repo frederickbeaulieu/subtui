@@ -40,4 +40,8 @@ export const dict = {
 	songs: {
 		unknownArtist: "Unknown",
 	},
+	search: {
+		placeholder: "Search…",
+		hint: "Press / to search",
+	},
 };

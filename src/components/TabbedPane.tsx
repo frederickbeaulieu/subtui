@@ -4,13 +4,17 @@ import {
 	createResource,
 	type JSX,
 	Match,
+	Show,
 	Switch,
 } from "solid-js";
 
 import { Panel } from "@/components/Panel.tsx";
+import { SearchInput } from "@/components/SearchInput.tsx";
 import { TabBar } from "@/components/TabBar.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { adjacentItem } from "@/lib/collections.ts";
+import { searchQuery } from "@/state/filters.ts";
+import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
 type TabbedPaneProps<K extends string, T> = {
@@ -20,6 +24,7 @@ type TabbedPaneProps<K extends string, T> = {
 	setTab: (key: K) => void;
 	getName: (key: K) => string;
 	focused: () => boolean;
+	searchTab?: K;
 	load: (key: K) => Promise<T[]>;
 	renderList: (items: Accessor<T[]>) => JSX.Element;
 };
@@ -27,8 +32,17 @@ type TabbedPaneProps<K extends string, T> = {
 export const TabbedPane = <K extends string, T>(
 	props: TabbedPaneProps<K, T>,
 ) => {
-	// A newer tab's request supersedes an older one: createResource drops the late answer.
-	const [items] = createResource(props.tab, (key) => props.load(key));
+	const isSearchTab = () => props.tab() === props.searchTab;
+	const isAwaitingQuery = () => isSearchTab() && searchQuery() === "";
+
+	// The search tab asks nothing until a query is typed, then asks again for each new query.
+	const request = () =>
+		isAwaitingQuery()
+			? undefined
+			: { tab: props.tab(), query: isSearchTab() ? searchQuery() : "" };
+
+	// A newer request supersedes an older one: createResource drops the late answer.
+	const [items] = createResource(request, ({ tab }) => props.load(tab));
 
 	// Reading items() while the resource holds an error throws, so check the error first.
 	const loadedItems = () => (items.error ? [] : (items() ?? []));
@@ -39,12 +53,22 @@ export const TabbedPane = <K extends string, T>(
 	};
 
 	useKeyboard((key) => {
+		if (components.search.isFocused()) return;
+		if (props.focused() && isSearchTab() && key.name === "/") {
+			key.preventDefault();
+			components.search.set();
+			return;
+		}
 		if (key.shift && key.name === "h") moveTab(-1);
 		if (key.shift && key.name === "l") moveTab(1);
 	});
 
 	return (
-		<Panel title={props.title} focused={props.focused()} flexGrow={1}>
+		<Panel
+			title={props.title}
+			focused={props.focused() || components.search.isFocused()}
+			flexGrow={1}
+		>
 			<TabBar
 				tabs={props.tabs}
 				selected={props.tab}
@@ -52,7 +76,13 @@ export const TabbedPane = <K extends string, T>(
 				onSelect={props.setTab}
 				focused={props.focused}
 			/>
+			<Show when={isSearchTab()}>
+				<SearchInput />
+			</Show>
 			<Switch fallback={props.renderList(loadedItems)}>
+				<Match when={isAwaitingQuery()}>
+					<text fg={theme.muted}>{translate("search.hint")}</text>
+				</Match>
 				<Match when={items.loading}>
 					<text fg={theme.muted}>{translate("app.loading")}</text>
 				</Match>

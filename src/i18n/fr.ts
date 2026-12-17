@@ -44,4 +44,8 @@ export const dict: Dict = {
 	songs: {
 		unknownArtist: "Inconnu",
 	},
+	search: {
+		placeholder: "Rechercher…",
+		hint: "Appuyez sur / pour rechercher",
+	},
 };

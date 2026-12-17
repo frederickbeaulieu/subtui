@@ -5,7 +5,7 @@ import { AlbumList } from "@/components/AlbumList.tsx";
 import { TabbedPane } from "@/components/TabbedPane.tsx";
 import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
-import { songQuery } from "@/state/filters.ts";
+import { searchQuery } from "@/state/filters.ts";
 import { components } from "@/state/navigation.ts";
 import { api, getAlbumList } from "@/subsonic/api.ts";
 
@@ -52,7 +52,7 @@ const ALBUM_TABS_REGISTRY = {
 		fetch: async () =>
 			(
 				await api.search3({
-					query: songQuery(),
+					query: searchQuery(),
 					artistCount: 0,
 					songCount: 0,
 				})
@@ -83,6 +83,7 @@ export const AlbumPane = () => (
 		setTab={setAlbumsTab}
 		getName={(key) => translate(ALBUM_TABS_REGISTRY[key].name)}
 		focused={pane.isFocused}
+		searchTab="search"
 		load={(key) => ALBUM_TABS_REGISTRY[key].fetch()}
 		renderList={(albums) => (
 			<AlbumList albums={albums()} focused={pane.isFocused()} />

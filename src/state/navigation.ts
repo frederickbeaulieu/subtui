@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 
-const FOCUS_TARGETS = ["sidebar", "pane"] as const;
+const FOCUS_TARGETS = ["sidebar", "pane", "search"] as const;
 
 type Focus = (typeof FOCUS_TARGETS)[number];
 
