@@ -10,7 +10,6 @@ import {
 } from "solid-js";
 import type { AlbumID3, Child } from "subsonic-api";
 
-import { albumOption } from "@/components/AlbumList.tsx";
 import { List } from "@/components/List.tsx";
 import { Panel } from "@/components/Panel.tsx";
 import { ResourceView } from "@/components/ResourceView.tsx";
@@ -32,6 +31,11 @@ const SONGS_COLUMN = 2;
 
 const pane = components.pane;
 
+const albumOption = (album: AlbumID3) => ({
+	name: album.name,
+	description: album.artist ?? album.year?.toString() ?? "",
+});
+
 type ColumnState = {
 	column: Accessor<number>;
 	setColumn: (column: number) => void;
@@ -47,6 +51,8 @@ type Props<E> = {
 	loadEntries: () => Promise<E[]>;
 	describe: (entry: E) => { name: string; description: string };
 	loadAlbums: (entry: E) => Promise<AlbumID3[]>;
+	// For entries whose description only repeats their name.
+	hideEntryDescriptions?: boolean;
 	// Shown above the columns.
 	header?: JSX.Element;
 	// When given, the second column lists the entry's songs and there is no third column.
@@ -175,6 +181,7 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 						{(items) => (
 							<List
 								focused={isActive(ENTRIES_COLUMN)}
+								showDescription={!props.hideEntryDescriptions}
 								options={items().map(props.describe)}
 								selectedIndex={untrack(state.entryCursor)}
 								onChange={(index) => {

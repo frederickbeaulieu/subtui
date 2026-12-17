@@ -1,14 +1,10 @@
-import { createSignal } from "solid-js";
 import type { AlbumID3 } from "subsonic-api";
 
-import { AlbumList } from "@/components/AlbumList.tsx";
-import { TabbedPane } from "@/components/TabbedPane.tsx";
-import type { MessageKey } from "@/i18n/i18n.ts";
-import { translate } from "@/i18n/i18n.ts";
-import { components } from "@/state/navigation.ts";
+import { ColumnPane, createColumnState } from "@/components/ColumnPane.tsx";
+import { type MessageKey, translate } from "@/i18n/i18n.ts";
 import { api, getAlbumList, MAX_LIST_SIZE } from "@/subsonic/api.ts";
 
-const ALBUM_TABS_REGISTRY = {
+const ALBUM_CATEGORY_REGISTRY = {
 	all: {
 		name: "tabs.albums.all.name",
 		description: "tabs.albums.all.description",
@@ -52,25 +48,24 @@ const ALBUM_TABS_REGISTRY = {
 	}
 >;
 
-type AlbumTab = keyof typeof ALBUM_TABS_REGISTRY;
+type AlbumCategory = keyof typeof ALBUM_CATEGORY_REGISTRY;
 
-const ALBUM_TABS = Object.keys(ALBUM_TABS_REGISTRY) as AlbumTab[];
+const ALBUM_CATEGORIES = Object.keys(
+	ALBUM_CATEGORY_REGISTRY,
+) as AlbumCategory[];
 
-const [albumsTab, setAlbumsTab] = createSignal<AlbumTab>("all");
-
-const pane = components.pane;
+const state = createColumnState();
 
 export const AlbumPane = () => (
-	<TabbedPane
+	<ColumnPane
 		title={translate("sections.albums.name")}
-		tabs={ALBUM_TABS}
-		tab={albumsTab}
-		setTab={setAlbumsTab}
-		getName={(key) => translate(ALBUM_TABS_REGISTRY[key].name)}
-		focused={pane.isFocused}
-		load={(key) => ALBUM_TABS_REGISTRY[key].fetch()}
-		renderList={(albums) => (
-			<AlbumList albums={albums()} focused={pane.isFocused()} />
-		)}
+		state={state}
+		loadEntries={async () => ALBUM_CATEGORIES}
+		hideEntryDescriptions
+		describe={(category) => ({
+			name: translate(ALBUM_CATEGORY_REGISTRY[category].name),
+			description: translate(ALBUM_CATEGORY_REGISTRY[category].description),
+		})}
+		loadAlbums={(category) => ALBUM_CATEGORY_REGISTRY[category].fetch()}
 	/>
 );
