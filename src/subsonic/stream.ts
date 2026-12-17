@@ -9,7 +9,6 @@ import { api } from "@/subsonic/api.ts";
 // downsampling to its default, opus.
 const STREAM_FORMAT = "mp3";
 const MAX_BIT_RATE = 320;
-const BYTES_PER_SECOND_PER_KBPS = 125;
 const MILLISECONDS_PER_SECOND = 1000;
 const HTTP_TOO_MANY_REQUESTS = 429;
 const RETRIES = 3;
@@ -21,25 +20,18 @@ class RetryLater extends Error {
 	}
 }
 
-// Where a second of the song starts in its file. The audio sits after the tags, which can
-// outweigh the music in a short song (an embedded cover), so it is counted from the end.
-const byteOffset = (song: Child, seconds: number) => {
-	const bytesPerSecond = (song.bitRate ?? 0) * BYTES_PER_SECOND_PER_KBPS;
-	const tagBytes = Math.max(
-		(song.size ?? 0) - (song.duration ?? 0) * bytesPerSecond,
-		0,
-	);
-	return Math.round(tagBytes + seconds * bytesPerSecond);
-};
+// Navidrome sends an mp3 at or below the requested bitrate as the file itself, and ignores
+// timeOffset then. A seek asks for just under the song's bitrate, so that it is transcoded
+// from the right second at about the same quality.
+const maxBitRate = (song: Child, seconds: number) =>
+	seconds > 0
+		? Math.min(MAX_BIT_RATE, (song.bitRate ?? MAX_BIT_RATE) - 1)
+		: MAX_BIT_RATE;
 
-const fetchAudio = (
-	url: string,
-	headers: Record<string, string>,
-	signal: AbortSignal,
-) =>
+const fetchAudio = (url: string, signal: AbortSignal) =>
 	pRetry(
 		async () => {
-			const response = await fetch(url, { headers, signal });
+			const response = await fetch(url, { signal });
 			if (response.status === HTTP_TOO_MANY_REQUESTS) {
 				const seconds = Number(response.headers.get("retry-after") ?? 0);
 				throw new RetryLater(seconds * MILLISECONDS_PER_SECOND);
@@ -58,9 +50,7 @@ const fetchAudio = (
 		},
 	);
 
-// Plays a song from a whole second. Navidrome sends an mp3 at or below MAX_BIT_RATE as the
-// file itself, which honours a byte Range and ignores timeOffset; a transcode does the
-// reverse. One request carries both, and each server answer applies the one it reads.
+// Plays a song from a whole second.
 export const openSongStream = (audio: Audio, song: Child, seconds: number) =>
 	audio.playStreamSource(
 		{
@@ -68,13 +58,11 @@ export const openSongStream = (audio: Audio, song: Child, seconds: number) =>
 				const url = await api.streamURL({
 					id: song.id,
 					format: STREAM_FORMAT,
-					maxBitRate: MAX_BIT_RATE,
+					maxBitRate: maxBitRate(song, seconds),
 					timeOffset: seconds > 0 ? seconds : undefined,
 				});
-				const headers: Record<string, string> =
-					seconds > 0 ? { Range: `bytes=${byteOffset(song, seconds)}-` } : {};
 				return {
-					body: await fetchAudio(url, headers, signal),
+					body: await fetchAudio(url, signal),
 					info: undefined,
 				};
 			},

@@ -14,6 +14,10 @@ const REPEAT_REGISTRY = {
 } satisfies Record<string, { label: MessageKey }>;
 
 const POSITION_POLL_MS = 250;
+// Seeks are applied once the key rests this long: holding . opens one stream, not one per
+// repeat, each a transcode on the server.
+const SEEK_SETTLE_MS = 150;
+const MESSAGE_DURATION_MS = 5000;
 // Previous restarts the song once it has played this long, as on most players.
 const RESTART_AFTER_SECONDS = 3;
 // Navidrome counts a play at half the song or 4 minutes, whichever comes first.
@@ -34,12 +38,14 @@ const [isPaused, setPaused] = createSignal(false);
 const [elapsed, setElapsed] = createSignal(0);
 const [volume, setVolume] = createSignal(1);
 const [repeat, setRepeat] = createSignal<RepeatMode>("off");
-const [error, setError] = createSignal<TextKey>();
+const [message, setMessage] = createSignal<TextKey>();
 
 let audio: Audio | undefined;
 let stream: AudioStream | undefined;
 let streamStart = 0;
 let poll: ReturnType<typeof setInterval> | undefined;
+let seekTimer: ReturnType<typeof setTimeout> | undefined;
+let messageTimer: ReturnType<typeof setTimeout> | undefined;
 // Each opened stream bumps it: an answer or event from an older stream is dropped.
 let generation = 0;
 let hasScrobbled = false;
@@ -55,11 +61,20 @@ const engine = () => {
 	return audio;
 };
 
+// A message on the player line, such as a skipped song or a play mode that found no songs.
+const showMessage = (key: TextKey) => {
+	setMessage(key);
+	clearTimeout(messageTimer);
+	messageTimer = setTimeout(() => setMessage(undefined), MESSAGE_DURATION_MS);
+};
+
 const closeStream = () => {
 	generation++;
 	stream?.dispose();
 	stream = undefined;
 	clearInterval(poll);
+	clearTimeout(seekTimer);
+	seekTimer = undefined;
 };
 
 const scrobble = (song: Child, isSubmission: boolean) =>
@@ -69,7 +84,10 @@ const scrobble = (song: Child, isSubmission: boolean) =>
 
 const updateElapsed = () => {
 	const song = current();
-	if (stream === undefined || song === undefined || isPaused()) return;
+	const isSeeking = seekTimer !== undefined;
+	if (stream === undefined || song === undefined || isPaused() || isSeeking) {
+		return;
+	}
 	const stats = stream.getStats();
 	const seconds = streamStart + Number(stats.framesPlayed) / stats.sampleRate;
 	setElapsed(seconds);
@@ -104,7 +122,7 @@ const startSong = async (position: number, seconds = 0) => {
 	batch(() => {
 		setIndex(position);
 		setElapsed(seconds);
-		setError(undefined);
+		setMessage(undefined);
 	});
 	if (seconds === 0) {
 		hasScrobbled = false;
@@ -138,7 +156,7 @@ const recover = () => {
 	}
 	advance(true);
 	// After advance: starting the next song clears the previous message.
-	setError("player.failed");
+	showMessage("player.failed");
 };
 
 const advance = (isAutomatic: boolean) => {
@@ -260,7 +278,12 @@ const seek = (deltaSeconds: number) => {
 		0,
 		Math.max((song.duration ?? 0) - 1, 0),
 	);
-	void startSong(index(), target);
+	setElapsed(target);
+	clearTimeout(seekTimer);
+	seekTimer = setTimeout(() => {
+		seekTimer = undefined;
+		void startSong(index(), target);
+	}, SEEK_SETTLE_MS);
 };
 
 const changeVolume = (delta: number) => {
@@ -303,9 +326,6 @@ const shutDown = () => {
 	audio = undefined;
 };
 
-// For a message from outside the player, such as a play mode that found no songs.
-const showMessage = (key: TextKey) => setError(key);
-
 export {
 	changeVolume,
 	clearQueue,
@@ -314,11 +334,11 @@ export {
 	cycleRepeat,
 	elapsed,
 	enqueue,
-	error,
 	index,
 	isPaused,
 	isShuffled,
 	jumpTo,
+	message,
 	next,
 	play,
 	previous,

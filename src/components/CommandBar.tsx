@@ -40,6 +40,9 @@ import {
 import { theme } from "@/themes/themes.ts";
 
 const SUGGESTION_LIMIT = 8;
+// Exact names that win over a longer command they prefix: :q quits, as in vim, rather than
+// opening the queue.
+const COMMAND_ALIASES: Partial<Record<string, string>> = { q: "quit" };
 
 const ACTION_REGISTRY = {
 	artwork: { description: "commands.artwork" },
@@ -152,8 +155,9 @@ export const CommandBar = () => {
 
 	const run = () => {
 		const chosen =
-			commands.find((candidate) => candidate.name === typed()) ??
-			matches()[highlighted()];
+			commands.find(
+				(candidate) => candidate.name === (COMMAND_ALIASES[typed()] ?? typed()),
+			) ?? matches()[highlighted()];
 		if (chosen === undefined) {
 			setError(translate("commands.unknown", { name: typed() }));
 			return;
