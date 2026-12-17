@@ -22,6 +22,10 @@ const HINTS = {
 	suggestions: { keys: "C-n/C-p", label: "hints.navigate" },
 	complete: { keys: "tab", label: "hints.complete" },
 	run: { keys: "enter", label: "hints.run" },
+	play: { keys: "enter", label: "hints.play" },
+	enqueue: { keys: "a", label: "hints.enqueue" },
+	playPause: { keys: "space", label: "hints.playPause" },
+	skip: { keys: "n/p", label: "hints.skip" },
 } as const satisfies Record<string, Hint>;
 
 type HintSource = { isActive: Accessor<boolean>; hints: Accessor<Hint[]> };

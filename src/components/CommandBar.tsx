@@ -13,6 +13,13 @@ import { useQuit } from "@/lib/quit.ts";
 import { HINTS, registerHints } from "@/state/hints.ts";
 import { components, type Focus, focus } from "@/state/navigation.ts";
 import {
+	cycleRepeat,
+	next,
+	previous,
+	togglePause,
+	toggleShuffle,
+} from "@/state/player.ts";
+import {
 	SECTION_REGISTRY,
 	SECTIONS,
 	setActiveSection,
@@ -24,6 +31,11 @@ const SUGGESTION_LIMIT = 8;
 
 const ACTION_REGISTRY = {
 	artwork: { description: "commands.artwork" },
+	pause: { description: "commands.pause" },
+	next: { description: "commands.next" },
+	previous: { description: "commands.previous" },
+	shuffle: { description: "commands.shuffle" },
+	repeat: { description: "commands.repeat" },
 	quit: { description: "commands.quit" },
 } satisfies Record<string, { description: MessageKey }>;
 
@@ -50,6 +62,11 @@ export const CommandBar = () => {
 
 	const runAction: Record<Action, () => void> = {
 		artwork: toggleArtwork,
+		pause: togglePause,
+		next,
+		previous,
+		shuffle: toggleShuffle,
+		repeat: cycleRepeat,
 		quit: () => void quit(),
 	};
 

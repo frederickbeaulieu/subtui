@@ -25,20 +25,22 @@ import { ResourceView } from "@/components/ResourceView.tsx";
 import { translate, translateCount } from "@/i18n/i18n.ts";
 import {
 	CONFIRM_KEY,
+	ENQUEUE_CHARACTER,
 	LEFT_KEYS,
 	RIGHT_KEYS,
 	SEARCH_CHARACTER,
 } from "@/lib/keys.ts";
 import { paneContentWidth } from "@/lib/layout.ts";
+import { SECONDS_PER_MINUTE } from "@/lib/time.ts";
 import { HINTS, type Hint, registerHints } from "@/state/hints.ts";
 import { components, registerBack } from "@/state/navigation.ts";
+import { enqueue, play } from "@/state/player.ts";
 import { getAlbumSongs } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
 const TITLE_SEPARATOR = " › ";
 const SEPARATOR_MARGIN = 1;
 const DETAIL_SEPARATOR = " · ";
-const SECONDS_PER_MINUTE = 60;
 
 // Share of the pane's width for each column, as in yazi: entry names are short, titles are long.
 const COLUMN_GROW = { entries: 2, albums: 3, songs: 3 };
@@ -407,13 +409,28 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 		state.setColumn(next);
 	};
 
+	const enqueueHighlighted = () => {
+		if (column() === songsColumn()) {
+			const song = songView.selected();
+			if (song !== undefined) enqueue([song]);
+			return;
+		}
+		const current = album();
+		if (column() === ALBUMS_COLUMN && current !== undefined) {
+			void getAlbumSongs(current.id).then(enqueue);
+		}
+	};
+
 	registerHints({
 		isActive: pane.isFocused,
 		hints: () => {
 			const isFiltered = query() !== "";
+			const isSongColumn = column() === songsColumn();
 			return [
 				HINTS.navigate,
 				HINTS.column,
+				...(isSongColumn ? [HINTS.play] : []),
+				...(column() > ENTRIES_COLUMN ? [HINTS.enqueue] : []),
 				...(props.headerHints ?? []),
 				isFiltered ? HINTS.clearFilter : HINTS.filter,
 				...(!isFiltered && column() > ENTRIES_COLUMN ? [HINTS.back] : []),
@@ -430,6 +447,17 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 			return;
 		}
 		if (key.ctrl || key.meta || key.shift || key.option) return;
+		if (key.sequence === ENQUEUE_CHARACTER) {
+			key.preventDefault();
+			enqueueHighlighted();
+			return;
+		}
+		if (key.name === CONFIRM_KEY && column() === songsColumn()) {
+			key.preventDefault();
+			// What the column shows: a filtered list plays only its matches.
+			play(songView.visible(), songView.position());
+			return;
+		}
 		const delta =
 			RIGHT_KEYS.includes(key.name) || key.name === CONFIRM_KEY
 				? 1

@@ -1,0 +1,284 @@
+import { Audio, type AudioStream } from "@opentui/core";
+import { clamp, shuffle } from "es-toolkit";
+import { batch, createSignal } from "solid-js";
+import type { Child } from "subsonic-api";
+
+import type { MessageKey } from "@/i18n/i18n.ts";
+import { api } from "@/subsonic/api.ts";
+import { openSongStream } from "@/subsonic/stream.ts";
+
+const REPEAT_REGISTRY = {
+	off: { label: "player.repeat.off" },
+	all: { label: "player.repeat.all" },
+	one: { label: "player.repeat.one" },
+} satisfies Record<string, { label: MessageKey }>;
+
+const POSITION_POLL_MS = 250;
+// Previous restarts the song once it has played this long, as on most players.
+const RESTART_AFTER_SECONDS = 3;
+// Navidrome counts a play at half the song or 4 minutes, whichever comes first.
+const SCROBBLE_SHARE = 0.5;
+const SCROBBLE_MAX_SECONDS = 240;
+
+type RepeatMode = keyof typeof REPEAT_REGISTRY;
+
+const REPEAT_MODES = Object.keys(REPEAT_REGISTRY) as RepeatMode[];
+
+const [queue, setQueue] = createSignal<Child[]>([]);
+// The queue in the order it was given, kept while shuffled so that unshuffling restores it.
+const [unshuffledQueue, setUnshuffledQueue] = createSignal<Child[]>();
+const [index, setIndex] = createSignal(-1);
+const [isPaused, setPaused] = createSignal(false);
+const [elapsed, setElapsed] = createSignal(0);
+const [volume, setVolume] = createSignal(1);
+const [repeat, setRepeat] = createSignal<RepeatMode>("off");
+const [error, setError] = createSignal<MessageKey>();
+
+let audio: Audio | undefined;
+let stream: AudioStream | undefined;
+let streamStart = 0;
+let poll: ReturnType<typeof setInterval> | undefined;
+// Each opened stream bumps it: an answer or event from an older stream is dropped.
+let generation = 0;
+let hasScrobbled = false;
+let hasRetried = false;
+
+const current = () => queue()[index()];
+const isShuffled = () => unshuffledQueue() !== undefined;
+
+const engine = () => {
+	if (audio === undefined) {
+		audio = Audio.create({ autoStart: true });
+		audio.setMasterVolume(volume());
+	}
+	return audio;
+};
+
+const closeStream = () => {
+	generation++;
+	stream?.dispose();
+	stream = undefined;
+	clearInterval(poll);
+};
+
+const scrobble = (song: Child, isSubmission: boolean) =>
+	api
+		.scrobble({ id: song.id, submission: isSubmission })
+		.catch(() => undefined);
+
+const updateElapsed = () => {
+	const song = current();
+	if (stream === undefined || song === undefined || isPaused()) return;
+	const stats = stream.getStats();
+	const seconds = streamStart + Number(stats.framesPlayed) / stats.sampleRate;
+	setElapsed(seconds);
+	const threshold = Math.min(
+		(song.duration ?? 0) * SCROBBLE_SHARE,
+		SCROBBLE_MAX_SECONDS,
+	);
+	if (!hasScrobbled && seconds >= threshold) {
+		hasScrobbled = true;
+		void scrobble(song, true);
+	}
+};
+
+const stop = () => {
+	closeStream();
+	batch(() => {
+		setIndex(-1);
+		setElapsed(0);
+		setPaused(false);
+	});
+};
+
+// Opens the song at a position of the queue from a whole second, keeping the pause state:
+// a stream opened while the engine is stopped waits, buffered, for resume.
+const startSong = async (position: number, seconds = 0) => {
+	closeStream();
+	const song = queue()[position];
+	if (song === undefined) {
+		stop();
+		return;
+	}
+	batch(() => {
+		setIndex(position);
+		setElapsed(seconds);
+		setError(undefined);
+	});
+	if (seconds === 0) {
+		hasScrobbled = false;
+		hasRetried = false;
+		void scrobble(song, false);
+	}
+	const token = generation;
+	try {
+		const opened = await openSongStream(engine(), song, seconds);
+		if (token !== generation) {
+			opened.dispose();
+			return;
+		}
+		stream = opened;
+		streamStart = seconds;
+		opened.once("ended", () => token === generation && advance(true));
+		opened.once("error", () => token === generation && recover());
+		poll = setInterval(updateElapsed, POSITION_POLL_MS);
+	} catch {
+		if (token === generation) recover();
+	}
+};
+
+// A stream can break mid-song, for one after a long pause: it restarts once where it was,
+// then the song is skipped.
+const recover = () => {
+	if (!hasRetried) {
+		hasRetried = true;
+		void startSong(index(), Math.floor(elapsed()));
+		return;
+	}
+	advance(true);
+	// After advance: starting the next song clears the previous message.
+	setError("player.failed");
+};
+
+const advance = (isAutomatic: boolean) => {
+	if (isAutomatic && repeat() === "one") {
+		void startSong(index());
+		return;
+	}
+	const next = index() + 1;
+	if (next < queue().length) {
+		void startSong(next);
+		return;
+	}
+	if (repeat() !== "all" || queue().length === 0) {
+		stop();
+		return;
+	}
+	// Each lap of a shuffled queue gets a new order.
+	if (isShuffled()) setQueue(shuffle(queue()));
+	void startSong(0);
+};
+
+const resume = () => {
+	engine().start();
+	setPaused(false);
+};
+
+const play = (songs: Child[], start = 0) => {
+	const first = songs[start];
+	if (first === undefined) return;
+	batch(() => {
+		if (isShuffled()) {
+			setUnshuffledQueue(songs);
+			setQueue([first, ...shuffle(songs.filter((_, at) => at !== start))]);
+		} else {
+			setQueue(songs);
+		}
+	});
+	resume();
+	void startSong(isShuffled() ? 0 : start);
+};
+
+const enqueue = (songs: Child[]) => {
+	if (current() === undefined) {
+		play(songs);
+		return;
+	}
+	batch(() => {
+		setQueue((queued) => [...queued, ...songs]);
+		setUnshuffledQueue((queued) => queued && [...queued, ...songs]);
+	});
+};
+
+const togglePause = () => {
+	if (current() === undefined) return;
+	if (isPaused()) {
+		resume();
+		return;
+	}
+	engine().stop();
+	setPaused(true);
+};
+
+const next = () => {
+	if (current() !== undefined) advance(false);
+};
+
+const previous = () => {
+	if (current() === undefined) return;
+	const position =
+		elapsed() > RESTART_AFTER_SECONDS ? index() : Math.max(index() - 1, 0);
+	void startSong(position);
+};
+
+const seek = (deltaSeconds: number) => {
+	const song = current();
+	if (song === undefined) return;
+	const target = clamp(
+		Math.floor(elapsed() + deltaSeconds),
+		0,
+		Math.max((song.duration ?? 0) - 1, 0),
+	);
+	void startSong(index(), target);
+};
+
+const changeVolume = (delta: number) => {
+	const level = clamp(volume() + delta, 0, 1);
+	setVolume(level);
+	audio?.setMasterVolume(level);
+};
+
+// The playing song stays first; the rest of the queue is shuffled after it.
+const toggleShuffle = () => {
+	const song = current();
+	const original = unshuffledQueue();
+	batch(() => {
+		if (original !== undefined) {
+			setQueue(original);
+			setUnshuffledQueue(undefined);
+			if (song !== undefined) setIndex(original.indexOf(song));
+			return;
+		}
+		setUnshuffledQueue(queue());
+		if (song === undefined) {
+			setQueue(shuffle(queue()));
+			return;
+		}
+		setQueue([song, ...shuffle(queue().filter((other) => other !== song))]);
+		setIndex(0);
+	});
+};
+
+const cycleRepeat = () =>
+	setRepeat(
+		(mode) =>
+			REPEAT_MODES[(REPEAT_MODES.indexOf(mode) + 1) % REPEAT_MODES.length] ??
+			"off",
+	);
+
+const shutDown = () => {
+	closeStream();
+	audio?.dispose();
+	audio = undefined;
+};
+
+export {
+	changeVolume,
+	current,
+	cycleRepeat,
+	elapsed,
+	enqueue,
+	error,
+	isPaused,
+	isShuffled,
+	next,
+	play,
+	previous,
+	REPEAT_REGISTRY,
+	repeat,
+	seek,
+	shutDown,
+	togglePause,
+	toggleShuffle,
+	volume,
+};

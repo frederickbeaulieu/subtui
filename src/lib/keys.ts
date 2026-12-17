@@ -16,3 +16,17 @@ export const QUIT_KEY = "q";
 export const TAB_KEY = "tab";
 export const SUGGESTION_NEXT_KEYS: readonly string[] = ["down", "ctrl+n"];
 export const SUGGESTION_PREVIOUS_KEYS: readonly string[] = ["up", "ctrl+p"];
+
+// Playback, while browsing. Compared with the typed character, like / and :.
+export const PLAYER_KEYS = {
+	togglePause: [" "],
+	next: ["n"],
+	previous: ["p"],
+	seekBack: [","],
+	seekForward: ["."],
+	volumeDown: ["-"],
+	volumeUp: ["+", "="],
+	shuffle: ["s"],
+	repeat: ["r"],
+} as const satisfies Record<string, readonly string[]>;
+export const ENQUEUE_CHARACTER = "a";

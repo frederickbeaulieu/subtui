@@ -3,6 +3,7 @@ import { For } from "solid-js";
 import { translate } from "@/i18n/i18n.ts";
 import { activeHints, HINTS } from "@/state/hints.ts";
 import { components } from "@/state/navigation.ts";
+import { current } from "@/state/player.ts";
 import { theme } from "@/themes/themes.ts";
 
 const HINT_SEPARATOR = "  |  ";
@@ -14,7 +15,12 @@ export const HintBar = () => {
 		components.sidebar.isFocused() || components.pane.isFocused();
 	const hints = () =>
 		isBrowsing()
-			? [HINTS.quit, ...activeHints(), HINTS.command]
+			? [
+					HINTS.quit,
+					...activeHints(),
+					...(current() === undefined ? [] : [HINTS.playPause, HINTS.skip]),
+					HINTS.command,
+				]
 			: activeHints();
 
 	return (
