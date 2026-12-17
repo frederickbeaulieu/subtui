@@ -13,6 +13,7 @@ import { SearchInput } from "@/components/SearchInput.tsx";
 import { TabBar } from "@/components/TabBar.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { adjacentItem } from "@/lib/collections.ts";
+import { SEARCH_CHARACTER } from "@/lib/keys.ts";
 import { searchQuery } from "@/state/filters.ts";
 import { components } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
@@ -54,7 +55,7 @@ export const TabbedPane = <K extends string, T>(
 
 	useKeyboard((key) => {
 		if (components.search.isFocused()) return;
-		if (props.focused() && isSearchTab() && key.name === "/") {
+		if (props.focused() && isSearchTab() && key.sequence === SEARCH_CHARACTER) {
 			key.preventDefault();
 			components.search.set();
 			return;
