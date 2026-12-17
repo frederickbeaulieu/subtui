@@ -8,6 +8,7 @@ import { tabColors } from "@/components/TabBar.tsx";
 import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { adjacentItem } from "@/lib/collections.ts";
+import { NEXT_KEYS, PREVIOUS_KEYS } from "@/lib/keys.ts";
 import { components } from "@/state/navigation.ts";
 import { getAlbumList } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
@@ -106,8 +107,8 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 export const HomePane = () => {
 	useKeyboard((key) => {
 		if (!pane.isFocused()) return;
-		if (key.name === "j" || key.name === "down") moveHomeTab(1);
-		if (key.name === "k" || key.name === "up") moveHomeTab(-1);
+		if (NEXT_KEYS.includes(key.name)) moveHomeTab(1);
+		if (PREVIOUS_KEYS.includes(key.name)) moveHomeTab(-1);
 	});
 
 	return (

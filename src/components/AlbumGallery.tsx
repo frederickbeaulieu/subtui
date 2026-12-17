@@ -8,6 +8,7 @@ import {
 	Album,
 } from "@/components/Album.tsx";
 import { translate } from "@/i18n/i18n.ts";
+import { LEFT_KEYS, RIGHT_KEYS } from "@/lib/keys.ts";
 import { paneContentWidth } from "@/lib/layout.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -59,8 +60,8 @@ export const AlbumGallery = (props: Props) => {
 	useKeyboard((key) => {
 		if (!props.focused) return;
 		if (key.ctrl || key.meta || key.shift || key.option) return;
-		if (key.name === "left" || key.name === "h") move(-1);
-		if (key.name === "right" || key.name === "l") move(1);
+		if (LEFT_KEYS.includes(key.name)) move(-1);
+		if (RIGHT_KEYS.includes(key.name)) move(1);
 		if (key.name === "return" && isSeeMore()) props.onSeeMore?.();
 	});
 

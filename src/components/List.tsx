@@ -1,11 +1,10 @@
+import { NEXT_KEYS, PREVIOUS_KEYS } from "@/lib/keys.ts";
 import { theme } from "@/themes/themes.ts";
 
 const KEY_BINDINGS = [
-	{ name: "j", action: "move-down" },
-	{ name: "k", action: "move-up" },
-	{ name: "down", action: "move-down" },
-	{ name: "up", action: "move-up" },
-] as const;
+	...NEXT_KEYS.map((name) => ({ name, action: "move-down" as const })),
+	...PREVIOUS_KEYS.map((name) => ({ name, action: "move-up" as const })),
+];
 
 type Option = { name: string; description: string };
 
@@ -34,6 +33,6 @@ export const List = (props: Props) => (
 		selectedDescriptionColor={theme.muted}
 		options={props.options}
 		onChange={props.onChange}
-		keyBindings={[...KEY_BINDINGS]}
+		keyBindings={KEY_BINDINGS}
 	/>
 );
