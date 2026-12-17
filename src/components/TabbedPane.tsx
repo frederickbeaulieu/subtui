@@ -1,14 +1,8 @@
 import { useKeyboard } from "@opentui/solid";
-import {
-	type Accessor,
-	createResource,
-	type JSX,
-	Match,
-	Show,
-	Switch,
-} from "solid-js";
+import { type Accessor, createResource, type JSX, Show } from "solid-js";
 
 import { Panel } from "@/components/Panel.tsx";
+import { ResourceView } from "@/components/ResourceView.tsx";
 import { SearchInput } from "@/components/SearchInput.tsx";
 import { TabBar } from "@/components/TabBar.tsx";
 import { translate } from "@/i18n/i18n.ts";
@@ -54,9 +48,6 @@ export const TabbedPane = <K extends string, T>(
 	// A newer request supersedes an older one: createResource drops the late answer.
 	const [items] = createResource(request, ({ tab }) => props.load(tab));
 
-	// Reading items() while the resource holds an error throws, so check the error first.
-	const loadedItems = () => (items.error ? [] : (items() ?? []));
-
 	const moveTab = (delta: number) => {
 		const next = adjacentItem(props.tabs, props.tab(), delta);
 		if (next !== undefined) props.setTab(next);
@@ -92,24 +83,19 @@ export const TabbedPane = <K extends string, T>(
 					setQuery={(query) => props.search?.setQuery(query)}
 				/>
 			</Show>
-			<Switch fallback={props.renderList(loadedItems)}>
-				<Match when={isAwaitingQuery()}>
-					<text fg={theme.muted}>{translate("search.hint")}</text>
-				</Match>
-				<Match when={items.loading}>
-					<text fg={theme.muted}>{translate("app.loading")}</text>
-				</Match>
-				<Match when={items.error}>
-					{(error: Accessor<Error>) => (
-						<text fg={theme.error}>{error().message}</text>
+			<Show
+				when={!isAwaitingQuery()}
+				fallback={<text fg={theme.muted}>{translate("search.hint")}</text>}
+			>
+				<ResourceView
+					items={items}
+					emptyMessage={translate(
+						isShortQuery() ? "search.tooShort" : "app.empty",
 					)}
-				</Match>
-				<Match when={loadedItems().length === 0}>
-					<text fg={theme.muted}>
-						{translate(isShortQuery() ? "search.tooShort" : "app.empty")}
-					</text>
-				</Match>
-			</Switch>
+				>
+					{props.renderList}
+				</ResourceView>
+			</Show>
 		</Panel>
 	);
 };
