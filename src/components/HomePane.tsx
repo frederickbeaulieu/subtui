@@ -66,6 +66,9 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 		return page;
 	});
 
+	const active = () => props.active && pane.isFocused();
+	const colors = () => tabColors(props.active, active());
+
 	const loadMore = async () => {
 		if (loadingMore()) return;
 		setLoadingMore(true);
@@ -78,9 +81,6 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 			setLoadingMore(false);
 		}
 	};
-
-	const active = () => props.active && pane.isFocused();
-	const colors = () => tabColors(props.active, active());
 
 	return (
 		<box flexDirection="column" width="100%">

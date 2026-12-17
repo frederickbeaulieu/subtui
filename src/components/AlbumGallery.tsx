@@ -24,10 +24,6 @@ export const AlbumGallery = (props: Props) => {
 	const dimensions = useTerminalDimensions();
 	const [selected, setSelected] = createSignal(0);
 
-	createEffect(() => {
-		if (props.active) setSelected(0);
-	});
-
 	const total = () => props.albums.length + (props.onSeeMore ? 1 : 0);
 
 	const visibleCount = () =>
@@ -39,22 +35,9 @@ export const AlbumGallery = (props: Props) => {
 			),
 		);
 
-	const move = (delta: number) => {
-		const next = selected() + delta;
-		if (next >= 0 && next < total()) setSelected(next);
-	};
-
 	const isSeeMore = () => selected() === props.albums.length;
 
 	const selectionVisible = () => props.active ?? true;
-
-	useKeyboard((key) => {
-		if (!props.focused) return;
-		if (key.ctrl || key.meta || key.shift || key.option) return;
-		if (key.name === "left" || key.name === "h") move(-1);
-		if (key.name === "right" || key.name === "l") move(1);
-		if (key.name === "return" && isSeeMore()) props.onSeeMore?.();
-	});
 
 	const offset = createMemo(() =>
 		Math.max(
@@ -64,6 +47,23 @@ export const AlbumGallery = (props: Props) => {
 	);
 
 	const end = () => Math.min(offset() + visibleCount(), props.albums.length);
+
+	const move = (delta: number) => {
+		const next = selected() + delta;
+		if (next >= 0 && next < total()) setSelected(next);
+	};
+
+	createEffect(() => {
+		if (props.active) setSelected(0);
+	});
+
+	useKeyboard((key) => {
+		if (!props.focused) return;
+		if (key.ctrl || key.meta || key.shift || key.option) return;
+		if (key.name === "left" || key.name === "h") move(-1);
+		if (key.name === "right" || key.name === "l") move(1);
+		if (key.name === "return" && isSeeMore()) props.onSeeMore?.();
+	});
 
 	return (
 		<box flexDirection="row" gap={CELL_GAP} width="100%" flexGrow={1}>

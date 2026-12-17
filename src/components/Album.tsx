@@ -15,6 +15,12 @@ const ALBUM_CELL_HEIGHT = COVER_HEIGHT + 2;
 const truncate = (value: string, max: number) =>
 	value.length <= max ? value : `${value.slice(0, max - 1)}${ELLIPSIS}`;
 
+type Props = {
+	album: AlbumID3;
+	selected?: boolean;
+	onSelect?: () => void;
+};
+
 const Cover = (props: { album: AlbumID3 }) => {
 	const [source, setSource] = createSignal<Response>();
 
@@ -32,12 +38,6 @@ const Cover = (props: { album: AlbumID3 }) => {
 			<image source={source()} fit="cover" width="100%" height="100%" />
 		</box>
 	);
-};
-
-type Props = {
-	album: AlbumID3;
-	selected?: boolean;
-	onSelect?: () => void;
 };
 
 export const Album = (props: Props) => (

@@ -33,15 +33,15 @@ export const TabbedPane = <K extends string, T>(
 		}
 	};
 
-	createEffect(() => {
-		props.tab();
-		void load();
-	});
-
 	const moveTab = (delta: number) => {
 		const next = adjacentItem(props.tabs, props.tab(), delta);
 		if (next !== undefined) props.setTab(next);
 	};
+
+	createEffect(() => {
+		props.tab();
+		void load();
+	});
 
 	useKeyboard((key) => {
 		if (key.shift && key.name === "h") moveTab(-1);
