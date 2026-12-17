@@ -43,18 +43,6 @@ const ALBUM_TABS_REGISTRY = {
 		description: "tabs.albums.random.description",
 		fetch: () => getAlbumList({ type: "random", size: MAX_LIST_SIZE }),
 	},
-	search: {
-		name: "tabs.albums.search.name",
-		description: "tabs.albums.search.description",
-		fetch: async () =>
-			(
-				await api.search3({
-					query: albumQuery(),
-					artistCount: 0,
-					songCount: 0,
-				})
-			).searchResult3.album ?? [],
-	},
 } satisfies Record<
 	string,
 	{
@@ -68,7 +56,6 @@ type AlbumTab = keyof typeof ALBUM_TABS_REGISTRY;
 
 const ALBUM_TABS = Object.keys(ALBUM_TABS_REGISTRY) as AlbumTab[];
 
-const [albumQuery, setAlbumQuery] = createSignal("");
 const [albumsTab, setAlbumsTab] = createSignal<AlbumTab>("all");
 
 const pane = components.pane;
@@ -81,7 +68,6 @@ export const AlbumPane = () => (
 		setTab={setAlbumsTab}
 		getName={(key) => translate(ALBUM_TABS_REGISTRY[key].name)}
 		focused={pane.isFocused}
-		search={{ tab: "search", query: albumQuery, setQuery: setAlbumQuery }}
 		load={(key) => ALBUM_TABS_REGISTRY[key].fetch()}
 		renderList={(albums) => (
 			<AlbumList albums={albums()} focused={pane.isFocused()} />

@@ -24,7 +24,6 @@ export const dict: Dict = {
 		},
 		random: { name: "Aléatoire", description: "Chansons aléatoires" },
 		starred: { name: "Favoris", description: "Chansons favorites" },
-		search: { name: "Recherche", description: "Recherche" },
 		home: {
 			newest: { name: "Nouveautés", description: "Albums récemment ajoutés" },
 			recentlyPlayed: {
@@ -42,7 +41,6 @@ export const dict: Dict = {
 			topRated: { name: "Mieux notés", description: "Albums les mieux notés" },
 			starred: { name: "Favoris", description: "Albums favoris" },
 			random: { name: "Aléatoire", description: "Albums aléatoires" },
-			search: { name: "Recherche", description: "Recherche" },
 		},
 	},
 	songs: {
@@ -54,7 +52,5 @@ export const dict: Dict = {
 	},
 	search: {
 		placeholder: "Rechercher…",
-		hint: "Appuyez sur / pour rechercher",
-		tooShort: "Rien ici. Essayez au moins 2 caractères.",
 	},
 };

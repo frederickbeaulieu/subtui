@@ -20,7 +20,6 @@ export const dict = {
 		},
 		random: { name: "Random", description: "Random songs" },
 		starred: { name: "Favorites", description: "Favorite songs" },
-		search: { name: "Search", description: "Search" },
 		home: {
 			newest: { name: "Recently added", description: "Recently added albums" },
 			recentlyPlayed: {
@@ -38,7 +37,6 @@ export const dict = {
 			topRated: { name: "Top rated", description: "Highest rated albums" },
 			starred: { name: "Favorites", description: "Favorite albums" },
 			random: { name: "Random", description: "Random albums" },
-			search: { name: "Search", description: "Search" },
 		},
 	},
 	songs: {
@@ -50,7 +48,5 @@ export const dict = {
 	},
 	search: {
 		placeholder: "Search…",
-		hint: "Press / to search",
-		tooShort: "Nothing here. Try at least 2 characters.",
 	},
 };

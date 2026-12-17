@@ -19,18 +19,6 @@ const SONG_TABS_REGISTRY = {
 		description: "tabs.starred.description",
 		fetch: async () => (await api.getStarred2()).starred2.song ?? [],
 	},
-	search: {
-		name: "tabs.search.name",
-		description: "tabs.search.description",
-		fetch: async () =>
-			(
-				await api.search3({
-					query: songQuery(),
-					artistCount: 0,
-					albumCount: 0,
-				})
-			).searchResult3.song ?? [],
-	},
 } satisfies Record<
 	string,
 	{ name: MessageKey; description: MessageKey; fetch: () => Promise<Child[]> }
@@ -40,7 +28,6 @@ type SongTab = keyof typeof SONG_TABS_REGISTRY;
 
 const SONG_TABS = Object.keys(SONG_TABS_REGISTRY) as SongTab[];
 
-const [songQuery, setSongQuery] = createSignal("");
 const [songsTab, setSongsTab] = createSignal<SongTab>("random");
 
 const pane = components.pane;
@@ -53,7 +40,6 @@ export const SongPane = () => (
 		setTab={setSongsTab}
 		getName={(key) => translate(SONG_TABS_REGISTRY[key].name)}
 		focused={pane.isFocused}
-		search={{ tab: "search", query: songQuery, setQuery: setSongQuery }}
 		load={(key) => SONG_TABS_REGISTRY[key].fetch()}
 		renderList={(songs) => (
 			<SongList songs={songs()} focused={pane.isFocused()} />
