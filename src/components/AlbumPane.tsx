@@ -21,17 +21,17 @@ const ALBUM_TABS_REGISTRY = {
 	newest: {
 		name: "tabs.albums.newest.name",
 		description: "tabs.albums.newest.description",
-		fetch: () => getAlbumList({ type: "newest" }),
+		fetch: () => getAlbumList({ type: "newest", size: MAX_LIST_SIZE }),
 	},
 	recentlyPlayed: {
 		name: "tabs.albums.recentlyPlayed.name",
 		description: "tabs.albums.recentlyPlayed.description",
-		fetch: () => getAlbumList({ type: "recent" }),
+		fetch: () => getAlbumList({ type: "recent", size: MAX_LIST_SIZE }),
 	},
 	topRated: {
 		name: "tabs.albums.topRated.name",
 		description: "tabs.albums.topRated.description",
-		fetch: () => getAlbumList({ type: "highest" }),
+		fetch: () => getAlbumList({ type: "highest", size: MAX_LIST_SIZE }),
 	},
 	starred: {
 		name: "tabs.albums.starred.name",
@@ -41,7 +41,7 @@ const ALBUM_TABS_REGISTRY = {
 	random: {
 		name: "tabs.albums.random.name",
 		description: "tabs.albums.random.description",
-		fetch: () => getAlbumList({ type: "random" }),
+		fetch: () => getAlbumList({ type: "random", size: MAX_LIST_SIZE }),
 	},
 	search: {
 		name: "tabs.albums.search.name",
