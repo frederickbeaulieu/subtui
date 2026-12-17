@@ -3,10 +3,11 @@ import { type Component, Show } from "solid-js";
 
 import { AlbumPane } from "@/components/AlbumPane.tsx";
 import { HomePane } from "@/components/HomePane.tsx";
-import { activeSection, type Section, Sidebar } from "@/components/Sidebar.tsx";
+import { Sidebar } from "@/components/Sidebar.tsx";
 import { SongPane } from "@/components/SongPane.tsx";
 import { GAP_WIDTH } from "@/lib/layout.ts";
 import { components } from "@/state/navigation.ts";
+import { activeSection, type Section } from "@/state/sections.ts";
 import { theme } from "@/themes/themes.ts";
 
 const PANES: Partial<Record<Section, Component>> = {
