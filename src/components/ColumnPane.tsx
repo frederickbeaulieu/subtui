@@ -3,6 +3,7 @@ import { deburr } from "es-toolkit";
 import { truncate } from "es-toolkit/compat";
 import {
 	type Accessor,
+	batch,
 	createEffect,
 	createMemo,
 	createResource,
@@ -389,10 +390,13 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 	};
 
 	// Typing jumps to the first match, as in a file explorer; clearing keeps the highlighted item.
-	const filter = (text: string) => {
-		setQuery(text);
-		if (text !== "") activeView().select(0);
-	};
+	// One batch: the list rebuilt for the new query starts on the first match, not on the
+	// previous item when it matches too.
+	const filter = (text: string) =>
+		batch(() => {
+			setQuery(text);
+			if (text !== "") activeView().select(0);
+		});
 
 	const moveColumn = (delta: number) => {
 		const next = column() + delta;
