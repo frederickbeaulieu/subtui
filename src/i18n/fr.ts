@@ -52,5 +52,6 @@ export const dict: Dict = {
 	},
 	search: {
 		placeholder: "Rechercher…",
+		noMatch: "Aucun résultat",
 	},
 };

@@ -8,12 +8,11 @@ type Props = {
 	focused?: boolean;
 };
 
+export const songOption = (song: Child) => ({
+	name: song.title,
+	description: song.artist ?? translate("songs.unknownArtist"),
+});
+
 export const SongList = (props: Props) => (
-	<List
-		focused={props.focused}
-		options={props.songs.map((song) => ({
-			name: song.title,
-			description: song.artist ?? translate("songs.unknownArtist"),
-		}))}
-	/>
+	<List focused={props.focused} options={props.songs.map(songOption)} />
 );

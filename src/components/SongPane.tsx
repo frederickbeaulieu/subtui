@@ -1,14 +1,10 @@
-import { createSignal } from "solid-js";
 import type { Child } from "subsonic-api";
 
-import { SongList } from "@/components/SongList.tsx";
-import { TabbedPane } from "@/components/TabbedPane.tsx";
-import type { MessageKey } from "@/i18n/i18n.ts";
-import { translate } from "@/i18n/i18n.ts";
-import { components } from "@/state/navigation.ts";
+import { ColumnPane, createColumnState } from "@/components/ColumnPane.tsx";
+import { type MessageKey, translate } from "@/i18n/i18n.ts";
 import { api } from "@/subsonic/api.ts";
 
-const SONG_TABS_REGISTRY = {
+const SONG_CATEGORY_REGISTRY = {
 	random: {
 		name: "tabs.random.name",
 		description: "tabs.random.description",
@@ -24,25 +20,22 @@ const SONG_TABS_REGISTRY = {
 	{ name: MessageKey; description: MessageKey; fetch: () => Promise<Child[]> }
 >;
 
-type SongTab = keyof typeof SONG_TABS_REGISTRY;
+type SongCategory = keyof typeof SONG_CATEGORY_REGISTRY;
 
-const SONG_TABS = Object.keys(SONG_TABS_REGISTRY) as SongTab[];
+const SONG_CATEGORIES = Object.keys(SONG_CATEGORY_REGISTRY) as SongCategory[];
 
-const [songsTab, setSongsTab] = createSignal<SongTab>("random");
-
-const pane = components.pane;
+const state = createColumnState();
 
 export const SongPane = () => (
-	<TabbedPane
+	<ColumnPane
 		title={translate("sections.songs.name")}
-		tabs={SONG_TABS}
-		tab={songsTab}
-		setTab={setSongsTab}
-		getName={(key) => translate(SONG_TABS_REGISTRY[key].name)}
-		focused={pane.isFocused}
-		load={(key) => SONG_TABS_REGISTRY[key].fetch()}
-		renderList={(songs) => (
-			<SongList songs={songs()} focused={pane.isFocused()} />
-		)}
+		state={state}
+		loadEntries={async () => SONG_CATEGORIES}
+		hideEntryDescriptions
+		describe={(category) => ({
+			name: translate(SONG_CATEGORY_REGISTRY[category].name),
+			description: translate(SONG_CATEGORY_REGISTRY[category].description),
+		})}
+		loadEntrySongs={(category) => SONG_CATEGORY_REGISTRY[category].fetch()}
 	/>
 );

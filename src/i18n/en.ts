@@ -48,5 +48,6 @@ export const dict = {
 	},
 	search: {
 		placeholder: "Search…",
+		noMatch: "No match",
 	},
 };
