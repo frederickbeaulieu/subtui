@@ -7,7 +7,6 @@ export const dict: Dict = {
 		sidebarTitle: "Bibliothèque",
 		loading: "Chargement…",
 		empty: "Rien ici",
-		seeMore: "Voir plus…",
 	},
 	sections: {
 		home: { name: "Accueil" },
@@ -61,9 +60,6 @@ export const dict: Dict = {
 		apply: "appliquer",
 		clear: "effacer",
 		tabs: "onglets",
-		open: "ouvrir",
-		album: "album",
-		row: "rangée",
 		quit: "quitter",
 		command: "commande",
 		close: "fermer",

@@ -3,7 +3,6 @@ export const dict = {
 		sidebarTitle: "Library",
 		loading: "Loading…",
 		empty: "Nothing here",
-		seeMore: "See more…",
 	},
 	sections: {
 		home: { name: "Home" },
@@ -57,9 +56,6 @@ export const dict = {
 		apply: "apply",
 		clear: "clear",
 		tabs: "tabs",
-		open: "open",
-		album: "album",
-		row: "row",
 		quit: "quit",
 		command: "command",
 		close: "close",

@@ -16,7 +16,7 @@ type TabBarProps<K extends string> = {
 	focused: () => boolean;
 };
 
-export const tabColors = (isSelected: boolean, isFocused: boolean) => {
+const tabColors = (isSelected: boolean, isFocused: boolean) => {
 	if (!isSelected) return { bg: theme.bg, fg: theme.muted };
 	if (isFocused) return { bg: theme.tabActiveBg, fg: theme.tabActiveFg };
 	return { bg: theme.tabActiveBgInactive, fg: theme.tabActiveFgInactive };

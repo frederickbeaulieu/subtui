@@ -1,5 +1,6 @@
-import { useKeyboard } from "@opentui/solid";
+import { useKeyboard, useTerminalDimensions } from "@opentui/solid";
 import { deburr } from "es-toolkit";
+import { truncate } from "es-toolkit/compat";
 import {
 	type Accessor,
 	createEffect,
@@ -19,7 +20,6 @@ import { FilterInput } from "@/components/FilterInput.tsx";
 import { List } from "@/components/List.tsx";
 import { Panel } from "@/components/Panel.tsx";
 import { ResourceView } from "@/components/ResourceView.tsx";
-import { songOption } from "@/components/SongList.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import {
 	CONFIRM_KEY,
@@ -27,6 +27,7 @@ import {
 	RIGHT_KEYS,
 	SEARCH_CHARACTER,
 } from "@/lib/keys.ts";
+import { paneContentWidth } from "@/lib/layout.ts";
 import { HINTS, type Hint, registerHints } from "@/state/hints.ts";
 import { components, registerBack } from "@/state/navigation.ts";
 import { showArtwork } from "@/state/settings.ts";
@@ -89,6 +90,11 @@ type ColumnView<T> = {
 const albumOption = (album: AlbumID3): Option => ({
 	name: album.name,
 	description: album.artist ?? album.year?.toString() ?? "",
+});
+
+const songOption = (song: Child): Option => ({
+	name: song.title,
+	description: song.artist ?? translate("songs.unknownArtist"),
 });
 
 // Case and accents are ignored: "feijao" finds "Feijão".
@@ -204,6 +210,7 @@ const FilteredList = <T,>(props: {
 
 export const ColumnPane = <E,>(props: Props<E>) => {
 	const state = props.state;
+	const dimensions = useTerminalDimensions();
 
 	const [query, setQuery] = createSignal("");
 
@@ -297,7 +304,10 @@ export const ColumnPane = <E,>(props: Props<E>) => {
 		if (column() >= SONGS_COLUMN && currentAlbum !== undefined) {
 			parts.push(currentAlbum.name);
 		}
-		return parts.join(TITLE_SEPARATOR);
+		// OpenTUI draws no title at all when it is wider than the border.
+		return truncate(parts.join(TITLE_SEPARATOR), {
+			length: paneContentWidth(dimensions().width),
+		});
 	};
 
 	// Typing jumps to the first match, as in a file explorer; clearing keeps the highlighted item.
