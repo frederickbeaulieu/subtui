@@ -1,15 +1,22 @@
 import { useKeyboard } from "@opentui/solid";
-import { createResource, createSignal, For } from "solid-js";
+import {
+	createEffect,
+	createResource,
+	createSignal,
+	For,
+	Show,
+} from "solid-js";
 import type { AlbumID3 } from "subsonic-api";
 
 import { AlbumGallery } from "@/components/AlbumGallery.tsx";
+import { AlbumSongs } from "@/components/AlbumSongs.tsx";
 import { Panel } from "@/components/Panel.tsx";
 import { tabColors } from "@/components/TabBar.tsx";
 import type { MessageKey } from "@/i18n/i18n.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { adjacentItem } from "@/lib/collections.ts";
 import { NEXT_KEYS, PREVIOUS_KEYS } from "@/lib/keys.ts";
-import { components } from "@/state/navigation.ts";
+import { components, registerBack } from "@/state/navigation.ts";
 import { getAlbumList } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -50,6 +57,7 @@ type HomeTab = keyof typeof HOME_TABS_REGISTRY;
 const HOME_TABS = Object.keys(HOME_TABS_REGISTRY) as HomeTab[];
 
 const [homeTab, setHomeTab] = createSignal<HomeTab>("newest");
+const [openedAlbum, setOpenedAlbum] = createSignal<AlbumID3>();
 
 const pane = components.pane;
 
@@ -98,6 +106,7 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 					focused={active()}
 					active={props.active}
 					onSeeMore={exhausted() ? undefined : () => void loadMore()}
+					onOpen={setOpenedAlbum}
 				/>
 			)}
 		</box>
@@ -105,8 +114,13 @@ const HomeSection = (props: { tab: HomeTab; active: boolean }) => {
 };
 
 export const HomePane = () => {
+	createEffect(() => {
+		if (openedAlbum() === undefined) return;
+		registerBack(() => setOpenedAlbum(undefined));
+	});
+
 	useKeyboard((key) => {
-		if (!pane.isFocused()) return;
+		if (!pane.isFocused() || openedAlbum() !== undefined) return;
 		if (NEXT_KEYS.includes(key.name)) moveHomeTab(1);
 		if (PREVIOUS_KEYS.includes(key.name)) moveHomeTab(-1);
 	});
@@ -117,9 +131,17 @@ export const HomePane = () => {
 			focused={pane.isFocused()}
 			flexGrow={1}
 		>
-			<For each={HOME_TABS}>
-				{(tab) => <HomeSection tab={tab} active={homeTab() === tab} />}
-			</For>
+			<Show
+				when={openedAlbum()}
+				keyed
+				fallback={
+					<For each={HOME_TABS}>
+						{(tab) => <HomeSection tab={tab} active={homeTab() === tab} />}
+					</For>
+				}
+			>
+				{(album: AlbumID3) => <AlbumSongs album={album} />}
+			</Show>
 		</Panel>
 	);
 };

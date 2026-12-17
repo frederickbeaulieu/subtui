@@ -8,7 +8,7 @@ import {
 	Album,
 } from "@/components/Album.tsx";
 import { translate } from "@/i18n/i18n.ts";
-import { LEFT_KEYS, RIGHT_KEYS } from "@/lib/keys.ts";
+import { CONFIRM_KEY, LEFT_KEYS, RIGHT_KEYS } from "@/lib/keys.ts";
 import { paneContentWidth } from "@/lib/layout.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -19,6 +19,7 @@ type Props = {
 	focused?: boolean;
 	active?: boolean;
 	onSeeMore?: () => void;
+	onOpen?: (album: AlbumID3) => void;
 };
 
 export const AlbumGallery = (props: Props) => {
@@ -62,7 +63,13 @@ export const AlbumGallery = (props: Props) => {
 		if (key.ctrl || key.meta || key.shift || key.option) return;
 		if (LEFT_KEYS.includes(key.name)) move(-1);
 		if (RIGHT_KEYS.includes(key.name)) move(1);
-		if (key.name === "return" && isSeeMore()) props.onSeeMore?.();
+		if (key.name !== CONFIRM_KEY) return;
+		if (isSeeMore()) {
+			props.onSeeMore?.();
+			return;
+		}
+		const album = props.albums[selected()];
+		if (album !== undefined) props.onOpen?.(album);
 	});
 
 	return (
