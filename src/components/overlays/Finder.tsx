@@ -9,22 +9,20 @@ import {
 	For,
 	Show,
 } from "solid-js";
-import type { AlbumID3, ArtistID3, Child } from "subsonic-api";
 
-import { Cover } from "@/components/common/Cover.tsx";
+import { Preview } from "@/components/overlays/Preview.tsx";
+import {
+	openResult,
+	type Result,
+	search,
+} from "@/components/overlays/search.ts";
 import { translate } from "@/i18n/i18n.ts";
-import { formatAudio, joinDetails } from "@/lib/details.ts";
 import { actionFor, INPUT_KEYS } from "@/lib/keys.ts";
-import { CELL_ASPECT, scrollWindow } from "@/lib/layout.ts";
+import { scrollWindow } from "@/lib/layout.ts";
 import { clampIndex, readyItems } from "@/lib/lists.ts";
-import { fit, fitEnd, fitStart } from "@/lib/text.ts";
-import { formatMinutes, formatPlayTime } from "@/lib/time.ts";
+import { fit, fitStart } from "@/lib/text.ts";
 import { consume } from "@/state/keymap.ts";
-import { albumsCount, reveal, songsCount } from "@/state/library.ts";
-import { mode, setFocus, setMode } from "@/state/navigation.ts";
-import { play } from "@/state/player.ts";
-import { goToSection } from "@/state/sections.ts";
-import { api, getAlbumSongs } from "@/subsonic/api.ts";
+import { mode, setMode } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
 const MAX_WIDTH = 124;
@@ -37,22 +35,12 @@ const TAG_WIDTH = 7;
 const CURSOR_MARK = "›";
 const NO_MARK = " ";
 const PROMPT = "› ";
-// Each kind of result the server is asked for, at most.
-const RESULT_COUNT = 20;
 // The server is asked once typing pauses this long.
 const SEARCH_DELAY_MS = 200;
-const PREVIEW_MAX_COVER_COLUMNS = 36;
-const PREVIEW_PADDING = 3;
-const TRACK_NUMBER_WIDTH = 2;
-const TRACK_TIME_WIDTH = 6;
-// The preview's rows besides its cover and tracks: name, detail, facts, and the rows
-// between them.
-const PREVIEW_TEXT_ROWS = 8;
-// A text's margin inside a box: one column on each side.
-const TEXT_MARGIN = 2;
 // Before a result's name: the space, the mark and the space after it, and a gap after the tag.
 const RESULT_PREFIX = 6;
 const DETAIL_GAP = 2;
+const NO_MATCH_INDENT = 4;
 
 // What the finder finds, each with its tag's colour.
 const RESULT_KIND_REGISTRY = {
@@ -61,183 +49,144 @@ const RESULT_KIND_REGISTRY = {
 	song: { tag: "finder.song", color: () => theme.info },
 } as const;
 
-type Result =
-	| {
-			kind: "album";
-			name: string;
-			detail: string;
-			coverArt?: string;
-			album: AlbumID3;
-	  }
-	| {
-			kind: "artist";
-			name: string;
-			detail: string;
-			coverArt?: string;
-			artist: ArtistID3;
-	  }
-	| {
-			kind: "song";
-			name: string;
-			detail: string;
-			coverArt?: string;
-			song: Child;
-	  };
-
 const [query, setQuery] = createSignal("");
 const [settledQuery, setSettledQuery] = createSignal("");
 const [cursor, setCursor] = createSignal(0);
 
 const settle = debounce(setSettledQuery, SEARCH_DELAY_MS);
 
-const search = async (text: string): Promise<Result[]> => {
-	const found = (
-		await api.search3({
-			query: text,
-			albumCount: RESULT_COUNT,
-			artistCount: RESULT_COUNT,
-			songCount: RESULT_COUNT,
-		})
-	).searchResult3;
-	return [
-		...(found.album ?? []).map((album) => ({
-			kind: "album" as const,
-			name: album.name,
-			detail: joinDetails([album.artist, album.year]),
-			coverArt: album.coverArt,
-			album,
-		})),
-		...(found.artist ?? []).map((artist) => ({
-			kind: "artist" as const,
-			name: artist.name,
-			detail: albumsCount(artist.albumCount ?? 0),
-			coverArt: artist.coverArt,
-			artist,
-		})),
-		...(found.song ?? []).map((song) => ({
-			kind: "song" as const,
-			name: song.title,
-			detail: joinDetails([song.artist, song.album]),
-			coverArt: song.coverArt,
-			song,
-		})),
-	];
-};
+const close = () => setMode("normal");
 
-const openResult = (result: Result) => {
-	switch (result.kind) {
-		case "song": {
-			const { song } = result;
-			if (song.albumId === undefined) {
-				play([song]);
-				return;
-			}
-			void getAlbumSongs(song.albumId).then((songs) =>
-				play(
-					songs,
-					Math.max(
-						songs.findIndex((other) => other.id === song.id),
-						0,
-					),
-				),
-			);
-			return;
-		}
-		case "album":
-			reveal("albums", { albumId: result.album.id });
-			goToSection("albums");
-			break;
-		case "artist":
-			reveal("artists", { entryName: result.artist.name });
-			goToSection("artists");
-			break;
-	}
-	setFocus("pane");
-};
-
-const Preview = (props: { result: Result; width: number; height: number }) => {
-	const [tracks] = createResource(
-		() => (props.result.kind === "album" ? props.result.album.id : undefined),
-		(id) => getAlbumSongs(id),
-	);
-	const coverColumns = () =>
-		Math.min(props.width - 2 * PREVIEW_PADDING, PREVIEW_MAX_COVER_COLUMNS);
-	const titleWidth = () =>
-		props.width -
-		2 * PREVIEW_PADDING -
-		TRACK_NUMBER_WIDTH -
-		TRACK_TIME_WIDTH -
-		3;
-	const facts = () => {
-		const result = props.result;
-		switch (result.kind) {
-			case "album":
-				return joinDetails([
-					result.album.genre,
-					songsCount(result.album.songCount),
-					formatMinutes(result.album.duration),
-				]);
-			case "song":
-				return joinDetails([
-					result.song.year,
-					result.song.genre,
-					formatAudio(result.song),
-					formatPlayTime(result.song.duration ?? 0),
-				]);
-			case "artist":
-				return "";
-		}
-	};
-	const trackRows = () =>
-		Math.max(
-			props.height - coverColumns() / CELL_ASPECT - PREVIEW_TEXT_ROWS,
-			0,
-		);
-
+// A result: the cursor's mark, its kind's tag, its name and its details.
+const ResultRow = (props: {
+	result: Result;
+	isCursor: boolean;
+	nameWidth: number;
+}) => {
+	const background = () => (props.isCursor ? theme.selectionBg : theme.bg);
 	return (
-		<box flexDirection="column" alignItems="center" paddingTop={1}>
-			<Show when={props.result.coverArt}>
-				{(id: Accessor<string>) => (
-					<Cover
-						id={id()}
-						kind="preview"
-						placeholder="tile"
-						width={coverColumns()}
-						height={Math.floor(coverColumns() / CELL_ASPECT)}
-						isInOverlay
-					/>
-				)}
-			</Show>
-			<text> </text>
-			<text fg={theme.fg} wrapMode="none">
-				<b>{fit(props.result.name, props.width - TEXT_MARGIN)}</b>
-			</text>
-			<text fg={theme.muted} wrapMode="none">
-				{fit(props.result.detail, props.width - TEXT_MARGIN)}
-			</text>
-			<text> </text>
-			<text fg={theme.muted} wrapMode="none">
-				{fit(facts(), props.width - TEXT_MARGIN)}
-			</text>
-			<box
-				flexDirection="column"
-				alignSelf="flex-start"
-				paddingLeft={PREVIEW_PADDING}
+		<text wrapMode="none" bg={background()}>
+			<span style={{ fg: theme.selectionFg, bg: background() }}>
+				{" "}
+				{props.isCursor ? CURSOR_MARK : NO_MARK}{" "}
+			</span>
+			<span
+				style={{
+					fg: RESULT_KIND_REGISTRY[props.result.kind].color(),
+					bg: background(),
+				}}
 			>
-				<For each={readyItems(tracks).slice(0, trackRows())}>
-					{(track) => (
-						<text fg={theme.fg} wrapMode="none">
-							{fitEnd(String(track.track ?? ""), TRACK_NUMBER_WIDTH)}
-							{"  "}
-							{fitStart(track.title, titleWidth())}{" "}
-							{fitEnd(formatPlayTime(track.duration ?? 0), TRACK_TIME_WIDTH)}
-						</text>
+				{fitStart(
+					translate(RESULT_KIND_REGISTRY[props.result.kind].tag),
+					TAG_WIDTH,
+				)}
+			</span>
+			<span
+				style={{
+					fg: props.isCursor ? theme.selectionFg : theme.fg,
+					bg: background(),
+				}}
+			>
+				{props.isCursor ? (
+					<b>{fit(props.result.name, props.nameWidth)}</b>
+				) : (
+					fit(props.result.name, props.nameWidth)
+				)}
+			</span>
+			<span style={{ fg: theme.muted, bg: background() }}>
+				{" ".repeat(DETAIL_GAP)}
+				{fit(
+					props.result.detail,
+					props.nameWidth -
+						Math.min(props.result.name.length, props.nameWidth) -
+						DETAIL_GAP,
+				)}
+			</span>
+		</text>
+	);
+};
+
+// The results, scrolled so the cursor shows, with which one it is of how many.
+const ResultList = (props: {
+	found: Result[];
+	selected: number;
+	rows: number;
+	width: number;
+}) => {
+	const start = createMemo(
+		(previous: number) =>
+			scrollWindow(previous, props.selected, props.rows, props.found.length),
+		0,
+	);
+	const shown = () => props.found.slice(start(), start() + props.rows);
+	const nameWidth = () => props.width - TAG_WIDTH - RESULT_PREFIX;
+	return (
+		<box
+			flexGrow={1}
+			border
+			borderStyle="rounded"
+			borderColor={theme.border}
+			backgroundColor={theme.bg}
+			title={translate("finder.results")}
+			titleColor={theme.muted}
+			bottomTitle={`${props.found.length === 0 ? 0 : props.selected + 1}/${props.found.length}`}
+			bottomTitleAlignment="right"
+			flexDirection="column"
+		>
+			<Show
+				when={props.found.length > 0}
+				fallback={
+					<text fg={theme.muted} paddingLeft={NO_MATCH_INDENT}>
+						{query().trim() === "" ? "" : translate("search.noMatch")}
+					</text>
+				}
+			>
+				<For each={shown()}>
+					{(result, index) => (
+						<ResultRow
+							result={result}
+							isCursor={start() + index() === props.selected}
+							nameWidth={nameWidth()}
+						/>
 					)}
 				</For>
-			</box>
+			</Show>
 		</box>
 	);
 };
+
+// What is typed: the server is asked once typing pauses.
+const FindBox = () => (
+	<box
+		height={FIND_HEIGHT}
+		border
+		borderStyle="rounded"
+		borderColor={theme.focus}
+		backgroundColor={theme.bg}
+		title={translate("finder.find")}
+		titleColor={theme.focus}
+		flexDirection="row"
+		paddingX={1}
+	>
+		<text fg={theme.focus} flexShrink={0}>
+			<b>{PROMPT}</b>
+		</text>
+		<input
+			focused={mode() === "finder"}
+			value={query()}
+			flexGrow={1}
+			backgroundColor={theme.bg}
+			focusedBackgroundColor={theme.bg}
+			textColor={theme.fg}
+			focusedTextColor={theme.fg}
+			onInput={(value) => {
+				setQuery(value);
+				setCursor(0);
+				settle(value);
+			}}
+		/>
+	</box>
+);
 
 // ctrl+p: the server searched as you type, albums, artists and songs together, the
 // highlighted one previewed; enter opens it.
@@ -254,16 +203,6 @@ export const Finder = (props: { width: number; height: number }) => {
 	const found = (): Result[] =>
 		settledQuery().trim() === "" ? [] : readyItems(results);
 	const selected = () => clampIndex(cursor(), found().length);
-	const rows = () => height() - FIND_HEIGHT - BORDER_ROWS;
-	const start = createMemo(
-		(previous: number) =>
-			scrollWindow(previous, selected(), rows(), found().length),
-		0,
-	);
-	const shown = () => found().slice(start(), start() + rows());
-	const nameWidth = () => resultsWidth() - TAG_WIDTH - RESULT_PREFIX;
-
-	const close = () => setMode("normal");
 
 	createEffect(() => {
 		if (mode() !== "finder") return;
@@ -308,104 +247,13 @@ export const Finder = (props: { width: number; height: number }) => {
 			backgroundColor={theme.bg}
 		>
 			<box flexDirection="column" width={resultsWidth()}>
-				<box
-					flexGrow={1}
-					border
-					borderStyle="rounded"
-					borderColor={theme.border}
-					backgroundColor={theme.bg}
-					title={translate("finder.results")}
-					titleColor={theme.muted}
-					bottomTitle={`${found().length === 0 ? 0 : selected() + 1}/${found().length}`}
-					bottomTitleAlignment="right"
-					flexDirection="column"
-				>
-					<Show
-						when={found().length > 0}
-						fallback={
-							<text fg={theme.muted} paddingLeft={TAG_WIDTH - 3}>
-								{query().trim() === "" ? "" : translate("search.noMatch")}
-							</text>
-						}
-					>
-						<For each={shown()}>
-							{(result, index) => {
-								const isCursor = () => start() + index() === selected();
-								const background = () =>
-									isCursor() ? theme.selectionBg : theme.bg;
-								return (
-									<text wrapMode="none" bg={background()}>
-										<span style={{ fg: theme.selectionFg, bg: background() }}>
-											{" "}
-											{isCursor() ? CURSOR_MARK : NO_MARK}{" "}
-										</span>
-										<span
-											style={{
-												fg: RESULT_KIND_REGISTRY[result.kind].color(),
-												bg: background(),
-											}}
-										>
-											{fitStart(
-												translate(RESULT_KIND_REGISTRY[result.kind].tag),
-												TAG_WIDTH,
-											)}
-										</span>
-										<span
-											style={{
-												fg: isCursor() ? theme.selectionFg : theme.fg,
-												bg: background(),
-											}}
-										>
-											{isCursor() ? (
-												<b>{fit(result.name, nameWidth())}</b>
-											) : (
-												fit(result.name, nameWidth())
-											)}
-										</span>
-										<span style={{ fg: theme.muted, bg: background() }}>
-											{" ".repeat(DETAIL_GAP)}
-											{fit(
-												result.detail,
-												nameWidth() -
-													Math.min(result.name.length, nameWidth()) -
-													DETAIL_GAP,
-											)}
-										</span>
-									</text>
-								);
-							}}
-						</For>
-					</Show>
-				</box>
-				<box
-					height={FIND_HEIGHT}
-					border
-					borderStyle="rounded"
-					borderColor={theme.focus}
-					backgroundColor={theme.bg}
-					title={translate("finder.find")}
-					titleColor={theme.focus}
-					flexDirection="row"
-					paddingX={1}
-				>
-					<text fg={theme.focus} flexShrink={0}>
-						<b>{PROMPT}</b>
-					</text>
-					<input
-						focused={mode() === "finder"}
-						value={query()}
-						flexGrow={1}
-						backgroundColor={theme.bg}
-						focusedBackgroundColor={theme.bg}
-						textColor={theme.fg}
-						focusedTextColor={theme.fg}
-						onInput={(value) => {
-							setQuery(value);
-							setCursor(0);
-							settle(value);
-						}}
-					/>
-				</box>
+				<ResultList
+					found={found()}
+					selected={selected()}
+					rows={height() - FIND_HEIGHT - BORDER_ROWS}
+					width={resultsWidth()}
+				/>
+				<FindBox />
 			</box>
 			<box
 				width={previewWidth()}
