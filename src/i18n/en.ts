@@ -207,6 +207,7 @@ export const dict = {
 	},
 	themes: {
 		title: "themes",
+		keepFailed: "Can't save the theme for the next start: {{reason}}",
 	},
 	login: {
 		title: "Log in",

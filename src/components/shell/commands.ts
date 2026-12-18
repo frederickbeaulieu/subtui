@@ -33,7 +33,7 @@ import {
 	getTopSongs,
 	PLAY_MODE_SIZE,
 } from "@/subsonic/api.ts";
-import { switchTheme, THEME_CHOICES } from "@/themes/themes.ts";
+import { keepTheme, THEME_CHOICES } from "@/themes/themes.ts";
 
 // Exact names that win over a longer command they prefix: :q quits, as in vim, rather than
 // opening the queue.
@@ -144,7 +144,7 @@ const createActions = ({
 			setMode(MODE.themes);
 			return;
 		}
-		if (!switchTheme(argument)) return "commands.themeUnknown";
+		if (!keepTheme(argument)) return "commands.themeUnknown";
 	},
 	random: () => loadPlayMode(() => getRandomSongs(PLAY_MODE_SIZE), play),
 	mix: () => {

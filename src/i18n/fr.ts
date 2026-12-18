@@ -219,6 +219,8 @@ export const dict: Dict = {
 	},
 	themes: {
 		title: "thèmes",
+		keepFailed:
+			"Impossible d'enregistrer le thème pour le prochain démarrage : {{reason}}",
 	},
 	login: {
 		title: "Connexion",

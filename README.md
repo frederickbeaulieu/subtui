@@ -37,7 +37,8 @@ the queue ends or is cleared. `MPV_SOCKET` sets where mpv listens (default
 
 `?` shows every key and `:` every command. `ctrl+p` searches the server for albums,
 artists and songs, and `:theme` lists the themes and applies each one as the cursor
-reaches it: enter keeps it, esc goes back.
+reaches it: enter keeps it, in `config.toml` for the next start too, and esc goes back.
+`THEME` and `THEME_VARIANT` win over the kept theme.
 
 ## Develop
 

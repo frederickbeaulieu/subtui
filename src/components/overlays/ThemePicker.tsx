@@ -11,6 +11,7 @@ import { consume } from "@/state/keymap.ts";
 import { MODE, mode, setMode } from "@/state/navigation.ts";
 import {
 	currentChoice,
+	keepTheme,
 	switchTheme,
 	THEME_CHOICES,
 	theme,
@@ -58,8 +59,8 @@ const ChoiceRow = (props: {
 };
 
 // :theme alone: every theme in both variants, applied as the cursor reaches it so the whole
-// screen previews it. Typing narrows the list, enter keeps the theme, esc puts back the one
-// that was there.
+// screen previews it. Typing narrows the list, enter keeps the theme for the next start too,
+// esc puts back the one that was there.
 export const ThemePicker = (props: { width: number; height: number }) => {
 	const original = currentChoice();
 	const [query, setQuery] = createSignal("");
@@ -98,6 +99,7 @@ export const ThemePicker = (props: { width: number; height: number }) => {
 				close();
 				break;
 			case INPUT_ACTION.confirm:
+				keepTheme(currentChoice());
 				close();
 				break;
 			case INPUT_ACTION.next:

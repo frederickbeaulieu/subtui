@@ -4,6 +4,10 @@ import { createSignal } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
 
 import { DEFAULT_THEME, THEME, THEME_VARIANT } from "@/config/config.ts";
+import { readConfigFile, updateConfigFile } from "@/config/file.ts";
+import { translate } from "@/i18n/i18n.ts";
+import { errorText } from "@/lib/errors.ts";
+import { showError } from "@/state/messages.ts";
 import { readThemeFiles } from "@/themes/bundled.ts" with { type: "macro" };
 
 const VARIANT = { dark: "dark", light: "light" } as const;
@@ -133,32 +137,84 @@ const buildTheme = (file: OpenCodeTheme, variantName: VariantName): Theme => {
 	};
 };
 
-const isVariant = (name: string): name is VariantName => name in VARIANT;
+const isVariant = (name: string | undefined): name is VariantName =>
+	name !== undefined && name in VARIANT;
 
-const INITIAL_NAME = THEME in THEME_FILES ? THEME : DEFAULT_THEME;
-const INITIAL_VARIANT = isVariant(THEME_VARIANT) ? THEME_VARIANT : VARIANT.dark;
+const choiceOf = (name: string, variant: VariantName) =>
+	`${name}${CHOICE_SEPARATOR}${variant}`;
+
+const DEFAULT_CHOICE = choiceOf(DEFAULT_THEME, VARIANT.dark);
+
+// The theme to start on: THEME and THEME_VARIANT when either is set, else what :theme kept,
+// else the default. An unknown name or variant gives way to the default's.
+const startingChoice = (
+	environmentTheme: string | undefined,
+	environmentVariant: string | undefined,
+	kept: unknown,
+) => {
+	if (environmentTheme !== undefined || environmentVariant !== undefined) {
+		return choiceOf(
+			environmentTheme !== undefined && environmentTheme in THEME_FILES
+				? environmentTheme
+				: DEFAULT_THEME,
+			isVariant(environmentVariant) ? environmentVariant : VARIANT.dark,
+		);
+	}
+	return typeof kept === "string" && THEME_CHOICES.includes(kept)
+		? kept
+		: DEFAULT_CHOICE;
+};
+
+// The colours of a choice; undefined when no theme file has it.
+const themeOf = (choice: string) => {
+	if (!THEME_CHOICES.includes(choice)) return undefined;
+	const separatorIndex = choice.lastIndexOf(CHOICE_SEPARATOR);
+	const variant = choice.slice(separatorIndex + 1);
+	return isVariant(variant)
+		? buildTheme(readTheme(choice.slice(0, separatorIndex)), variant)
+		: undefined;
+};
+
+const STARTING_CHOICE = startingChoice(
+	THEME,
+	THEME_VARIANT,
+	(await readConfigFile()).theme,
+);
 
 // A store: switching theme repaints every colour read from it.
 const [theme, setTheme] = createStore<Theme>(
-	buildTheme(readTheme(INITIAL_NAME), INITIAL_VARIANT),
+	themeOf(STARTING_CHOICE) ??
+		buildTheme(readTheme(DEFAULT_THEME), VARIANT.dark),
 );
 
 // The choice on screen, as :theme takes it: the picker returns to it when cancelled.
-const [currentChoice, setCurrentChoice] = createSignal(
-	`${INITIAL_NAME}${CHOICE_SEPARATOR}${INITIAL_VARIANT}`,
-);
+const [currentChoice, setCurrentChoice] = createSignal(STARTING_CHOICE);
 
-// False when no theme file has that choice.
+// Applies a choice for now, as the picker does while the cursor moves. False when no theme
+// file has it.
 const switchTheme = (choice: string) => {
-	if (!THEME_CHOICES.includes(choice)) return false;
-	const separatorIndex = choice.lastIndexOf(CHOICE_SEPARATOR);
-	const variant = choice.slice(separatorIndex + 1);
-	if (!isVariant(variant)) return false;
-	setTheme(
-		reconcile(buildTheme(readTheme(choice.slice(0, separatorIndex)), variant)),
-	);
+	const next = themeOf(choice);
+	if (next === undefined) return false;
+	setTheme(reconcile(next));
 	setCurrentChoice(choice);
 	return true;
 };
 
-export { currentChoice, switchTheme, THEME_CHOICES, theme };
+// Applies a choice and writes it to the config file, for the next start: :theme with a name,
+// and enter in the picker. False when no theme file has it.
+const keepTheme = (choice: string) => {
+	if (!switchTheme(choice)) return false;
+	updateConfigFile({ theme: choice }).catch((error: unknown) =>
+		showError(translate("themes.keepFailed", { reason: errorText(error) })),
+	);
+	return true;
+};
+
+export {
+	currentChoice,
+	keepTheme,
+	startingChoice,
+	switchTheme,
+	THEME_CHOICES,
+	theme,
+};

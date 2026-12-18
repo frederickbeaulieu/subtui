@@ -1,12 +1,11 @@
-import { rm } from "node:fs/promises";
-import { homedir } from "node:os";
-import { join } from "node:path";
+import {
+	type ConfigFile,
+	readConfigFile,
+	updateConfigFile,
+} from "@/config/file.ts";
 
 // The server, user and password subtui logs in with.
 export type Account = { server: string; username: string; password: string };
-
-// What :login saved: the password is not here but in the keychain.
-type Saved = Partial<Record<keyof Account, unknown>>;
 
 type Environment = Partial<Record<string, string>>;
 
@@ -22,11 +21,6 @@ const ENVIRONMENT = {
 	password: "SUBSONIC_PASSWORD",
 } as const satisfies Record<keyof Account, string>;
 
-const CONFIG_FILE = join(
-	process.env.XDG_CONFIG_HOME || join(homedir(), ".config"),
-	"subtui",
-	"config.toml",
-);
 // SUBTUI_KEYCHAIN_SERVICE keeps a test's password apart from the real one.
 const KEYCHAIN_SERVICE = process.env.SUBTUI_KEYCHAIN_SERVICE || "subtui";
 
@@ -42,7 +36,7 @@ const keychainEntry = (account: Pick<Account, "server" | "username">) => ({
 // The environment first, then what :login saved; undefined until all three are known.
 export const resolveAccount = async (
 	environment: Environment,
-	saved: Saved,
+	saved: ConfigFile,
 	readPassword: ReadPassword,
 ): Promise<Account | undefined> => {
 	const server =
@@ -56,18 +50,13 @@ export const resolveAccount = async (
 	return password === undefined ? undefined : { server, username, password };
 };
 
-const readSaved = async (): Promise<Saved> => {
-	const file = Bun.file(CONFIG_FILE);
-	return (await file.exists()) ? Bun.TOML.parse(await file.text()) : {};
-};
-
 // A keychain that cannot be read, such as Linux without a secret service, leaves the login
 // screen to ask; saving there says why it failed.
 const readPassword: ReadPassword = (server, username) =>
 	Bun.secrets.get(keychainEntry({ server, username })).catch(() => undefined);
 
 export const loadAccount = async () =>
-	resolveAccount(process.env, await readSaved(), readPassword);
+	resolveAccount(process.env, await readConfigFile(), readPassword);
 
 // :login and :logout would change nothing the environment sets.
 export const isSetByEnvironment = () =>
@@ -78,10 +67,10 @@ export const saveAccount = async (
 	previous: Account | undefined,
 ) => {
 	await Bun.secrets.set({ ...keychainEntry(account), value: account.password });
-	await Bun.write(
-		CONFIG_FILE,
-		Bun.TOML.stringify({ server: account.server, username: account.username }),
-	);
+	await updateConfigFile({
+		server: account.server,
+		username: account.username,
+	});
 	const replaced = previous && keychainEntry(previous);
 	if (replaced && replaced.name !== keychainEntry(account).name) {
 		await Bun.secrets.delete(replaced);
@@ -90,5 +79,5 @@ export const saveAccount = async (
 
 export const forgetAccount = async (account: Account) => {
 	await Bun.secrets.delete(keychainEntry(account));
-	await rm(CONFIG_FILE, { force: true });
+	await updateConfigFile({ server: undefined, username: undefined });
 };
