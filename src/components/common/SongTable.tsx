@@ -1,8 +1,8 @@
-import { createMemo, For, Show } from "solid-js";
+import { type Accessor, createMemo, For, Show } from "solid-js";
 import type { Child } from "subsonic-api";
 
 import { translate } from "@/i18n/i18n.ts";
-import { scrollWindow } from "@/lib/layout.ts";
+import { type Size, scrollWindow } from "@/lib/layout.ts";
 import { createMeasure } from "@/lib/measure.ts";
 import { fit, fitEnd, fitStart } from "@/lib/text.ts";
 import { formatPlayTime } from "@/lib/time.ts";
@@ -68,10 +68,8 @@ const columnWidth = (column: Column, props: Props) =>
 const alignValue = (column: Column, text: string, width: number) =>
 	column === "time" ? fitEnd(text, width) : fitStart(text, width);
 
-// Songs in rows, as many as fit, scrolled so the cursor shows. A visual selection is shaded.
-export const SongTable = (props: Props) => {
-	const [size, onSizeChange] = createMeasure();
-
+// Which columns fit, how wide the title is, and which rows show.
+const createTableLayout = (props: Props, size: Accessor<Size>) => {
 	const rows = () => Math.max(size().height - (props.hasHeader ? 1 : 0), 1);
 	const hasScrollbar = () => props.songs.length > rows();
 	const widthOf = (columns: Column[]) =>
@@ -88,9 +86,8 @@ export const SongTable = (props: Props) => {
 			props.columns,
 		),
 	);
-	const fixedWidth = () => widthOf(columns());
 	const titleWidth = () =>
-		Math.max(size().width - fixedWidth(), MIN_TITLE_WIDTH);
+		Math.max(size().width - widthOf(columns()), MIN_TITLE_WIDTH);
 	const start = createMemo(
 		(previous: number) =>
 			scrollWindow(previous, props.cursor, rows(), props.songs.length),
@@ -107,7 +104,13 @@ export const SongTable = (props: Props) => {
 		);
 		return { top, length };
 	};
+	return { hasScrollbar, columns, titleWidth, start, shown, thumb };
+};
 
+type TableLayout = ReturnType<typeof createTableLayout>;
+
+// How a row looks: the song playing lit, the cursor's row and a visual selection shaded.
+const createRowLook = (props: Props) => {
 	const isPlaying = (song: Child, row: number) =>
 		current() !== undefined &&
 		(props.playingRow === undefined
@@ -131,112 +134,145 @@ export const SongTable = (props: Props) => {
 		if (isPlaying(song, row)) return theme.accent;
 		return row === props.cursor ? theme.selectionFg : theme.fg;
 	};
+	return { isPlaying, background, mark, titleColor };
+};
+
+type RowLook = ReturnType<typeof createRowLook>;
+
+const TableHeader = (props: { table: Props; layout: TableLayout }) => (
+	<text wrapMode="none" flexShrink={0}>
+		<b style={{ fg: theme.muted }}>
+			{" ".repeat(NUMBER_WIDTH + MARK_WIDTH)}
+			{fitStart(translate("table.title"), props.layout.titleWidth())}
+			<For each={props.layout.columns()}>
+				{(column) =>
+					" ".repeat(COLUMN_GAP) +
+					alignValue(
+						column,
+						translate(COLUMN_REGISTRY[column].title),
+						columnWidth(column, props.table),
+					)
+				}
+			</For>
+		</b>
+	</text>
+);
+
+// A song: its number, the mark, its title, then its columns.
+const SongRow = (props: {
+	table: Props;
+	layout: TableLayout;
+	look: RowLook;
+	song: Child;
+	row: number;
+}) => {
+	const isCursor = () => props.row === props.table.cursor;
+	const background = () => props.look.background(props.row);
+	const isPlaying = () => props.look.isPlaying(props.song, props.row);
+	return (
+		<text wrapMode="none" height={1} bg={background()}>
+			<span
+				style={{
+					fg: isCursor() ? theme.highlight : theme.muted,
+					bg: background(),
+				}}
+			>
+				{fitEnd(String(props.row + 1), NUMBER_WIDTH - 1)}{" "}
+			</span>
+			<span
+				style={{
+					fg: isPlaying() ? theme.accent : theme.selectionFg,
+					bg: background(),
+				}}
+			>
+				{fitStart(props.look.mark(props.song, props.row), MARK_WIDTH)}
+			</span>
+			<span
+				style={{
+					fg: props.look.titleColor(props.song, props.row),
+					bg: background(),
+				}}
+			>
+				{isCursor() ? (
+					<b>{fitStart(props.song.title, props.layout.titleWidth())}</b>
+				) : (
+					fitStart(props.song.title, props.layout.titleWidth())
+				)}
+			</span>
+			<For each={props.layout.columns()}>
+				{(column) => (
+					<span
+						style={{
+							fg: isPlaying() ? theme.accent : theme.muted,
+							bg: background(),
+						}}
+					>
+						{" ".repeat(COLUMN_GAP)}
+						{alignValue(
+							column,
+							COLUMN_REGISTRY[column].value(props.song) ?? "",
+							columnWidth(column, props.table),
+						)}
+					</span>
+				)}
+			</For>
+		</text>
+	);
+};
+
+// Where the rows shown sit in the whole list.
+const Scrollbar = (props: { layout: TableLayout }) => (
+	<box flexDirection="column" width={1} flexShrink={0}>
+		<For each={props.layout.shown()}>
+			{(_song, index) => {
+				const isThumb = () =>
+					index() >= props.layout.thumb().top &&
+					index() < props.layout.thumb().top + props.layout.thumb().length;
+				return (
+					<text fg={isThumb() ? theme.muted : theme.surface}>
+						{isThumb() ? SCROLLBAR_THUMB : SCROLLBAR_TRACK}
+					</text>
+				);
+			}}
+		</For>
+	</box>
+);
+
+// Songs in rows, as many as fit, scrolled so the cursor shows. A visual selection is shaded.
+export const SongTable = (props: Props) => {
+	const [size, onSizeChange] = createMeasure();
+	const layout = createTableLayout(props, size);
+	const look = createRowLook(props);
 
 	return (
 		<box flexDirection="column" flexGrow={1} onSizeChange={onSizeChange}>
 			<Show when={props.hasHeader}>
-				<text wrapMode="none" flexShrink={0}>
-					<b style={{ fg: theme.muted }}>
-						{" ".repeat(NUMBER_WIDTH + MARK_WIDTH)}
-						{fitStart(translate("table.title"), titleWidth())}
-						<For each={columns()}>
-							{(column) =>
-								" ".repeat(COLUMN_GAP) +
-								alignValue(
-									column,
-									translate(COLUMN_REGISTRY[column].title),
-									columnWidth(column, props),
-								)
-							}
-						</For>
-					</b>
-				</text>
+				<TableHeader table={props} layout={layout} />
 			</Show>
 			<Show
 				when={props.songs.length > 0}
 				fallback={
 					<text fg={theme.muted} paddingLeft={NUMBER_WIDTH + MARK_WIDTH}>
-						{fit(props.empty, titleWidth())}
+						{fit(props.empty, layout.titleWidth())}
 					</text>
 				}
 			>
 				<box flexDirection="row" flexGrow={1}>
 					<box flexDirection="column" flexGrow={1}>
-						<For each={shown()}>
-							{(song, index) => {
-								const row = () => start() + index();
-								const isCursor = () => row() === props.cursor;
-								return (
-									<text wrapMode="none" height={1} bg={background(row())}>
-										<span
-											style={{
-												fg: isCursor() ? theme.highlight : theme.muted,
-												bg: background(row()),
-											}}
-										>
-											{fitEnd(String(row() + 1), NUMBER_WIDTH - 1)}{" "}
-										</span>
-										<span
-											style={{
-												fg: isPlaying(song, row())
-													? theme.accent
-													: theme.selectionFg,
-												bg: background(row()),
-											}}
-										>
-											{fitStart(mark(song, row()), MARK_WIDTH)}
-										</span>
-										<span
-											style={{
-												fg: titleColor(song, row()),
-												bg: background(row()),
-											}}
-										>
-											{isCursor() ? (
-												<b>{fitStart(song.title, titleWidth())}</b>
-											) : (
-												fitStart(song.title, titleWidth())
-											)}
-										</span>
-										<For each={columns()}>
-											{(column) => (
-												<span
-													style={{
-														fg: isPlaying(song, row())
-															? theme.accent
-															: theme.muted,
-														bg: background(row()),
-													}}
-												>
-													{" ".repeat(COLUMN_GAP)}
-													{alignValue(
-														column,
-														COLUMN_REGISTRY[column].value(song) ?? "",
-														columnWidth(column, props),
-													)}
-												</span>
-											)}
-										</For>
-									</text>
-								);
-							}}
+						<For each={layout.shown()}>
+							{(song, index) => (
+								<SongRow
+									table={props}
+									layout={layout}
+									look={look}
+									song={song}
+									row={layout.start() + index()}
+								/>
+							)}
 						</For>
 					</box>
-					<Show when={hasScrollbar()}>
-						<box flexDirection="column" width={1} flexShrink={0}>
-							<For each={shown()}>
-								{(_song, index) => {
-									const isThumb = () =>
-										index() >= thumb().top &&
-										index() < thumb().top + thumb().length;
-									return (
-										<text fg={isThumb() ? theme.muted : theme.surface}>
-											{isThumb() ? SCROLLBAR_THUMB : SCROLLBAR_TRACK}
-										</text>
-									);
-								}}
-							</For>
-						</box>
+					<Show when={layout.hasScrollbar()}>
+						<Scrollbar layout={layout} />
 					</Show>
 				</box>
 			</Show>
