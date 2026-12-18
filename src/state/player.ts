@@ -22,7 +22,7 @@ const RESTART_AFTER_SECONDS = 3;
 // Navidrome counts a play at half the song or 4 minutes, whichever comes first.
 const SCROBBLE_SHARE = 0.5;
 const SCROBBLE_MAX_SECONDS = 240;
-const PERCENT = 100;
+const MAX_VOLUME = 100;
 const PAUSE_OBSERVER = 1;
 
 type RepeatMode = keyof typeof REPEAT_REGISTRY;
@@ -40,7 +40,8 @@ const [isShuffled, setShuffled] = createSignal(false);
 const [index, setIndex] = createSignal(-1);
 const [isPaused, setPaused] = createSignal(false);
 const [elapsed, setElapsed] = createSignal(0);
-const [volume, setVolume] = createSignal(1);
+// In percent.
+const [volume, setVolume] = createSignal(MAX_VOLUME);
 const [repeat, setRepeat] = createSignal<RepeatMode>("off");
 const [message, setMessage] = createSignal<TextKey>();
 
@@ -404,11 +405,9 @@ const seek = (deltaSeconds: number) => {
 };
 
 const changeVolume = (delta: number) => {
-	const level = clamp(volume() + delta, 0, 1);
+	const level = clamp(volume() + delta, 0, MAX_VOLUME);
 	setVolume(level);
-	void mpv
-		?.command(["set_property", "volume", level * PERCENT])
-		.catch(() => undefined);
+	void mpv?.command(["set_property", "volume", level]).catch(() => undefined);
 };
 
 // The playing song stays first; the rest of the queue is shuffled after it.
@@ -461,6 +460,7 @@ export {
 	isPaused,
 	isShuffled,
 	jumpTo,
+	MAX_VOLUME,
 	message,
 	next,
 	play,

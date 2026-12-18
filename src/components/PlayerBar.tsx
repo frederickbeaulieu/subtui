@@ -32,8 +32,9 @@ const PROGRESS_WIDTH = 20;
 // Narrower terminals give the bar's columns to the title; the time still shows the position.
 const PROGRESS_MIN_TERMINAL_WIDTH = 120;
 const SEEK_STEP_SECONDS = 10;
-const VOLUME_STEP = 0.05;
-const PERCENT = 100;
+// In percent.
+const VOLUME_STEP = 5;
+const PART_GAP = 2;
 
 type PlayerAction = keyof typeof PLAYER_KEYS;
 
@@ -58,7 +59,7 @@ const status = () =>
 	joinDetails([
 		isShuffled() ? translate("player.shuffle") : undefined,
 		repeat() === "off" ? undefined : translate(REPEAT_REGISTRY[repeat()].label),
-		translate("player.volume", { percent: Math.round(volume() * PERCENT) }),
+		translate("player.volume", { percent: volume() }),
 	]);
 
 // The song playing, on one line above the hints; the playback keys work while browsing.
@@ -101,7 +102,7 @@ export const PlayerBar = () => {
 						height={PLAYER_BAR_HEIGHT}
 						flexShrink={0}
 						flexDirection="row"
-						gap={2}
+						gap={PART_GAP}
 						paddingX={1}
 						backgroundColor={theme.bg}
 					>

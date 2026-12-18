@@ -4,7 +4,6 @@ import type { Duplex } from "node:stream";
 
 const MPV_PROGRAM = "mpv";
 const IPC_DESCRIPTOR = 3;
-const PERCENT = 100;
 const SUCCESS = "success";
 const MPV_ARGUMENTS = [
 	"--idle=yes",
@@ -36,7 +35,7 @@ type Pending = {
 };
 
 type Options = {
-	// Between 0 and 1.
+	// In percent, as mpv takes it.
 	volume: number;
 	onEvent: (event: MpvEvent) => void;
 	// mpv could not start, or stopped without being asked.
@@ -49,7 +48,7 @@ const isReply = (message: object): message is Reply => "request_id" in message;
 export const startMpv = (options: Options) => {
 	const child = spawn(
 		MPV_PROGRAM,
-		[...MPV_ARGUMENTS, `--volume=${Math.round(options.volume * PERCENT)}`],
+		[...MPV_ARGUMENTS, `--volume=${options.volume}`],
 		{ stdio: ["ignore", "ignore", "ignore", "pipe"] },
 	);
 	// No process id: mpv did not start, likely not installed. The error event follows.

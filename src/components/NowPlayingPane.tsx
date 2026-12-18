@@ -29,6 +29,7 @@ import {
 	isPaused,
 	isShuffled,
 	jumpTo,
+	MAX_VOLUME,
 	message,
 	queue,
 	REPEAT_REGISTRY,
@@ -53,7 +54,7 @@ const COLUMN_GAP = 3;
 const STACKED_GAP = 1;
 const TIME_GAP = 1;
 const VOLUME_BAR_WIDTH = 10;
-const PERCENT = 100;
+const ROW_GAP = 1;
 
 type Size = { width: number; height: number };
 
@@ -145,8 +146,10 @@ export const NowPlayingPane = () => {
 			</text>
 			<box flexDirection="row" gap={TIME_GAP}>
 				<text fg={theme.muted}>{translate("player.volumeLabel")}</text>
-				<ProgressBar share={volume()} width={VOLUME_BAR_WIDTH} />
-				<text fg={theme.muted}>{Math.round(volume() * PERCENT)}%</text>
+				<ProgressBar share={volume() / MAX_VOLUME} width={VOLUME_BAR_WIDTH} />
+				<text fg={theme.muted}>
+					{translate("player.percent", { percent: volume() })}
+				</text>
 			</box>
 		</box>
 	);
@@ -159,7 +162,7 @@ export const NowPlayingPane = () => {
 			flexGrow={isSideBySide() ? 1 : 0}
 			flexShrink={0}
 			flexBasis={isSideBySide() ? 0 : "auto"}
-			gap={1}
+			gap={ROW_GAP}
 			onSizeChange={function () {
 				setSongWidth(this.width);
 			}}

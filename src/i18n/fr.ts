@@ -103,6 +103,7 @@ export const dict: Dict = {
 		shuffle: "aléatoire",
 		volume: "vol {{percent}} %",
 		volumeLabel: "vol",
+		percent: "{{percent}} %",
 		playing: "lecture",
 		paused: "pause",
 		position: "{{position}} sur {{total}}",

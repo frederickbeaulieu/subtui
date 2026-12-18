@@ -95,6 +95,7 @@ export const dict = {
 		shuffle: "shuffle",
 		volume: "vol {{percent}}%",
 		volumeLabel: "vol",
+		percent: "{{percent}}%",
 		playing: "playing",
 		paused: "paused",
 		position: "{{position}} of {{total}}",
