@@ -137,24 +137,18 @@ export const Browse = (props: { section: Section }) => {
 	const entry = () =>
 		isTabbed ? readyItems(entries)[state.entryCursor()] : entryView.selected();
 
-	const [albums] = createResource(
-		() => {
-			const current = entry();
-			return current === undefined || showsSongs(current) ? undefined : current;
-		},
-		async (current) => (await current.loadAlbums?.()) ?? [],
-	);
-	const [songs] = createResource(
-		() => {
-			const current = entry();
-			return current !== undefined && showsSongs(current) ? current : undefined;
-		},
-		async (current) => (await current.loadSongs?.()) ?? [],
-	);
 	const isSongList = () => {
 		const current = entry();
 		return current !== undefined && showsSongs(current);
 	};
+	const [albums] = createResource(
+		() => (isSongList() ? undefined : entry()),
+		async (current) => (await current.loadAlbums?.()) ?? [],
+	);
+	const [songs] = createResource(
+		() => (isSongList() ? entry() : undefined),
+		async (current) => (await current.loadSongs?.()) ?? [],
+	);
 	const setItemCursor = (index: number) => {
 		state.setItemCursor(index);
 		state.setTrackCursor(0);
