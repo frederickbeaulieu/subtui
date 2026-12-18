@@ -24,7 +24,11 @@ const THUMBNAIL_MIN_LIST_WIDTH = 24;
 const SELECTED_MARKER = " ▶ ";
 const UNSELECTED_MARKER = "   ";
 
-type Option = { name: string; description: string; coverArt?: string };
+export type Option = {
+	name: string;
+	description: string;
+	coverArt?: string;
+};
 
 type Props = {
 	options: Option[];

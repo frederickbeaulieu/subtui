@@ -1,26 +1,14 @@
-import { useKeyboard } from "@opentui/solid";
-import { clamp } from "es-toolkit";
-import {
-	type Accessor,
-	createEffect,
-	createMemo,
-	createSignal,
-	on,
-	Show,
-	untrack,
-} from "solid-js";
+import { type Accessor, createSignal, Show } from "solid-js";
 import type { Child } from "subsonic-api";
 
 import { Cover } from "@/components/Cover.tsx";
-import { CoverList } from "@/components/CoverList.tsx";
 import { Panel } from "@/components/Panel.tsx";
 import { ProgressBar, playStateIcon } from "@/components/PlayerParts.tsx";
+import { QueueList } from "@/components/QueueList.tsx";
 import { type TextKey, translate } from "@/i18n/i18n.ts";
 import { joinDetails } from "@/lib/details.ts";
-import { CONFIRM_KEY, REMOVE_CHARACTER } from "@/lib/keys.ts";
-import { CELL_ASPECT } from "@/lib/layout.ts";
+import { CELL_ASPECT, fitCoverRows, type Size } from "@/lib/layout.ts";
 import { formatPlayTime } from "@/lib/time.ts";
-import { HINTS, registerHints } from "@/state/hints.ts";
 import { components } from "@/state/navigation.ts";
 import {
 	current,
@@ -28,12 +16,10 @@ import {
 	index,
 	isPaused,
 	isShuffled,
-	jumpTo,
 	MAX_VOLUME,
 	message,
 	queue,
 	REPEAT_REGISTRY,
-	removeAt,
 	repeat,
 	volume,
 } from "@/state/player.ts";
@@ -48,15 +34,12 @@ const UP_NEXT_MAX_WIDTH = 60;
 const DETAILS_HEIGHT = 11;
 // Stacked, the cover leaves most of the height to the up-next list.
 const STACKED_COVER_HEIGHT_SHARE = 0.3;
-const MIN_COVER_ROWS = 4;
 const MAX_COVER_ROWS = 40;
 const COLUMN_GAP = 3;
 const STACKED_GAP = 1;
 const TIME_GAP = 1;
 const VOLUME_BAR_WIDTH = 10;
 const ROW_GAP = 1;
-
-type Size = { width: number; height: number };
 
 const formatDetails = (song: Child) =>
 	joinDetails([
@@ -72,7 +55,6 @@ const pane = components.pane;
 export const NowPlayingPane = () => {
 	const [size, setSize] = createSignal<Size>({ width: 0, height: 0 });
 	const [songWidth, setSongWidth] = createSignal(0);
-	const [cursor, setCursor] = createSignal(0);
 
 	const isSideBySide = () => size().width >= SIDE_BY_SIDE_MIN_WIDTH;
 	const coverHeight = () =>
@@ -80,38 +62,7 @@ export const NowPlayingPane = () => {
 			? size().height - DETAILS_HEIGHT
 			: size().height * STACKED_COVER_HEIGHT_SHARE;
 	const coverRows = () =>
-		clamp(
-			Math.floor(Math.min(songWidth() / CELL_ASPECT, coverHeight())),
-			MIN_COVER_ROWS,
-			MAX_COVER_ROWS,
-		);
-	// A new list each time the queue or the song changes, starting on the next song.
-	const upNext = createMemo(() => ({
-		start: index() + 1,
-		songs: queue().slice(index() + 1),
-	}));
-
-	createEffect(on(index, () => setCursor(0), { defer: true }));
-
-	registerHints({
-		isActive: pane.isFocused,
-		hints: () => [HINTS.navigate, HINTS.play, HINTS.remove, HINTS.sidebar],
-	});
-
-	useKeyboard((key) => {
-		if (!pane.isFocused() || key.ctrl || key.meta || key.option) return;
-		if (upNext().songs.length === 0) return;
-		if (key.name === CONFIRM_KEY) {
-			key.preventDefault();
-			jumpTo(upNext().start + cursor());
-			return;
-		}
-		if (key.sequence === REMOVE_CHARACTER) {
-			key.preventDefault();
-			removeAt(upNext().start + cursor());
-			setCursor((at) => Math.max(Math.min(at, upNext().songs.length - 1), 0));
-		}
-	});
+		fitCoverRows(songWidth(), coverHeight(), MAX_COVER_ROWS);
 
 	const progressLine = (song: Child) => {
 		const played = formatPlayTime(Math.min(elapsed(), song.duration ?? 0));
@@ -240,31 +191,11 @@ export const NowPlayingPane = () => {
 								<text fg={theme.muted} flexShrink={0}>
 									{translate("player.upNext")}
 								</text>
-								{/* A new list for each change of what plays next, so it starts on the cursor. */}
-								<Show when={upNext()} keyed>
-									{(next: { start: number; songs: Child[] }) => (
-										<Show
-											when={next.songs.length > 0}
-											fallback={
-												<text fg={theme.muted}>
-													{translate("player.lastSong")}
-												</text>
-											}
-										>
-											<CoverList
-												focused={pane.isFocused()}
-												options={next.songs.map((upcoming) => ({
-													name: upcoming.title,
-													description:
-														upcoming.artist ?? translate("songs.unknownArtist"),
-													coverArt: upcoming.coverArt,
-												}))}
-												selectedIndex={untrack(cursor)}
-												onChange={setCursor}
-											/>
-										</Show>
-									)}
-								</Show>
+								<QueueList
+									start={index() + 1}
+									initialCursor={0}
+									empty="player.lastSong"
+								/>
 							</box>
 						</>
 					)}

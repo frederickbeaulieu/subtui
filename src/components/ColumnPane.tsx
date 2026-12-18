@@ -16,7 +16,7 @@ import {
 } from "solid-js";
 import type { AlbumID3, Child } from "subsonic-api";
 
-import { CoverList } from "@/components/CoverList.tsx";
+import { CoverList, type Option } from "@/components/CoverList.tsx";
 import { FilterInput } from "@/components/FilterInput.tsx";
 import { List } from "@/components/List.tsx";
 import { Panel } from "@/components/Panel.tsx";
@@ -31,7 +31,7 @@ import {
 	RIGHT_KEYS,
 	SEARCH_CHARACTER,
 } from "@/lib/keys.ts";
-import { paneContentWidth } from "@/lib/layout.ts";
+import { paneContentWidth, type Size } from "@/lib/layout.ts";
 import { SECONDS_PER_MINUTE } from "@/lib/time.ts";
 import { HINTS, type Hint, registerHints } from "@/state/hints.ts";
 import { components, registerBack } from "@/state/navigation.ts";
@@ -53,8 +53,6 @@ const SONGS_COLUMN = 2;
 
 const pane = components.pane;
 const search = components.search;
-
-type Option = { name: string; description: string; coverArt?: string };
 
 type ColumnState = {
 	column: Accessor<number>;
@@ -163,8 +161,6 @@ export const createColumnState = (): ColumnState => {
 		setSongCursor,
 	};
 };
-
-type Size = { width: number; height: number };
 
 type PreviewContent = { coverArt?: string; lines: string[] };
 

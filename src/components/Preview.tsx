@@ -1,8 +1,7 @@
-import { clamp } from "es-toolkit";
 import { type Accessor, For, Show } from "solid-js";
 
 import { Cover } from "@/components/Cover.tsx";
-import { CELL_ASPECT } from "@/lib/layout.ts";
+import { CELL_ASPECT, fitCoverRows, type Size } from "@/lib/layout.ts";
 import { showArtwork } from "@/state/settings.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -10,11 +9,8 @@ import { theme } from "@/themes/themes.ts";
 // height to the list below.
 const COVER_WIDTH_SHARE = 0.4;
 const COVER_HEIGHT_SHARE = 0.4;
-const MIN_COVER_ROWS = 4;
 const MAX_COVER_ROWS = 24;
 const DETAILS_GAP = 2;
-
-type Size = { width: number; height: number };
 
 type Props = {
 	coverArt?: string;
@@ -26,14 +22,9 @@ type Props = {
 
 export const Preview = (props: Props) => {
 	const rows = () =>
-		clamp(
-			Math.floor(
-				Math.min(
-					(props.size.width * COVER_WIDTH_SHARE) / CELL_ASPECT,
-					props.size.height * COVER_HEIGHT_SHARE,
-				),
-			),
-			MIN_COVER_ROWS,
+		fitCoverRows(
+			props.size.width * COVER_WIDTH_SHARE,
+			props.size.height * COVER_HEIGHT_SHARE,
 			MAX_COVER_ROWS,
 		);
 
