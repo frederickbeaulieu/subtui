@@ -57,8 +57,6 @@ type ListTarget = {
 	setCursor: (index: number) => void;
 	// A grid: j and k move a whole row, h and l one item.
 	rowLength?: Accessor<number>;
-	// Items moved by ctrl+d and ctrl+u, when not HALF_PAGE.
-	halfPage?: Accessor<number>;
 	// A list of songs, which a visual selection can take: V works only while it is one.
 	isSongList?: Accessor<boolean>;
 	songsBetween?: (from: number, to: number) => Child[];
@@ -78,7 +76,7 @@ type KeyTarget = {
 	right?: () => void;
 	back?: () => void;
 	switchTab?: (delta: number) => void;
-	isFilterable?: Accessor<boolean>;
+	isFilterable?: boolean;
 };
 
 const [targets, setTargets] = createSignal<KeyTarget[]>([]);
@@ -129,7 +127,7 @@ const moveBy = (rows: number) => {
 const moveByPage = (direction: number) => {
 	const list = activeList();
 	if (list === undefined) return;
-	moveTo(list.cursor() + direction * (list.halfPage?.() ?? HALF_PAGE));
+	moveTo(list.cursor() + direction * HALF_PAGE);
 };
 
 const moveToBottom = () => moveTo(Number.MAX_SAFE_INTEGER);
@@ -180,7 +178,7 @@ const createNormalActions = (
 	previousTab: () => activeTarget()?.switchTab?.(-1),
 	nextTab: () => activeTarget()?.switchTab?.(1),
 	filter: () => {
-		if (!activeTarget()?.isFilterable?.()) return;
+		if (!activeTarget()?.isFilterable) return;
 		clearFilter();
 		setMode("filter");
 	},

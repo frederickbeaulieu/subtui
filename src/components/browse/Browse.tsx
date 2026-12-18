@@ -309,7 +309,7 @@ export const Browse = (props: { section: Section }) => {
 		right,
 		back: () => setColumn(column() - 1),
 		switchTab,
-		isFilterable: () => true,
+		isFilterable: true,
 	});
 
 	createEffect(on(column, clearFilter, { defer: true }));
