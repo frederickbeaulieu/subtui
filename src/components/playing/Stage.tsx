@@ -1,4 +1,3 @@
-import { clamp } from "es-toolkit";
 import { type Accessor, createSignal, Show } from "solid-js";
 import type { Child } from "subsonic-api";
 
@@ -13,6 +12,7 @@ import { translate } from "@/i18n/i18n.ts";
 import { formatAudio, joinDetails } from "@/lib/details.ts";
 import { keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
 import { CELL_ASPECT, fitCoverRows, letterSpaced } from "@/lib/layout.ts";
+import { clampIndex } from "@/lib/lists.ts";
 import { createMeasure } from "@/lib/measure.ts";
 import { formatMinutes, formatPlayTime } from "@/lib/time.ts";
 import { registerKeys } from "@/state/keymap.ts";
@@ -60,6 +60,9 @@ const UP_NEXT_ARTIST_WIDTH = 16;
 
 // The cursor in Up next, kept while the stage is away.
 const [upNextCursor, setUpNextCursor] = createSignal(0);
+
+const upNext = () => queue().slice(index() + 1);
+const upNextRow = () => clampIndex(upNextCursor(), upNext().length);
 
 // A control as a pill, then the key that does the same.
 const Pill = (props: { label: string; keys: string; isLit?: boolean }) => (
@@ -167,7 +170,6 @@ const Details = (props: { song: Child; width: number; height: number }) => {
 	const isRoomy = () => props.height >= ROOMY_HEIGHT;
 	const duration = () => props.song.duration ?? 0;
 	const played = () => Math.min(elapsed(), duration());
-	const upNext = () => queue().slice(index() + 1);
 	const upNextMinutes = () =>
 		upNext().reduce((sum, song) => sum + (song.duration ?? 0), 0);
 
@@ -239,7 +241,7 @@ const Details = (props: { song: Child; width: number; height: number }) => {
 			<Gap rows={1} isShown={isRoomy()} />
 			<SongTable
 				songs={upNext()}
-				cursor={clamp(upNextCursor(), 0, Math.max(upNext().length - 1, 0))}
+				cursor={upNextRow()}
 				isFocused={isPaneFocused()}
 				columns={["artist", "time"]}
 				artistWidth={UP_NEXT_ARTIST_WIDTH}
@@ -271,7 +273,6 @@ const Empty = () => (
 export const Stage = () => {
 	const [size, onSizeChange] = createMeasure();
 
-	const upNext = () => queue().slice(index() + 1);
 	const coverRows = () =>
 		fitCoverRows(
 			size().width - DETAILS_MIN_WIDTH - COVER_GAP,
@@ -288,7 +289,7 @@ export const Stage = () => {
 		isActive: isPaneFocused,
 		list: {
 			length: () => upNext().length,
-			cursor: () => clamp(upNextCursor(), 0, Math.max(upNext().length - 1, 0)),
+			cursor: upNextRow,
 			setCursor: setUpNextCursor,
 			isSongList: () => true,
 			songsBetween: (from, to) => upNext().slice(from, to + 1),

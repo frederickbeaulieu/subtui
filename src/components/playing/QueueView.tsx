@@ -1,4 +1,3 @@
-import { clamp } from "es-toolkit";
 import { type Accessor, createSignal, Show } from "solid-js";
 import type { Child } from "subsonic-api";
 
@@ -8,6 +7,7 @@ import { SongTable } from "@/components/common/SongTable.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { joinDetails } from "@/lib/details.ts";
 import { PANEL_MIN_MAIN_WIDTH, PANEL_SPAN, PANEL_WIDTH } from "@/lib/layout.ts";
+import { clampIndex } from "@/lib/lists.ts";
 import { createMeasure } from "@/lib/measure.ts";
 import { formatMinutes } from "@/lib/time.ts";
 import { registerKeys } from "@/state/keymap.ts";
@@ -32,7 +32,7 @@ const [queueCursor, setQueueCursor] = createSignal(0);
 export const QueueView = () => {
 	const [size, onSizeChange] = createMeasure();
 
-	const cursor = () => clamp(queueCursor(), 0, Math.max(queue().length - 1, 0));
+	const cursor = () => clampIndex(queueCursor(), queue().length);
 	const hasPanel = () => size().width - PANEL_SPAN >= PANEL_MIN_MAIN_WIDTH;
 	const totalSeconds = () =>
 		queue().reduce((sum, song) => sum + (song.duration ?? 0), 0);

@@ -7,7 +7,6 @@ import {
 	Match,
 	on,
 	onCleanup,
-	type Resource,
 	Show,
 	Switch,
 	untrack,
@@ -32,6 +31,7 @@ import {
 	PANEL_SPAN,
 	PANEL_WIDTH,
 } from "@/lib/layout.ts";
+import { clampIndex, readyItems, wrapIndex } from "@/lib/lists.ts";
 import { createMeasure } from "@/lib/measure.ts";
 import {
 	clearFilter,
@@ -59,9 +59,6 @@ import { theme } from "@/themes/themes.ts";
 
 const FILTER_PROMPT = "/";
 // The panel, with its divider.
-
-const readyItems = <T,>(resource: Resource<T[]>) =>
-	resource.state === "ready" ? resource() : [];
 
 // Every song of an entry: its own, or those of each of its albums.
 const songsOfEntry = async (entry: Entry) => {
@@ -273,7 +270,7 @@ export const Browse = (props: { section: Section }) => {
 			setColumn(column() - 1);
 			return;
 		}
-		albumView.select(Math.max(position - 1, 0));
+		albumView.select(clampIndex(position - 1, albumView.visible().length));
 	};
 	const right = () => {
 		if (!isInGrid()) {
@@ -282,24 +279,21 @@ export const Browse = (props: { section: Section }) => {
 			return;
 		}
 		albumView.select(
-			Math.min(albumView.position() + 1, albumView.visible().length - 1),
+			clampIndex(albumView.position() + 1, albumView.visible().length),
 		);
 	};
 	const switchTab = (delta: number) => {
 		if (isTabbed) {
 			const count = readyItems(entries).length;
 			if (count === 0) return;
-			state.setEntryCursor((state.entryCursor() + delta + count) % count);
+			state.setEntryCursor(wrapIndex(state.entryCursor() + delta, count));
 			setItemCursor(0);
 			state.setColumn(COLUMN_REGISTRY.items);
 			return;
 		}
 		if (!isGenres()) return;
 		const at = GENRE_CONTENTS.indexOf(genreContent());
-		const next =
-			GENRE_CONTENTS[
-				(at + delta + GENRE_CONTENTS.length) % GENRE_CONTENTS.length
-			];
+		const next = GENRE_CONTENTS[wrapIndex(at + delta, GENRE_CONTENTS.length)];
 		if (next === undefined) return;
 		setGenreContent(next);
 		setItemCursor(0);

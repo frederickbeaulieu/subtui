@@ -6,6 +6,7 @@ import type { Child } from "subsonic-api";
 
 import { MPV_SOCKET } from "@/config/config.ts";
 import { type MessageKey, translate, translateCount } from "@/i18n/i18n.ts";
+import { wrapIndex } from "@/lib/lists.ts";
 import { connectMpv, type Mpv, type MpvEvent } from "@/mpv/client.ts";
 import { showError, showMessage } from "@/state/messages.ts";
 import { api } from "@/subsonic/api.ts";
@@ -576,8 +577,9 @@ const toggleShuffle = () => {
 const cycleRepeat = () => {
 	setRepeat(
 		(mode) =>
-			REPEAT_MODES[(REPEAT_MODES.indexOf(mode) + 1) % REPEAT_MODES.length] ??
-			"off",
+			REPEAT_MODES[
+				wrapIndex(REPEAT_MODES.indexOf(mode) + 1, REPEAT_MODES.length)
+			] ?? "off",
 	);
 	showMessage(translate(REPEAT_REGISTRY[repeat()].label));
 	run(applyRepeat);

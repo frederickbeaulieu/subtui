@@ -1,5 +1,5 @@
 import { useKeyboard } from "@opentui/solid";
-import { clamp, debounce } from "es-toolkit";
+import { debounce } from "es-toolkit";
 import {
 	type Accessor,
 	createEffect,
@@ -16,6 +16,7 @@ import { translate } from "@/i18n/i18n.ts";
 import { formatAudio, joinDetails } from "@/lib/details.ts";
 import { INPUT_KEYS, isBound } from "@/lib/keys.ts";
 import { CELL_ASPECT, scrollWindow } from "@/lib/layout.ts";
+import { clampIndex, readyItems } from "@/lib/lists.ts";
 import { fit, fitEnd, fitStart } from "@/lib/text.ts";
 import { formatMinutes, formatPlayTime } from "@/lib/time.ts";
 import { consume } from "@/state/keymap.ts";
@@ -223,12 +224,7 @@ const Preview = (props: { result: Result; width: number; height: number }) => {
 				alignSelf="flex-start"
 				paddingLeft={PREVIEW_PADDING}
 			>
-				<For
-					each={(tracks.state === "ready" ? tracks() : []).slice(
-						0,
-						trackRows(),
-					)}
-				>
+				<For each={readyItems(tracks).slice(0, trackRows())}>
 					{(track) => (
 						<text fg={theme.fg} wrapMode="none">
 							{fitEnd(String(track.track ?? ""), TRACK_NUMBER_WIDTH)}
@@ -256,8 +252,8 @@ export const Finder = (props: { width: number; height: number }) => {
 	const resultsWidth = () => Math.floor(width() * RESULTS_SHARE);
 	const previewWidth = () => width() - resultsWidth();
 	const found = (): Result[] =>
-		settledQuery().trim() !== "" && results.state === "ready" ? results() : [];
-	const selected = () => clamp(cursor(), 0, Math.max(found().length - 1, 0));
+		settledQuery().trim() === "" ? [] : readyItems(results);
+	const selected = () => clampIndex(cursor(), found().length);
 	const rows = () => height() - FIND_HEIGHT - BORDER_ROWS;
 	const start = createMemo(
 		(previous: number) =>
@@ -280,9 +276,9 @@ export const Finder = (props: { width: number; height: number }) => {
 		if (mode() !== "finder") return;
 		if (isBound(INPUT_KEYS.close, key)) close();
 		else if (isBound(INPUT_KEYS.next, key)) {
-			setCursor(clamp(selected() + 1, 0, Math.max(found().length - 1, 0)));
+			setCursor(clampIndex(selected() + 1, found().length));
 		} else if (isBound(INPUT_KEYS.previous, key)) {
-			setCursor(Math.max(selected() - 1, 0));
+			setCursor(clampIndex(selected() - 1, found().length));
 		} else if (isBound(INPUT_KEYS.confirm, key)) {
 			const result = found()[selected()];
 			close();
