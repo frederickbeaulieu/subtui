@@ -14,7 +14,7 @@ import type { AlbumID3, ArtistID3, Child } from "subsonic-api";
 import { Cover } from "@/components/common/Cover.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { formatAudio, joinDetails } from "@/lib/details.ts";
-import { INPUT_KEYS, isBound } from "@/lib/keys.ts";
+import { actionFor, INPUT_KEYS } from "@/lib/keys.ts";
 import { CELL_ASPECT, scrollWindow } from "@/lib/layout.ts";
 import { clampIndex, readyItems } from "@/lib/lists.ts";
 import { fit, fitEnd, fitStart } from "@/lib/text.ts";
@@ -274,16 +274,25 @@ export const Finder = (props: { width: number; height: number }) => {
 
 	useKeyboard((key) => {
 		if (mode() !== "finder") return;
-		if (isBound(INPUT_KEYS.close, key)) close();
-		else if (isBound(INPUT_KEYS.next, key)) {
-			setCursor(clampIndex(selected() + 1, found().length));
-		} else if (isBound(INPUT_KEYS.previous, key)) {
-			setCursor(clampIndex(selected() - 1, found().length));
-		} else if (isBound(INPUT_KEYS.confirm, key)) {
-			const result = found()[selected()];
-			close();
-			if (result !== undefined) openResult(result);
-		} else return;
+		switch (actionFor(INPUT_KEYS, key)) {
+			case "close":
+				close();
+				break;
+			case "next":
+				setCursor(clampIndex(selected() + 1, found().length));
+				break;
+			case "previous":
+				setCursor(clampIndex(selected() - 1, found().length));
+				break;
+			case "confirm": {
+				const result = found()[selected()];
+				close();
+				if (result !== undefined) openResult(result);
+				break;
+			}
+			default:
+				return;
+		}
 		consume(key);
 	});
 

@@ -11,7 +11,7 @@ import {
 import type { Child } from "subsonic-api";
 
 import { type MessageKey, type TextKey, translate } from "@/i18n/i18n.ts";
-import { INPUT_KEYS, isBound, keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
+import { actionFor, INPUT_KEYS, keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
 import { useQuit } from "@/lib/quit.ts";
 import { fit, fitStart } from "@/lib/text.ts";
 import { parsePlayTime } from "@/lib/time.ts";
@@ -306,13 +306,24 @@ export const CommandBar = () => {
 
 	useKeyboard((key) => {
 		if (!isOpen()) return;
-		if (isBound(INPUT_KEYS.close, key)) close();
-		else if (isBound(INPUT_KEYS.next, key)) moveHighlight(1);
-		else if (isBound(INPUT_KEYS.previous, key)) moveHighlight(-1);
-		else if (isBound(INPUT_KEYS.complete, key)) {
-			const suggestion = matches()[highlighted()];
-			if (suggestion !== undefined) setText(`${suggestion.name} `);
-		} else return;
+		switch (actionFor(INPUT_KEYS, key)) {
+			case "close":
+				close();
+				break;
+			case "next":
+				moveHighlight(1);
+				break;
+			case "previous":
+				moveHighlight(-1);
+				break;
+			case "complete": {
+				const suggestion = matches()[highlighted()];
+				if (suggestion !== undefined) setText(`${suggestion.name} `);
+				break;
+			}
+			default:
+				return;
+		}
 		consume(key);
 	});
 

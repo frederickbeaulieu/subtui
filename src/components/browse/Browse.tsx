@@ -23,7 +23,7 @@ import { Divider } from "@/components/common/Divider.tsx";
 import { ResourceView } from "@/components/common/ResourceView.tsx";
 import { SongTable } from "@/components/common/SongTable.tsx";
 import { translate } from "@/i18n/i18n.ts";
-import { INPUT_KEYS, isBound } from "@/lib/keys.ts";
+import { actionFor, INPUT_KEYS } from "@/lib/keys.ts";
 import {
 	ENTRY_LIST_MIN_MAIN_WIDTH,
 	ENTRY_LIST_SPAN,
@@ -75,12 +75,20 @@ const FilterLine = () => {
 
 	useKeyboard((key) => {
 		if (!isTyping()) return;
-		if (isBound(INPUT_KEYS.close, key)) {
-			clearFilter();
-			setMode("normal");
-		} else if (isBound(INPUT_KEYS.next, key)) moveBy(1);
-		else if (isBound(INPUT_KEYS.previous, key)) moveBy(-1);
-		else return;
+		switch (actionFor(INPUT_KEYS, key)) {
+			case "close":
+				clearFilter();
+				setMode("normal");
+				break;
+			case "next":
+				moveBy(1);
+				break;
+			case "previous":
+				moveBy(-1);
+				break;
+			default:
+				return;
+		}
 		consume(key);
 	});
 

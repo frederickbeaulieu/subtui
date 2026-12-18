@@ -92,9 +92,6 @@ export const keyOf = (key: KeyEvent) => {
 	return key.sequence;
 };
 
-export const isBound = (bindings: readonly string[], key: KeyEvent) =>
-	bindings.includes(keyOf(key));
-
 export const actionFor = <Action extends string>(
 	bindings: Record<Action, readonly string[]>,
 	key: KeyEvent,
