@@ -57,6 +57,32 @@ const settle = debounce(setSettledQuery, SEARCH_DELAY_MS);
 
 const close = () => setMode("normal");
 
+// Up and down move through the results, enter opens one, esc closes.
+const useFinderKeys = (found: Accessor<Result[]>, selected: Accessor<number>) =>
+	useKeyboard((key) => {
+		if (mode() !== "finder") return;
+		switch (actionFor(INPUT_KEYS, key)) {
+			case "close":
+				close();
+				break;
+			case "next":
+				setCursor(clampIndex(selected() + 1, found().length));
+				break;
+			case "previous":
+				setCursor(clampIndex(selected() - 1, found().length));
+				break;
+			case "confirm": {
+				const result = found()[selected()];
+				close();
+				if (result !== undefined) openResult(result);
+				break;
+			}
+			default:
+				return;
+		}
+		consume(key);
+	});
+
 // A result: the cursor's mark, its kind's tag, its name and its details.
 const ResultRow = (props: {
 	result: Result;
@@ -211,29 +237,7 @@ export const Finder = (props: { width: number; height: number }) => {
 		setCursor(0);
 	});
 
-	useKeyboard((key) => {
-		if (mode() !== "finder") return;
-		switch (actionFor(INPUT_KEYS, key)) {
-			case "close":
-				close();
-				break;
-			case "next":
-				setCursor(clampIndex(selected() + 1, found().length));
-				break;
-			case "previous":
-				setCursor(clampIndex(selected() - 1, found().length));
-				break;
-			case "confirm": {
-				const result = found()[selected()];
-				close();
-				if (result !== undefined) openResult(result);
-				break;
-			}
-			default:
-				return;
-		}
-		consume(key);
-	});
+	useFinderKeys(found, selected);
 
 	return (
 		<box

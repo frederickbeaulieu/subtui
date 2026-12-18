@@ -24,19 +24,49 @@ const INDENT = 2;
 const JUMP_WIDTH = 2;
 const NAME_WIDTH = RAIL_WIDTH - INDENT - JUMP_WIDTH - 2;
 
+// A section's name, lit while it shows, and the key that jumps to it.
+const RailRow = (props: { section: Section }) => {
+	const isActive = () => props.section === activeSection();
+	const background = () => {
+		if (!isActive()) return undefined;
+		return isSidebarFocused() ? theme.highlight : theme.surface;
+	};
+	const nameColor = () => {
+		if (!isActive()) return theme.fg;
+		return isSidebarFocused() ? theme.bg : theme.highlight;
+	};
+	return (
+		<text wrapMode="none" bg={background()}>
+			<span style={{ bg: background() }}>{" ".repeat(INDENT)}</span>
+			<span style={{ fg: nameColor(), bg: background() }}>
+				{isActive() ? (
+					<b>
+						{fitStart(
+							translate(SECTION_REGISTRY[props.section].name),
+							NAME_WIDTH,
+						)}
+					</b>
+				) : (
+					fitStart(translate(SECTION_REGISTRY[props.section].name), NAME_WIDTH)
+				)}
+			</span>
+			<span
+				style={{
+					fg: isActive() && isSidebarFocused() ? theme.bg : theme.border,
+					bg: background(),
+				}}
+			>
+				{" "}
+				{JUMP_TOP_KEY}
+				{SECTION_REGISTRY[props.section].jump}{" "}
+			</span>
+		</text>
+	);
+};
+
 // The sections, each with the key that jumps to it, and the server below.
 export const Rail = () => {
 	const cursor = () => SECTIONS.indexOf(activeSection());
-
-	const isActive = (section: Section) => section === activeSection();
-	const background = (section: Section) => {
-		if (!isActive(section)) return undefined;
-		return isSidebarFocused() ? theme.highlight : theme.surface;
-	};
-	const nameColor = (section: Section) => {
-		if (!isActive(section)) return theme.fg;
-		return isSidebarFocused() ? theme.bg : theme.highlight;
-	};
 
 	registerKeys({
 		isActive: isSidebarFocused,
@@ -66,39 +96,7 @@ export const Rail = () => {
 								{SEPARATOR.repeat(RAIL_WIDTH - INDENT - 1)}
 							</text>
 						</Show>
-						<text wrapMode="none" bg={background(section)}>
-							<span style={{ bg: background(section) }}>
-								{" ".repeat(INDENT)}
-							</span>
-							<span style={{ fg: nameColor(section), bg: background(section) }}>
-								{isActive(section) ? (
-									<b>
-										{fitStart(
-											translate(SECTION_REGISTRY[section].name),
-											NAME_WIDTH,
-										)}
-									</b>
-								) : (
-									fitStart(
-										translate(SECTION_REGISTRY[section].name),
-										NAME_WIDTH,
-									)
-								)}
-							</span>
-							<span
-								style={{
-									fg:
-										isActive(section) && isSidebarFocused()
-											? theme.bg
-											: theme.border,
-									bg: background(section),
-								}}
-							>
-								{" "}
-								{JUMP_TOP_KEY}
-								{SECTION_REGISTRY[section].jump}{" "}
-							</span>
-						</text>
+						<RailRow section={section} />
 					</>
 				)}
 			</For>

@@ -165,45 +165,48 @@ const Gap = (props: { rows: number; isShown: boolean }) => (
 	<box height={props.isShown ? props.rows : 0} flexShrink={0} />
 );
 
-const Details = (props: { song: Child; width: number; height: number }) => {
-	const isRoomy = () => props.height >= ROOMY_HEIGHT;
+// NOW PLAYING, or PAUSED, and where the song is in the queue.
+const StageHeading = () => (
+	<box flexDirection="row" justifyContent="space-between">
+		<text fg={isPaused() ? theme.warning : theme.muted}>
+			<b>
+				{letterSpaced(
+					translate(isPaused() ? "player.paused" : "sections.playing.name"),
+				)}
+			</b>
+		</text>
+		<text fg={theme.muted}>
+			{translate("player.position", {
+				position: index() + 1,
+				total: queue().length,
+			})}
+		</text>
+	</box>
+);
+
+// The song's title, artist, album and year, genre and format.
+const SongFacts = (props: { song: Child }) => (
+	<>
+		<text wrapMode="none" fg={theme.fg} flexShrink={0}>
+			<b>{props.song.title}</b>
+		</text>
+		<text wrapMode="none" fg={theme.highlight} flexShrink={0}>
+			{props.song.artist ?? translate("songs.unknownArtist")}
+		</text>
+		<text wrapMode="none" fg={theme.muted} flexShrink={0}>
+			{joinDetails([props.song.album, props.song.year])}
+		</text>
+		<text wrapMode="none" fg={theme.border} flexShrink={0}>
+			{joinDetails([props.song.genre, formatAudio(props.song)])}
+		</text>
+	</>
+);
+
+const StageProgress = (props: { song: Child; width: number }) => {
 	const duration = () => props.song.duration ?? 0;
 	const played = () => Math.min(elapsed(), duration());
-	const upNextMinutes = () =>
-		upNext().reduce((sum, song) => sum + (song.duration ?? 0), 0);
-
 	return (
-		<box flexDirection="column" flexGrow={1}>
-			<Gap rows={2} isShown={isRoomy()} />
-			<box flexDirection="row" justifyContent="space-between">
-				<text fg={isPaused() ? theme.warning : theme.muted}>
-					<b>
-						{letterSpaced(
-							translate(isPaused() ? "player.paused" : "sections.playing.name"),
-						)}
-					</b>
-				</text>
-				<text fg={theme.muted}>
-					{translate("player.position", {
-						position: index() + 1,
-						total: queue().length,
-					})}
-				</text>
-			</box>
-			<Gap rows={1} isShown={isRoomy()} />
-			<text wrapMode="none" fg={theme.fg} flexShrink={0}>
-				<b>{props.song.title}</b>
-			</text>
-			<text wrapMode="none" fg={theme.highlight} flexShrink={0}>
-				{props.song.artist ?? translate("songs.unknownArtist")}
-			</text>
-			<text wrapMode="none" fg={theme.muted} flexShrink={0}>
-				{joinDetails([props.song.album, props.song.year])}
-			</text>
-			<text wrapMode="none" fg={theme.border} flexShrink={0}>
-				{joinDetails([props.song.genre, formatAudio(props.song)])}
-			</text>
-			<Gap rows={2} isShown={isRoomy()} />
+		<>
 			<ProgressBar
 				share={played() / (duration() || 1)}
 				width={props.width}
@@ -219,11 +222,16 @@ const Details = (props: { song: Child; width: number; height: number }) => {
 					{formatPlayTime(duration())}
 				</text>
 			</box>
-			<Gap rows={1} isShown={isRoomy()} />
-			<Controls />
-			<Gap rows={1} isShown={isRoomy()} />
-			<Modes width={props.width} />
-			<Gap rows={3} isShown={isRoomy()} />
+		</>
+	);
+};
+
+// The songs after this one, with their count and length.
+const UpNext = (props: { isRoomy: boolean }) => {
+	const upNextMinutes = () =>
+		upNext().reduce((sum, song) => sum + (song.duration ?? 0), 0);
+	return (
+		<>
 			<box flexDirection="row" justifyContent="space-between">
 				<text fg={theme.focus}>
 					<b>{letterSpaced(translate("player.upNext"))}</b>
@@ -237,7 +245,7 @@ const Details = (props: { song: Child; width: number; height: number }) => {
 					</text>
 				</Show>
 			</box>
-			<Gap rows={1} isShown={isRoomy()} />
+			<Gap rows={1} isShown={props.isRoomy} />
 			<SongTable
 				songs={upNext()}
 				cursor={upNextRow()}
@@ -246,6 +254,27 @@ const Details = (props: { song: Child; width: number; height: number }) => {
 				artistWidth={UP_NEXT_ARTIST_WIDTH}
 				empty={translate("player.lastSong")}
 			/>
+		</>
+	);
+};
+
+const Details = (props: { song: Child; width: number; height: number }) => {
+	const isRoomy = () => props.height >= ROOMY_HEIGHT;
+
+	return (
+		<box flexDirection="column" flexGrow={1}>
+			<Gap rows={2} isShown={isRoomy()} />
+			<StageHeading />
+			<Gap rows={1} isShown={isRoomy()} />
+			<SongFacts song={props.song} />
+			<Gap rows={2} isShown={isRoomy()} />
+			<StageProgress song={props.song} width={props.width} />
+			<Gap rows={1} isShown={isRoomy()} />
+			<Controls />
+			<Gap rows={1} isShown={isRoomy()} />
+			<Modes width={props.width} />
+			<Gap rows={3} isShown={isRoomy()} />
+			<UpNext isRoomy={isRoomy()} />
 		</box>
 	);
 };
@@ -267,23 +296,8 @@ const Empty = () => (
 	</box>
 );
 
-// What plays, on the whole stage: a large cover, the song's details, its progress, the
-// controls, and what comes next.
-export const Stage = () => {
-	const [size, onSizeChange] = createMeasure();
-
-	const coverRows = () =>
-		fitCoverRows(
-			size().width - DETAILS_MIN_WIDTH - COVER_GAP,
-			size().height - COVER_TOP,
-			MAX_COVER_ROWS,
-		);
-	const hasCover = () =>
-		showArtwork() &&
-		size().width - coverRows() * CELL_ASPECT - COVER_GAP >= DETAILS_MIN_WIDTH;
-	const detailsWidth = () =>
-		size().width - (hasCover() ? coverRows() * CELL_ASPECT + COVER_GAP : 0);
-
+// j and k move through Up next: enter plays from there, a adds a song, o or esc goes back.
+const registerStageKeys = () =>
 	registerKeys({
 		isActive: isPaneFocused,
 		list: {
@@ -304,6 +318,25 @@ export const Stage = () => {
 		},
 		back: toggleNowPlaying,
 	});
+
+// What plays, on the whole stage: a large cover, the song's details, its progress, the
+// controls, and what comes next.
+export const Stage = () => {
+	const [size, onSizeChange] = createMeasure();
+
+	const coverRows = () =>
+		fitCoverRows(
+			size().width - DETAILS_MIN_WIDTH - COVER_GAP,
+			size().height - COVER_TOP,
+			MAX_COVER_ROWS,
+		);
+	const hasCover = () =>
+		showArtwork() &&
+		size().width - coverRows() * CELL_ASPECT - COVER_GAP >= DETAILS_MIN_WIDTH;
+	const detailsWidth = () =>
+		size().width - (hasCover() ? coverRows() * CELL_ASPECT + COVER_GAP : 0);
+
+	registerStageKeys();
 
 	return (
 		<box flexDirection="column" flexGrow={1}>

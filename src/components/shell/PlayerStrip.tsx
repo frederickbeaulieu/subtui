@@ -32,20 +32,45 @@ const STATUS_GAP = 3;
 // The time on each side of the bar.
 const TIME_WIDTH = 5;
 
+// Shuffle, repeat and the volume, lit while on.
+const statusParts = () => [
+	{ text: SHUFFLE_ICON, isOn: isShuffled() },
+	{
+		text: `${REPEAT_ICON} ${translate(REPEAT_REGISTRY[repeat()].label)}`,
+		isOn: repeat() !== "off",
+	},
+	{ text: translate("player.volume", { percent: volume() }), isOn: false },
+];
+
+// The song's title, artist and album, then where it is in the queue.
+const SongLine = (props: { song: Child }) => (
+	<box flexDirection="row" justifyContent="space-between">
+		<text wrapMode="none" flexShrink={1}>
+			<b style={{ fg: theme.accent }}>{playStateIcon()} </b>
+			<b style={{ fg: theme.fg }}>{props.song.title}</b>
+			<span style={{ fg: theme.muted }}>
+				{"  "}
+				{joinDetails([
+					props.song.artist ?? translate("songs.unknownArtist"),
+					props.song.album,
+				])}
+			</span>
+		</text>
+		<text fg={theme.muted} flexShrink={0}>
+			{translate("player.position", {
+				position: index() + 1,
+				total: queue().length,
+			})}
+		</text>
+	</box>
+);
+
 // The song playing in a band under the sections: its cover, title, progress and play modes.
 const Playing = (props: { song: Child }) => {
 	const [size, onSizeChange] = createMeasure();
 	const duration = () => props.song.duration ?? 0;
-	const status = () => [
-		{ text: SHUFFLE_ICON, isOn: isShuffled() },
-		{
-			text: `${REPEAT_ICON} ${translate(REPEAT_REGISTRY[repeat()].label)}`,
-			isOn: repeat() !== "off",
-		},
-		{ text: translate("player.volume", { percent: volume() }), isOn: false },
-	];
 	const statusWidth = () =>
-		status().reduce((sum, part) => sum + part.text.length + STATUS_GAP, 0);
+		statusParts().reduce((sum, part) => sum + part.text.length + STATUS_GAP, 0);
 	const barWidth = () =>
 		Math.max(size().width - 2 * (TIME_WIDTH + 1) - statusWidth(), 0);
 
@@ -72,25 +97,7 @@ const Playing = (props: { song: Child }) => {
 				justifyContent="center"
 				onSizeChange={onSizeChange}
 			>
-				<box flexDirection="row" justifyContent="space-between">
-					<text wrapMode="none" flexShrink={1}>
-						<b style={{ fg: theme.accent }}>{playStateIcon()} </b>
-						<b style={{ fg: theme.fg }}>{props.song.title}</b>
-						<span style={{ fg: theme.muted }}>
-							{"  "}
-							{joinDetails([
-								props.song.artist ?? translate("songs.unknownArtist"),
-								props.song.album,
-							])}
-						</span>
-					</text>
-					<text fg={theme.muted} flexShrink={0}>
-						{translate("player.position", {
-							position: index() + 1,
-							total: queue().length,
-						})}
-					</text>
-				</box>
+				<SongLine song={props.song} />
 				<box flexDirection="row" justifyContent="space-between">
 					<box flexDirection="row" gap={1}>
 						<text fg={theme.fg}>
@@ -104,7 +111,7 @@ const Playing = (props: { song: Child }) => {
 						<text fg={theme.muted}>{formatPlayTime(duration())}</text>
 					</box>
 					<box flexDirection="row" gap={STATUS_GAP} flexShrink={0}>
-						<For each={status()}>
+						<For each={statusParts()}>
 							{(part) => (
 								<text fg={part.isOn ? theme.accent : theme.muted}>
 									{part.text}
