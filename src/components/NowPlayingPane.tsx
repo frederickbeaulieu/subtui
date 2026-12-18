@@ -49,6 +49,82 @@ const formatDetails = (song: Child) =>
 			: translate("player.bitRate", { bitRate: song.bitRate }),
 	]);
 
+const SongDetails = (props: { song: Child }) => (
+	<box flexDirection="column" alignItems="center" flexShrink={0}>
+		<text fg={theme.highlight} wrapMode="none">
+			<b>{props.song.title}</b>
+		</text>
+		<text fg={theme.fg} wrapMode="none">
+			{props.song.artist ?? translate("songs.unknownArtist")}
+		</text>
+		<text fg={theme.muted} wrapMode="none">
+			{joinDetails([props.song.album, props.song.year, props.song.genre])}
+		</text>
+		<text fg={theme.muted} wrapMode="none">
+			{joinDetails([
+				formatDetails(props.song),
+				translate("player.position", {
+					position: index() + 1,
+					total: queue().length,
+				}),
+			])}
+		</text>
+	</box>
+);
+
+// The time played, a bar filling the rest of the width, and the song's length.
+const ProgressLine = (props: { song: Child; width: number }) => {
+	const duration = () => props.song.duration ?? 0;
+	const played = () => formatPlayTime(Math.min(elapsed(), duration()));
+	const total = () => formatPlayTime(duration());
+	const barWidth = () =>
+		Math.max(props.width - played().length - total().length - 2 * TIME_GAP, 0);
+	return (
+		<box flexDirection="row" gap={TIME_GAP} flexShrink={0}>
+			<text fg={theme.muted}>{played()}</text>
+			<ProgressBar share={elapsed() / (duration() || 1)} width={barWidth()} />
+			<text fg={theme.muted}>{total()}</text>
+		</box>
+	);
+};
+
+const StatusLine = () => (
+	<box flexDirection="row" gap={COLUMN_GAP} flexShrink={0}>
+		<text fg={theme.accent}>
+			{playStateIcon()}{" "}
+			{translate(isPaused() ? "player.paused" : "player.playing")}
+		</text>
+		<text fg={theme.muted}>
+			{joinDetails([
+				isShuffled() ? translate("player.shuffle") : undefined,
+				translate(REPEAT_REGISTRY[repeat()].label),
+			])}
+		</text>
+		<box flexDirection="row" gap={TIME_GAP}>
+			<text fg={theme.muted}>{translate("player.volumeLabel")}</text>
+			<ProgressBar share={volume() / MAX_VOLUME} width={VOLUME_BAR_WIDTH} />
+			<text fg={theme.muted}>
+				{translate("player.percent", { percent: volume() })}
+			</text>
+		</box>
+	</box>
+);
+
+// The queue after the song playing.
+const UpNext = (props: { isBeside: boolean }) => (
+	<box
+		flexDirection="column"
+		flexGrow={1}
+		flexBasis={0}
+		maxWidth={props.isBeside ? UP_NEXT_MAX_WIDTH : undefined}
+	>
+		<text fg={theme.muted} flexShrink={0}>
+			{translate("player.upNext")}
+		</text>
+		<QueueList start={index() + 1} initialCursor={0} empty="player.lastSong" />
+	</box>
+);
+
 const pane = components.pane;
 
 // The song playing in full: its cover, its details, where it is, and what plays next.
@@ -63,47 +139,6 @@ export const NowPlayingPane = () => {
 			: size().height * STACKED_COVER_HEIGHT_SHARE;
 	const coverRows = () =>
 		fitCoverRows(songWidth(), coverHeight(), MAX_COVER_ROWS);
-
-	const progressLine = (song: Child) => {
-		const played = formatPlayTime(Math.min(elapsed(), song.duration ?? 0));
-		const total = formatPlayTime(song.duration ?? 0);
-		const barWidth = Math.max(
-			songWidth() - played.length - total.length - 2 * TIME_GAP,
-			0,
-		);
-		return (
-			<box flexDirection="row" gap={TIME_GAP} flexShrink={0}>
-				<text fg={theme.muted}>{played}</text>
-				<ProgressBar
-					share={elapsed() / (song.duration || 1)}
-					width={barWidth}
-				/>
-				<text fg={theme.muted}>{total}</text>
-			</box>
-		);
-	};
-
-	const statusLine = () => (
-		<box flexDirection="row" gap={COLUMN_GAP} flexShrink={0}>
-			<text fg={theme.accent}>
-				{playStateIcon()}{" "}
-				{translate(isPaused() ? "player.paused" : "player.playing")}
-			</text>
-			<text fg={theme.muted}>
-				{joinDetails([
-					isShuffled() ? translate("player.shuffle") : undefined,
-					translate(REPEAT_REGISTRY[repeat()].label),
-				])}
-			</text>
-			<box flexDirection="row" gap={TIME_GAP}>
-				<text fg={theme.muted}>{translate("player.volumeLabel")}</text>
-				<ProgressBar share={volume() / MAX_VOLUME} width={VOLUME_BAR_WIDTH} />
-				<text fg={theme.muted}>
-					{translate("player.percent", { percent: volume() })}
-				</text>
-			</box>
-		</box>
-	);
 
 	const songView = (song: Accessor<Child>) => (
 		<box
@@ -129,28 +164,9 @@ export const NowPlayingPane = () => {
 					/>
 				)}
 			</Show>
-			<box flexDirection="column" alignItems="center" flexShrink={0}>
-				<text fg={theme.highlight} wrapMode="none">
-					<b>{song().title}</b>
-				</text>
-				<text fg={theme.fg} wrapMode="none">
-					{song().artist ?? translate("songs.unknownArtist")}
-				</text>
-				<text fg={theme.muted} wrapMode="none">
-					{joinDetails([song().album, song().year, song().genre])}
-				</text>
-				<text fg={theme.muted} wrapMode="none">
-					{joinDetails([
-						formatDetails(song()),
-						translate("player.position", {
-							position: index() + 1,
-							total: queue().length,
-						}),
-					])}
-				</text>
-			</box>
-			{progressLine(song())}
-			{statusLine()}
+			<SongDetails song={song()} />
+			<ProgressLine song={song()} width={songWidth()} />
+			<StatusLine />
 			<Show when={message()}>
 				{(key: Accessor<TextKey>) => (
 					<text fg={theme.error}>{translate(key())}</text>
@@ -182,21 +198,7 @@ export const NowPlayingPane = () => {
 					{(song: Accessor<Child>) => (
 						<>
 							{songView(song)}
-							<box
-								flexDirection="column"
-								flexGrow={1}
-								flexBasis={0}
-								maxWidth={isSideBySide() ? UP_NEXT_MAX_WIDTH : undefined}
-							>
-								<text fg={theme.muted} flexShrink={0}>
-									{translate("player.upNext")}
-								</text>
-								<QueueList
-									start={index() + 1}
-									initialCursor={0}
-									empty="player.lastSong"
-								/>
-							</box>
+							<UpNext isBeside={isSideBySide()} />
 						</>
 					)}
 				</Show>
