@@ -20,7 +20,7 @@ import {
 import { useQuit } from "@/lib/quit.ts";
 import { clearFilter, filterText } from "@/state/filter.ts";
 import { showError } from "@/state/messages.ts";
-import { mode, setFocus, setMode } from "@/state/navigation.ts";
+import { MODE_REGISTRY, mode, setFocus, setMode } from "@/state/navigation.ts";
 import {
 	changeVolume,
 	current,
@@ -320,11 +320,9 @@ const useKeymap = () => {
 	});
 };
 
-const OVERLAY_MODES: readonly string[] = ["command", "finder", "help"];
-
 // A box drawn over the view, such as the help: the terminal draws images above text, so a
 // cover under it must go while it shows.
-const isOverlayOpen = () => isJumpPending() || OVERLAY_MODES.includes(mode());
+const isOverlayOpen = () => isJumpPending() || MODE_REGISTRY[mode()].isOverlay;
 
 // Whether d can empty the visual selection: only the queue's songs can be removed.
 const canRemoveSelection = () => activeList()?.removeBetween !== undefined;

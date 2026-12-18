@@ -4,14 +4,14 @@ import { createSignal } from "solid-js";
 const FOCUS_REGISTRY = { sidebar: {}, pane: {} } as const;
 
 // What the keys do: browse, type into the filter, the command line or the finder, extend a
-// visual selection, or read the keys.
+// visual selection, or read the keys. An overlay is a box drawn over the view.
 const MODE_REGISTRY = {
-	normal: {},
-	filter: {},
-	command: {},
-	visual: {},
-	finder: {},
-	help: {},
+	normal: { isOverlay: false },
+	filter: { isOverlay: false },
+	command: { isOverlay: true },
+	visual: { isOverlay: false },
+	finder: { isOverlay: true },
+	help: { isOverlay: true },
 } as const;
 
 type Focus = keyof typeof FOCUS_REGISTRY;
@@ -23,4 +23,11 @@ const [mode, setMode] = createSignal<Mode>("normal");
 const isPaneFocused = () => focus() === "pane";
 const isSidebarFocused = () => focus() === "sidebar";
 
-export { isPaneFocused, isSidebarFocused, mode, setFocus, setMode };
+export {
+	isPaneFocused,
+	isSidebarFocused,
+	MODE_REGISTRY,
+	mode,
+	setFocus,
+	setMode,
+};
