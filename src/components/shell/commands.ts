@@ -140,8 +140,11 @@ const createActions = ({
 		setVolumeLevel(percent);
 	},
 	theme: (argument) => {
-		if (!THEME_CHOICES.includes(argument)) return "commands.themeUnknown";
-		void switchTheme(argument);
+		if (argument === "") {
+			setMode(MODE.themes);
+			return;
+		}
+		if (!switchTheme(argument)) return "commands.themeUnknown";
 	},
 	random: () => loadPlayMode(() => getRandomSongs(PLAY_MODE_SIZE), play),
 	mix: () => {

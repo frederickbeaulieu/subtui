@@ -82,7 +82,7 @@ export const dict = {
 	},
 	commands: {
 		title: "commands",
-		theme: "Change the colours, such as: theme tokyonight-light",
+		theme: "Pick a theme as it applies, or name one: theme nord-light",
 		themeUnknown: "No such theme: type theme and a space to list them",
 		goTo: "Go to {{section}}",
 		artwork: "Show or hide album artwork",
@@ -204,6 +204,9 @@ export const dict = {
 	},
 	search: {
 		noMatch: "No match",
+	},
+	themes: {
+		title: "themes",
 	},
 	login: {
 		title: "Log in",

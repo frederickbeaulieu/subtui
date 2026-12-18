@@ -4,6 +4,7 @@ import { onMount, Show } from "solid-js";
 import { Finder } from "@/components/overlays/Finder.tsx";
 import { Help } from "@/components/overlays/Help.tsx";
 import { Login } from "@/components/overlays/Login.tsx";
+import { ThemePicker } from "@/components/overlays/ThemePicker.tsx";
 import { WhichKey } from "@/components/overlays/WhichKey.tsx";
 import { CommandBar } from "@/components/shell/CommandBar.tsx";
 import { HintLine } from "@/components/shell/HintLine.tsx";
@@ -51,6 +52,9 @@ export const App = () => {
 			</Show>
 			<Show when={mode() === MODE.finder}>
 				<Finder width={dimensions().width} height={dimensions().height} />
+			</Show>
+			<Show when={mode() === MODE.themes}>
+				<ThemePicker width={dimensions().width} height={dimensions().height} />
 			</Show>
 			<Show when={mode() === MODE.login}>
 				<Login

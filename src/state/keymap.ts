@@ -301,8 +301,8 @@ const handleHelp = (key: KeyEvent) => {
 	setMode("normal");
 };
 
-// One handler for every key outside the inputs: the filter, the command line, the finder and
-// the login form handle their own while they are open.
+// One handler for every key outside the inputs: the filter, the command line, the finder, the
+// login form and the theme picker handle their own while they are open.
 const useKeymap = () => {
 	const quit = useQuit();
 	const actions = createNormalActions(quit);
@@ -321,6 +321,7 @@ const useKeymap = () => {
 			case MODE.command:
 			case MODE.finder:
 			case MODE.login:
+			case MODE.themes:
 				return;
 		}
 	});

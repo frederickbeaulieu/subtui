@@ -29,7 +29,7 @@ import { showArtwork } from "@/state/settings.ts";
 import { COVER_KIND } from "@/subsonic/covers.ts";
 import { theme } from "@/themes/themes.ts";
 
-const STRIP_HEIGHT = 4;
+export const STRIP_HEIGHT = 4;
 const PART_GAP = 2;
 const STATUS_GAP = 3;
 // The time on each side of the bar.

@@ -36,7 +36,8 @@ the queue ends or is cleared. `MPV_SOCKET` sets where mpv listens (default
 `~/.cache/subtui/mpv.sock`).
 
 `?` shows every key and `:` every command. `ctrl+p` searches the server for albums,
-artists and songs, and `:theme` changes the colours while subtui runs.
+artists and songs, and `:theme` lists the themes and applies each one as the cursor
+reaches it: enter keeps it, esc goes back.
 
 ## Develop
 

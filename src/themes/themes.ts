@@ -1,5 +1,6 @@
 import { converter, formatHex } from "culori";
 import { clamp } from "es-toolkit";
+import { createSignal } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
 
 import { DEFAULT_THEME, THEME, THEME_VARIANT } from "@/config/config.ts";
@@ -134,16 +135,21 @@ const buildTheme = (file: OpenCodeTheme, variantName: VariantName): Theme => {
 
 const isVariant = (name: string): name is VariantName => name in VARIANT;
 
+const INITIAL_NAME = THEME in THEME_FILES ? THEME : DEFAULT_THEME;
+const INITIAL_VARIANT = isVariant(THEME_VARIANT) ? THEME_VARIANT : VARIANT.dark;
+
 // A store: switching theme repaints every colour read from it.
 const [theme, setTheme] = createStore<Theme>(
-	buildTheme(
-		readTheme(THEME),
-		isVariant(THEME_VARIANT) ? THEME_VARIANT : VARIANT.dark,
-	),
+	buildTheme(readTheme(INITIAL_NAME), INITIAL_VARIANT),
+);
+
+// The choice on screen, as :theme takes it: the picker returns to it when cancelled.
+const [currentChoice, setCurrentChoice] = createSignal(
+	`${INITIAL_NAME}${CHOICE_SEPARATOR}${INITIAL_VARIANT}`,
 );
 
 // False when no theme file has that choice.
-const switchTheme = async (choice: string) => {
+const switchTheme = (choice: string) => {
 	if (!THEME_CHOICES.includes(choice)) return false;
 	const separatorIndex = choice.lastIndexOf(CHOICE_SEPARATOR);
 	const variant = choice.slice(separatorIndex + 1);
@@ -151,7 +157,8 @@ const switchTheme = async (choice: string) => {
 	setTheme(
 		reconcile(buildTheme(readTheme(choice.slice(0, separatorIndex)), variant)),
 	);
+	setCurrentChoice(choice);
 	return true;
 };
 
-export { switchTheme, THEME_CHOICES, theme };
+export { currentChoice, switchTheme, THEME_CHOICES, theme };

@@ -86,7 +86,7 @@ export const dict: Dict = {
 	},
 	commands: {
 		title: "commandes",
-		theme: "Changer les couleurs, par exemple : theme tokyonight-light",
+		theme: "Choisir un thème en le voyant, ou le nommer : theme nord-light",
 		themeUnknown: "Thème inconnu : tapez theme et une espace pour les lister",
 		goTo: "Aller à {{section}}",
 		artwork: "Afficher ou masquer les pochettes",
@@ -216,6 +216,9 @@ export const dict: Dict = {
 	},
 	search: {
 		noMatch: "Aucun résultat",
+	},
+	themes: {
+		title: "thèmes",
 	},
 	login: {
 		title: "Connexion",

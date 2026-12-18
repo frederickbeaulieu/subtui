@@ -64,7 +64,8 @@ export const COUNT_CONTINUE = "0";
 export const FAST_STEP = 5;
 export const HALF_PAGE = 10;
 
-// While typing: in the filter, the command line, the finder and the login form.
+// While typing: in the filter, the command line, the finder, the login form and the theme
+// picker.
 export const INPUT_KEYS = {
 	close: ["escape"],
 	confirm: ["return"],

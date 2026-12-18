@@ -155,6 +155,8 @@ const activeHints = (): Hint[] => {
 			];
 		case MODE.help:
 			return [HINTS.close];
+		case MODE.themes:
+			return [HINTS.suggestions, HINTS.apply, HINTS.cancel];
 		case MODE.login:
 			return [
 				HINTS.nextField,
