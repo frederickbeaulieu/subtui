@@ -50,6 +50,8 @@ export const dict = {
 	},
 	hints: {
 		open: "open",
+		nextField: "next field",
+		logIn: "log in",
 		modes: "shuffle/repeat",
 		help: "all keys",
 		extend: "extend",
@@ -99,6 +101,11 @@ export const dict = {
 		volumeRange: "The volume goes from 0 to 100, such as: volume 40",
 		nothingPlaying: "Nothing is playing",
 		quit: "Quit subtui",
+		login: "Log in to a server, or to another one",
+		logout: "Log out and forget the password",
+		environment:
+			"SUBSONIC_URL, SUBSONIC_USERNAME or SUBSONIC_PASSWORD is set and wins: unset them first",
+		logoutFailed: "Can't remove the password from the keychain: {{reason}}",
 		unknown: "Unknown command: {{name}}",
 	},
 	player: {
@@ -197,5 +204,16 @@ export const dict = {
 	},
 	search: {
 		noMatch: "No match",
+	},
+	login: {
+		title: "Log in",
+		server: "Server",
+		username: "User",
+		password: "Password",
+		demo: "To try subtui: server demo.navidrome.org, user demo, password demo",
+		checking: "Connecting…",
+		missing: "Fill in the server, the user and the password",
+		failed: "Can't log in: {{reason}}",
+		keychain: "Can't save the password in the keychain: {{reason}}",
 	},
 };

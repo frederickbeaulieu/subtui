@@ -3,6 +3,7 @@ import { onMount, Show } from "solid-js";
 
 import { Finder } from "@/components/overlays/Finder.tsx";
 import { Help } from "@/components/overlays/Help.tsx";
+import { Login } from "@/components/overlays/Login.tsx";
 import { WhichKey } from "@/components/overlays/WhichKey.tsx";
 import { CommandBar } from "@/components/shell/CommandBar.tsx";
 import { HintLine } from "@/components/shell/HintLine.tsx";
@@ -10,7 +11,7 @@ import { PlayerStrip } from "@/components/shell/PlayerStrip.tsx";
 import { useExitWithRenderer } from "@/lib/quit.ts";
 import { Main } from "@/screens/Main.tsx";
 import { isJumpPending, useKeymap } from "@/state/keymap.ts";
-import { MODE, mode } from "@/state/navigation.ts";
+import { MODE, mode, setMode } from "@/state/navigation.ts";
 import { reattach } from "@/state/player.ts";
 import { activeSection, SECTION } from "@/state/sections.ts";
 import { useTrackTerminalSize } from "@/state/terminal.ts";
@@ -50,6 +51,13 @@ export const App = () => {
 			</Show>
 			<Show when={mode() === MODE.finder}>
 				<Finder width={dimensions().width} height={dimensions().height} />
+			</Show>
+			<Show when={mode() === MODE.login}>
+				<Login
+					width={dimensions().width}
+					height={dimensions().height}
+					onClose={() => setMode(MODE.normal)}
+				/>
 			</Show>
 		</box>
 	);

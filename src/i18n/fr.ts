@@ -53,6 +53,8 @@ export const dict: Dict = {
 		minutes: "{{count}} min",
 	},
 	hints: {
+		nextField: "champ suivant",
+		logIn: "se connecter",
 		open: "ouvrir",
 		modes: "aléatoire/répétition",
 		help: "toutes les touches",
@@ -104,6 +106,12 @@ export const dict: Dict = {
 		volumeRange: "Le volume va de 0 à 100, par exemple : volume 40",
 		nothingPlaying: "Rien ne joue",
 		quit: "Quitter subtui",
+		login: "Se connecter à un serveur, ou à un autre",
+		logout: "Se déconnecter et oublier le mot de passe",
+		environment:
+			"SUBSONIC_URL, SUBSONIC_USERNAME ou SUBSONIC_PASSWORD est défini et l'emporte : retirez-les d'abord",
+		logoutFailed:
+			"Impossible de retirer le mot de passe du trousseau : {{reason}}",
 		unknown: "Commande inconnue : {{name}}",
 	},
 	player: {
@@ -208,5 +216,17 @@ export const dict: Dict = {
 	},
 	search: {
 		noMatch: "Aucun résultat",
+	},
+	login: {
+		title: "Connexion",
+		server: "Serveur",
+		username: "Utilisateur",
+		password: "Mot de passe",
+		demo: "Pour essayer subtui : serveur demo.navidrome.org, utilisateur demo, mot de passe demo",
+		checking: "Connexion…",
+		missing: "Remplissez le serveur, l'utilisateur et le mot de passe",
+		failed: "Connexion impossible : {{reason}}",
+		keychain:
+			"Impossible d'enregistrer le mot de passe dans le trousseau : {{reason}}",
 	},
 };

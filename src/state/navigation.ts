@@ -4,8 +4,8 @@ import { tagsOf } from "@/lib/tags.ts";
 // Where the keys go while browsing: the rail of sections, or the section beside it.
 const FOCUS_REGISTRY = { sidebar: {}, pane: {} } as const;
 
-// What the keys do: browse, type into the filter, the command line or the finder, extend a
-// visual selection, or read the keys. An overlay is a box drawn over the view.
+// What the keys do: browse, type into the filter, the command line, the finder or the login
+// form, extend a visual selection, or read the keys. An overlay is a box drawn over the view.
 const MODE_REGISTRY = {
 	normal: { isOverlay: false },
 	filter: { isOverlay: false },
@@ -13,6 +13,7 @@ const MODE_REGISTRY = {
 	visual: { isOverlay: false },
 	finder: { isOverlay: true },
 	help: { isOverlay: true },
+	login: { isOverlay: true },
 } as const;
 
 const FOCUS = tagsOf(FOCUS_REGISTRY);

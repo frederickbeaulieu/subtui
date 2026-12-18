@@ -1,11 +1,14 @@
 import type { Child } from "subsonic-api";
 
+import { forgetAccount, isSetByEnvironment } from "@/config/account.ts";
+
 import { type MessageKey, type TextKey, translate } from "@/i18n/i18n.ts";
+import { errorText } from "@/lib/errors.ts";
 import { keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
 import { tagsOf } from "@/lib/tags.ts";
 import { parsePlayTime } from "@/lib/time.ts";
 import { showError } from "@/state/messages.ts";
-import { setFocus } from "@/state/navigation.ts";
+import { MODE, setFocus, setMode } from "@/state/navigation.ts";
 import {
 	clearQueue,
 	continueWith,
@@ -24,6 +27,7 @@ import {
 import { goToSection, SECTION_REGISTRY, SECTIONS } from "@/state/sections.ts";
 import { toggleArtwork } from "@/state/settings.ts";
 import {
+	ACCOUNT,
 	getRandomSongs,
 	getSimilarSongs,
 	getTopSongs,
@@ -55,6 +59,8 @@ const ACTION_REGISTRY = {
 	mix: { description: "commands.mix" },
 	top: { description: "commands.top" },
 	clear: { description: "commands.clear" },
+	login: { description: "commands.login" },
+	logout: { description: "commands.logout" },
 	quit: { description: "commands.quit" },
 } satisfies Record<string, { description: MessageKey }>;
 
@@ -85,6 +91,9 @@ export type Command = {
 	run: (argument: string) => TextKey | undefined;
 };
 
+// How a command leaves: quitting, or starting again on another account.
+type Exits = { quit: () => void; restart: () => void };
+
 // The volume command's argument: a percent from silence to full, else undefined.
 const parsePercent = (argument: string) => {
 	const percent = Number(argument);
@@ -105,9 +114,10 @@ const loadPlayMode = (
 	);
 
 // Each returns a message when it cannot run, undefined when it ran.
-const createActions = (
-	quit: () => void,
-): Record<Action, (argument: string) => TextKey | undefined> => ({
+const createActions = ({
+	quit,
+	restart,
+}: Exits): Record<Action, (argument: string) => TextKey | undefined> => ({
 	artwork: () => void toggleArtwork(),
 	pause: () => void togglePause(),
 	next: () => void next(),
@@ -151,11 +161,30 @@ const createActions = (
 		return loadPlayMode(() => getTopSongs(artistId), continueWith);
 	},
 	clear: () => void clearQueue(),
+	login: () => {
+		if (isSetByEnvironment()) return "commands.environment";
+		setMode(MODE.login);
+	},
+	logout: () => {
+		if (isSetByEnvironment()) return "commands.environment";
+		if (ACCOUNT === undefined) return;
+		void forgetAccount(ACCOUNT).then(
+			() => {
+				// The queue's stream addresses hold the credentials just forgotten.
+				clearQueue();
+				restart();
+			},
+			(error: unknown) =>
+				showError(
+					translate("commands.logoutFailed", { reason: errorText(error) }),
+				),
+		);
+	},
 	quit: () => void quit(),
 });
 
-export const createCommands = (quit: () => void): Command[] => {
-	const actions = createActions(quit);
+export const createCommands = (exits: Exits): Command[] => {
+	const actions = createActions(exits);
 	return [
 		...SECTIONS.map((section) => ({
 			name: section,

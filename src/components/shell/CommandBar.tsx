@@ -17,7 +17,7 @@ import {
 import { translate } from "@/i18n/i18n.ts";
 import { actionFor, INPUT_ACTION, INPUT_KEYS } from "@/lib/keys.ts";
 import { scrollWindow } from "@/lib/layout.ts";
-import { useQuit } from "@/lib/quit.ts";
+import { useQuit, useRestart } from "@/lib/quit.ts";
 import { fit, fitStart } from "@/lib/text.ts";
 import { consume } from "@/state/keymap.ts";
 import { isErrorMessage, type Message, message } from "@/state/messages.ts";
@@ -119,7 +119,8 @@ const runTyped = (commands: Command[], suggestions: Suggestions) => {
 		setError(translate(failure));
 		return;
 	}
-	close();
+	// :login opens its own mode, which closing would undo.
+	if (mode() === MODE.command) close();
 };
 
 // A suggestion: its name, what it does, and the key that does the same.
@@ -251,7 +252,7 @@ const CommandLine = (props: { onSubmit: () => void }) => (
 // box above it, each with what it does and the key that does the same. Otherwise the line
 // shows the last message.
 export const CommandBar = () => {
-	const commands = createCommands(useQuit());
+	const commands = createCommands({ quit: useQuit(), restart: useRestart() });
 	const suggestions = createSuggestions(commands);
 
 	createEffect(() => {

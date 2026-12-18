@@ -64,11 +64,12 @@ export const COUNT_CONTINUE = "0";
 export const FAST_STEP = 5;
 export const HALF_PAGE = 10;
 
-// While typing: in the filter, the command line and the finder.
+// While typing: in the filter, the command line, the finder and the login form.
 export const INPUT_KEYS = {
 	close: ["escape"],
 	confirm: ["return"],
 	complete: ["tab"],
+	erase: ["backspace"],
 	next: ["ctrl+n", "down", "ctrl+j"],
 	previous: ["ctrl+p", "up", "ctrl+k"],
 } as const satisfies Record<string, readonly string[]>;

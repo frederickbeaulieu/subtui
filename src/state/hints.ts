@@ -4,6 +4,7 @@ import { filterText } from "@/state/filter.ts";
 import { canRemoveSelection } from "@/state/keymap.ts";
 import { isSidebarFocused, MODE, mode } from "@/state/navigation.ts";
 import { activeSection, SECTION } from "@/state/sections.ts";
+import { ACCOUNT } from "@/subsonic/api.ts";
 
 // The keys come from their bindings; only the label is translated.
 type Hint = { keys: string; label: TextKey };
@@ -77,6 +78,13 @@ const HINTS = {
 		label: "hints.addSelection",
 	},
 	cancel: { keys: keysLabel(NORMAL_KEYS.back), label: "hints.cancel" },
+	nextField: {
+		keys: keysLabel(INPUT_KEYS.complete),
+		label: "hints.nextField",
+	},
+	logIn: { keys: keysLabel(INPUT_KEYS.confirm), label: "hints.logIn" },
+	// On the login screen, closing the form is all subtui shows: it quits.
+	quitLogin: { keys: keysLabel(INPUT_KEYS.close), label: "hints.quit" },
 } as const satisfies Record<string, Hint>;
 
 const browsingHints = (): Hint[] => {
@@ -147,6 +155,12 @@ const activeHints = (): Hint[] => {
 			];
 		case MODE.help:
 			return [HINTS.close];
+		case MODE.login:
+			return [
+				HINTS.nextField,
+				HINTS.logIn,
+				ACCOUNT === undefined ? HINTS.quitLogin : HINTS.close,
+			];
 		case MODE.normal:
 			return browsingHints();
 	}
