@@ -26,6 +26,10 @@ export const TILE = {
 // A cover never gets smaller than this, whatever the room.
 const MIN_COVER_ROWS = 4;
 
+const WORD_SEPARATOR = " ";
+const LETTER_SPACE = " ";
+const WORD_SPACE = "   ";
+
 export type Size = { width: number; height: number };
 
 // The rows of the largest square cover that fits in so many columns and rows.
@@ -53,10 +57,6 @@ export const scrollWindow = (
 		0,
 		Math.max(totalRows - visibleRows, 0),
 	);
-
-const WORD_SEPARATOR = " ";
-const LETTER_SPACE = " ";
-const WORD_SPACE = "   ";
 
 // Spaced out, as the design writes its headings: N O W   P L A Y I N G.
 export const letterSpaced = (text: string) =>

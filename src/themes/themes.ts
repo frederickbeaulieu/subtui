@@ -14,6 +14,17 @@ const THEME_EXTENSION = ".json";
 // A theme's choice names its file and its variant: tokyonight-dark.
 const CHOICE_SEPARATOR = "-";
 
+// Every theme file in both variants, as :theme takes them.
+const THEME_CHOICES = readdirSync(THEMES_FOLDER)
+	.filter((file) => extname(file) === THEME_EXTENSION)
+	.map((file) => basename(file, THEME_EXTENSION))
+	.toSorted()
+	.flatMap((name) =>
+		Object.keys(VARIANT).map(
+			(variant) => `${name}${CHOICE_SEPARATOR}${variant}`,
+		),
+	);
+
 type VariantName = keyof typeof VARIANT;
 
 type ThemeVariant = {
@@ -126,17 +137,6 @@ const buildTheme = (file: OpenCodeTheme, variantName: VariantName): Theme => {
 };
 
 const isVariant = (name: string): name is VariantName => name in VARIANT;
-
-// Every theme file in both variants, as :theme takes them.
-const THEME_CHOICES = readdirSync(THEMES_FOLDER)
-	.filter((file) => extname(file) === THEME_EXTENSION)
-	.map((file) => basename(file, THEME_EXTENSION))
-	.toSorted()
-	.flatMap((name) =>
-		Object.keys(VARIANT).map(
-			(variant) => `${name}${CHOICE_SEPARATOR}${variant}`,
-		),
-	);
 
 // A store: switching theme repaints every colour read from it.
 const [theme, setTheme] = createStore<Theme>(

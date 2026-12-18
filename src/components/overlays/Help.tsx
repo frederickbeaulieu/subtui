@@ -56,12 +56,12 @@ const HELP_GROUPS: { title: TextKey; rows: [string, TextKey][] }[] = [
 	},
 ];
 
-const keysWidth = (rows: [string, TextKey][]) =>
-	Math.max(...rows.map(([keys]) => keys.length)) + KEYS_GAP;
-
 const ROWS = Math.max(...HELP_GROUPS.map((group) => group.rows.length));
 // The title and the space under it, the rows, and the borders and padding.
 const HEIGHT = ROWS + 6;
+
+const keysWidth = (rows: [string, TextKey][]) =>
+	Math.max(...rows.map(([keys]) => keys.length)) + KEYS_GAP;
 
 // ? shows every key over the view; esc, ? or q closes it.
 export const Help = (props: { width: number; height: number }) => {

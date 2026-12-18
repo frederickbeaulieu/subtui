@@ -43,6 +43,13 @@ const SEEK_STEP_SECONDS = 10;
 // In percent.
 const VOLUME_STEP = 5;
 
+const HELP_CLOSE_ACTIONS: readonly NormalAction[] = [
+	"back",
+	"help",
+	"quit",
+	"activate",
+];
+
 // The list the moves act on: a cursor over so many items.
 type ListTarget = {
 	length: Accessor<number>;
@@ -281,13 +288,6 @@ const handleVisual = (key: KeyEvent) => {
 	}
 	setMode("normal");
 };
-
-const HELP_CLOSE_ACTIONS: readonly NormalAction[] = [
-	"back",
-	"help",
-	"quit",
-	"activate",
-];
 
 const handleHelp = (key: KeyEvent) => {
 	const action = actionFor(NORMAL_KEYS, key);
