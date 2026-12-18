@@ -13,6 +13,7 @@ import {
 	type BrowseState,
 	COLUMN_REGISTRY,
 	type Entry,
+	LAYOUT,
 	type Library,
 	showsSongs,
 } from "@/state/library.ts";
@@ -21,7 +22,7 @@ import { getAlbumSongs } from "@/subsonic/api.ts";
 
 // The entries, as tabs or a list: the list narrowed by the filter while it has the keys.
 const createEntryColumn = (library: Library, state: BrowseState) => {
-	const isTabbed = library.layout === "tabs";
+	const isTabbed = library.layout === LAYOUT.tabs;
 	const [entries] = createResource(library.loadEntries);
 	const entryView = createFilteredView({
 		all: () => readyItems(entries),

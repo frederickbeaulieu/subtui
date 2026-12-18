@@ -14,8 +14,8 @@ import {
 	GENRE_CONTENTS,
 	genreContent,
 } from "@/state/library.ts";
-import { mode } from "@/state/navigation.ts";
-import { SECTION_REGISTRY, type Section } from "@/state/sections.ts";
+import { MODE, mode } from "@/state/navigation.ts";
+import { SECTION, SECTION_REGISTRY, type Section } from "@/state/sections.ts";
 import { theme } from "@/themes/themes.ts";
 
 // The section's name and the highlighted entry, then its tabs, then the filter while it is
@@ -47,7 +47,7 @@ export const Header = (props: {
 					active={props.columns.state.entryCursor()}
 				/>
 			</Show>
-			<Show when={props.section === "genres" && props.widths.hasItems()}>
+			<Show when={props.section === SECTION.genres && props.widths.hasItems()}>
 				<Show when={props.widths.hasEntryList()}>
 					<box width={ENTRY_LIST_SPAN} />
 				</Show>
@@ -60,7 +60,7 @@ export const Header = (props: {
 			</Show>
 		</box>
 		<box flexDirection="row" height={1}>
-			<Show when={mode() === "filter" || filterText() !== ""}>
+			<Show when={mode() === MODE.filter || filterText() !== ""}>
 				<Show
 					when={
 						props.widths.hasEntryList() &&

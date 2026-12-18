@@ -1,7 +1,7 @@
 import { Show } from "solid-js";
 import type { AlbumID3, Child } from "subsonic-api";
 
-import { SongTable } from "@/components/common/SongTable.tsx";
+import { SongTable, TABLE_COLUMN } from "@/components/common/SongTable.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { joinDetails } from "@/lib/details.ts";
 import { formatMinutes } from "@/lib/time.ts";
@@ -48,7 +48,7 @@ export const AlbumPanel = (props: {
 			songs={props.tracks}
 			cursor={props.cursor}
 			isFocused={props.isFocused}
-			columns={["time"]}
+			columns={[TABLE_COLUMN.time]}
 			empty={translate("app.loading")}
 		/>
 	</box>

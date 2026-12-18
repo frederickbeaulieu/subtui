@@ -9,6 +9,7 @@ import { isSidebarFocused, setFocus } from "@/state/navigation.ts";
 import {
 	activeSection,
 	goToSection,
+	SECTION,
 	SECTION_REGISTRY,
 	SECTIONS,
 	type Section,
@@ -17,7 +18,7 @@ import { SERVER_NAME } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
 // The line drawn above this section: what plays, apart from the library.
-const SEPARATED_SECTION: Section = "playing";
+const SEPARATED_SECTION: Section = SECTION.playing;
 const SEPARATOR = "─";
 const INDENT = 2;
 // The jump key's column, and the room the name leaves it.

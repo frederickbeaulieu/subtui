@@ -19,11 +19,13 @@ import {
 	index,
 	isShuffled,
 	queue,
+	REPEAT_MODE,
 	REPEAT_REGISTRY,
 	repeat,
 	volume,
 } from "@/state/player.ts";
 import { showArtwork } from "@/state/settings.ts";
+import { COVER_KIND } from "@/subsonic/covers.ts";
 import { theme } from "@/themes/themes.ts";
 
 const STRIP_HEIGHT = 4;
@@ -37,7 +39,7 @@ const statusParts = () => [
 	{ text: SHUFFLE_ICON, isOn: isShuffled() },
 	{
 		text: `${REPEAT_ICON} ${translate(REPEAT_REGISTRY[repeat()].label)}`,
-		isOn: repeat() !== "off",
+		isOn: repeat() !== REPEAT_MODE.off,
 	},
 	{ text: translate("player.volume", { percent: volume() }), isOn: false },
 ];
@@ -85,7 +87,7 @@ const Playing = (props: { song: Child }) => {
 				{(id: Accessor<string>) => (
 					<Cover
 						id={id()}
-						kind="thumbnail"
+						kind={COVER_KIND.thumbnail}
 						width={STRIP_HEIGHT * CELL_ASPECT}
 						height={STRIP_HEIGHT}
 					/>

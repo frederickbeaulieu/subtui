@@ -2,12 +2,17 @@ import { type Accessor, createResource, For, Show } from "solid-js";
 import type { Child } from "subsonic-api";
 
 import { Cover } from "@/components/common/Cover.tsx";
-import { type Result, resultFacts } from "@/components/overlays/search.ts";
+import {
+	RESULT_KIND,
+	type Result,
+	resultFacts,
+} from "@/components/overlays/search.ts";
 import { CELL_ASPECT } from "@/lib/layout.ts";
 import { readyItems } from "@/lib/lists.ts";
 import { fit, fitEnd, fitStart } from "@/lib/text.ts";
 import { formatPlayTime } from "@/lib/time.ts";
 import { getAlbumSongs } from "@/subsonic/api.ts";
+import { COVER_KIND } from "@/subsonic/covers.ts";
 import { theme } from "@/themes/themes.ts";
 
 const PREVIEW_MAX_COVER_COLUMNS = 36;
@@ -57,7 +62,10 @@ export const Preview = (props: {
 	height: number;
 }) => {
 	const [tracks] = createResource(
-		() => (props.result.kind === "album" ? props.result.album.id : undefined),
+		() =>
+			props.result.kind === RESULT_KIND.album
+				? props.result.album.id
+				: undefined,
 		(id) => getAlbumSongs(id),
 	);
 	const coverColumns = () =>
@@ -74,8 +82,8 @@ export const Preview = (props: {
 				{(id: Accessor<string>) => (
 					<Cover
 						id={id()}
-						kind="preview"
-						placeholder="tile"
+						kind={COVER_KIND.preview}
+						placeholder={COVER_KIND.tile}
 						width={coverColumns()}
 						height={Math.floor(coverColumns() / CELL_ASPECT)}
 						isInOverlay

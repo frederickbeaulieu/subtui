@@ -14,13 +14,20 @@ import {
 	JUMP_BOTTOM_KEY,
 	JUMP_TOP_KEY,
 	keyOf,
+	NORMAL_ACTION,
 	NORMAL_KEYS,
 	type NormalAction,
 } from "@/lib/keys.ts";
 import { useQuit } from "@/lib/quit.ts";
 import { clearFilter, filterText } from "@/state/filter.ts";
 import { showError } from "@/state/messages.ts";
-import { MODE_REGISTRY, mode, setFocus, setMode } from "@/state/navigation.ts";
+import {
+	MODE,
+	MODE_REGISTRY,
+	mode,
+	setFocus,
+	setMode,
+} from "@/state/navigation.ts";
 import {
 	changeVolume,
 	current,
@@ -44,10 +51,10 @@ const SEEK_STEP_SECONDS = 10;
 const VOLUME_STEP = 5;
 
 const HELP_CLOSE_ACTIONS: readonly NormalAction[] = [
-	"back",
-	"help",
-	"quit",
-	"activate",
+	NORMAL_ACTION.back,
+	NORMAL_ACTION.help,
+	NORMAL_ACTION.quit,
+	NORMAL_ACTION.activate,
 ];
 
 // The list the moves act on: a cursor over so many items.
@@ -98,7 +105,7 @@ const activeList = () => activeTarget()?.list;
 // The rows a visual selection spans, first to last, while one is being made.
 const visualRange = (): [number, number] | undefined => {
 	const list = activeList();
-	if (mode() !== "visual" || list === undefined) return undefined;
+	if (mode() !== MODE.visual || list === undefined) return undefined;
 	return [
 		Math.min(visualAnchor(), list.cursor()),
 		Math.max(visualAnchor(), list.cursor()),
@@ -253,33 +260,33 @@ const handleVisual = (key: KeyEvent) => {
 	consume(key);
 	const songs = () => list.songsBetween?.(...range) ?? [];
 	switch (action) {
-		case "down":
+		case NORMAL_ACTION.down:
 			moveBy(1);
 			return;
-		case "up":
+		case NORMAL_ACTION.up:
 			moveBy(-1);
 			return;
-		case "bottom":
+		case NORMAL_ACTION.bottom:
 			moveToBottom();
 			return;
-		case "halfPageDown":
+		case NORMAL_ACTION.halfPageDown:
 			moveByPage(1);
 			return;
-		case "halfPageUp":
+		case NORMAL_ACTION.halfPageUp:
 			moveByPage(-1);
 			return;
-		case "enqueue":
+		case NORMAL_ACTION.enqueue:
 			enqueue(songs());
 			break;
-		case "remove":
+		case NORMAL_ACTION.remove:
 			list.removeBetween?.(...range);
 			list.setCursor(range[0]);
 			break;
-		case "activate":
+		case NORMAL_ACTION.activate:
 			play(songs());
 			break;
-		case "back":
-		case "visual":
+		case NORMAL_ACTION.back:
+		case NORMAL_ACTION.visual:
 			break;
 		default:
 			return;
@@ -301,18 +308,18 @@ const useKeymap = () => {
 	const actions = createNormalActions(quit);
 	useKeyboard((key) => {
 		switch (mode()) {
-			case "normal":
+			case MODE.normal:
 				handleNormal(key, actions);
 				return;
-			case "visual":
+			case MODE.visual:
 				handleVisual(key);
 				return;
-			case "help":
+			case MODE.help:
 				handleHelp(key);
 				return;
-			case "filter":
-			case "command":
-			case "finder":
+			case MODE.filter:
+			case MODE.command:
+			case MODE.finder:
 				return;
 		}
 	});

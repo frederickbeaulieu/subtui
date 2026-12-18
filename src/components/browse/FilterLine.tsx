@@ -1,29 +1,29 @@
 import { useKeyboard } from "@opentui/solid";
 import { untrack } from "solid-js";
 
-import { actionFor, INPUT_KEYS } from "@/lib/keys.ts";
+import { actionFor, INPUT_ACTION, INPUT_KEYS } from "@/lib/keys.ts";
 import { clearFilter, filterText, setFilterText } from "@/state/filter.ts";
 import { consume, moveBy } from "@/state/keymap.ts";
-import { mode, setMode } from "@/state/navigation.ts";
+import { MODE, mode, setMode } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
 const FILTER_PROMPT = "/";
 
 // / then what was typed, above the list it narrows: enter keeps it, esc clears it.
 export const FilterLine = () => {
-	const isTyping = () => mode() === "filter";
+	const isTyping = () => mode() === MODE.filter;
 
 	useKeyboard((key) => {
 		if (!isTyping()) return;
 		switch (actionFor(INPUT_KEYS, key)) {
-			case "close":
+			case INPUT_ACTION.close:
 				clearFilter();
 				setMode("normal");
 				break;
-			case "next":
+			case INPUT_ACTION.next:
 				moveBy(1);
 				break;
-			case "previous":
+			case INPUT_ACTION.previous:
 				moveBy(-1);
 				break;
 			default:

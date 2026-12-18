@@ -5,29 +5,35 @@ import { formatMinutes, formatPlayTime } from "@/lib/time.ts";
 import { albumsCount, reveal, songsCount } from "@/state/library.ts";
 import { setFocus } from "@/state/navigation.ts";
 import { play } from "@/state/player.ts";
-import { goToSection } from "@/state/sections.ts";
+import { goToSection, SECTION } from "@/state/sections.ts";
 import { api, getAlbumSongs } from "@/subsonic/api.ts";
 
 // Each kind of result the server is asked for, at most.
 const RESULT_COUNT = 20;
 
+export const RESULT_KIND = {
+	album: "album",
+	artist: "artist",
+	song: "song",
+} as const;
+
 export type Result =
 	| {
-			kind: "album";
+			kind: typeof RESULT_KIND.album;
 			name: string;
 			detail: string;
 			coverArt?: string;
 			album: AlbumID3;
 	  }
 	| {
-			kind: "artist";
+			kind: typeof RESULT_KIND.artist;
 			name: string;
 			detail: string;
 			coverArt?: string;
 			artist: ArtistID3;
 	  }
 	| {
-			kind: "song";
+			kind: typeof RESULT_KIND.song;
 			name: string;
 			detail: string;
 			coverArt?: string;
@@ -45,21 +51,21 @@ export const search = async (text: string): Promise<Result[]> => {
 	).searchResult3;
 	return [
 		...(found.album ?? []).map((album) => ({
-			kind: "album" as const,
+			kind: RESULT_KIND.album,
 			name: album.name,
 			detail: joinDetails([album.artist, album.year]),
 			coverArt: album.coverArt,
 			album,
 		})),
 		...(found.artist ?? []).map((artist) => ({
-			kind: "artist" as const,
+			kind: RESULT_KIND.artist,
 			name: artist.name,
 			detail: albumsCount(artist.albumCount ?? 0),
 			coverArt: artist.coverArt,
 			artist,
 		})),
 		...(found.song ?? []).map((song) => ({
-			kind: "song" as const,
+			kind: RESULT_KIND.song,
 			name: song.title,
 			detail: joinDetails([song.artist, song.album]),
 			coverArt: song.coverArt,
@@ -71,7 +77,7 @@ export const search = async (text: string): Promise<Result[]> => {
 // Enter: a song plays its album from that song, an album or an artist opens in its section.
 export const openResult = (result: Result) => {
 	switch (result.kind) {
-		case "song": {
+		case RESULT_KIND.song: {
 			const { song } = result;
 			if (song.albumId === undefined) {
 				play([song]);
@@ -88,13 +94,13 @@ export const openResult = (result: Result) => {
 			);
 			return;
 		}
-		case "album":
-			reveal("albums", { albumId: result.album.id });
-			goToSection("albums");
+		case RESULT_KIND.album:
+			reveal(SECTION.albums, { albumId: result.album.id });
+			goToSection(SECTION.albums);
 			break;
-		case "artist":
-			reveal("artists", { entryName: result.artist.name });
-			goToSection("artists");
+		case RESULT_KIND.artist:
+			reveal(SECTION.artists, { entryName: result.artist.name });
+			goToSection(SECTION.artists);
 			break;
 	}
 	setFocus("pane");
@@ -104,20 +110,20 @@ export const openResult = (result: Result) => {
 // format.
 export const resultFacts = (result: Result) => {
 	switch (result.kind) {
-		case "album":
+		case RESULT_KIND.album:
 			return joinDetails([
 				result.album.genre,
 				songsCount(result.album.songCount),
 				formatMinutes(result.album.duration),
 			]);
-		case "song":
+		case RESULT_KIND.song:
 			return joinDetails([
 				result.song.year,
 				result.song.genre,
 				formatAudio(result.song),
 				formatPlayTime(result.song.duration ?? 0),
 			]);
-		case "artist":
+		case RESULT_KIND.artist:
 			return "";
 	}
 };

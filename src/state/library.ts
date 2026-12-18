@@ -3,6 +3,7 @@ import type { AlbumID3, Child } from "subsonic-api";
 
 import { type TextKey, translate, translateCount } from "@/i18n/i18n.ts";
 import { joinDetails } from "@/lib/details.ts";
+import { tagsOf } from "@/lib/tags.ts";
 import type { Section } from "@/state/sections.ts";
 import {
 	api,
@@ -30,6 +31,10 @@ const NOT_FOUND_CODE = 70;
 // first (fromYear later than toYear reverses the order). Albums without a year are left out.
 const OLDEST_YEAR = 1;
 
+const LAYOUT = tagsOf(LAYOUT_REGISTRY);
+
+const GENRE_CONTENT = tagsOf(GENRE_CONTENT_REGISTRY);
+
 type Layout = keyof typeof LAYOUT_REGISTRY;
 type GenreContent = keyof typeof GENRE_CONTENT_REGISTRY;
 
@@ -44,7 +49,9 @@ type Entry = {
 
 type Library = { layout: Layout; loadEntries: () => Promise<Entry[]> };
 
-const [genreContent, setGenreContent] = createSignal<GenreContent>("albums");
+const [genreContent, setGenreContent] = createSignal<GenreContent>(
+	GENRE_CONTENT.albums,
+);
 
 const GENRE_CONTENTS = Object.keys(GENRE_CONTENT_REGISTRY) as GenreContent[];
 
@@ -139,7 +146,7 @@ const loadYears = async (): Promise<Entry[]> => {
 // What each browsing section lists; Now playing and the queue have views of their own.
 const LIBRARY: Partial<Record<Section, Library>> = {
 	home: {
-		layout: "tabs",
+		layout: LAYOUT.tabs,
 		loadEntries: async () => [
 			tab("tabs.home.newest.name", "tabs.home.newest.description", {
 				loadAlbums: albumList("newest"),
@@ -152,7 +159,7 @@ const LIBRARY: Partial<Record<Section, Library>> = {
 		],
 	},
 	songs: {
-		layout: "tabs",
+		layout: LAYOUT.tabs,
 		loadEntries: async () => [
 			tab("tabs.random.name", "tabs.random.description", {
 				loadSongs: () => getRandomSongs(),
@@ -163,7 +170,7 @@ const LIBRARY: Partial<Record<Section, Library>> = {
 		],
 	},
 	albums: {
-		layout: "tabs",
+		layout: LAYOUT.tabs,
 		loadEntries: async () => [
 			tab("tabs.albums.all.name", "tabs.albums.all.description", {
 				loadAlbums: albumList("alphabeticalByName"),
@@ -187,20 +194,20 @@ const LIBRARY: Partial<Record<Section, Library>> = {
 			}),
 		],
 	},
-	artists: { layout: "list", loadEntries: loadArtists },
-	genres: { layout: "list", loadEntries: loadGenres },
-	years: { layout: "list", loadEntries: loadYears },
+	artists: { layout: LAYOUT.list, loadEntries: loadArtists },
+	genres: { layout: LAYOUT.list, loadEntries: loadGenres },
+	years: { layout: LAYOUT.list, loadEntries: loadYears },
 };
 
 // A genre shows its albums or its songs, as its tab says; other entries have one or the other.
 const showsSongs = (entry: Entry) =>
 	entry.loadSongs !== undefined &&
-	(entry.loadAlbums === undefined || genreContent() === "songs");
+	(entry.loadAlbums === undefined || genreContent() === GENRE_CONTENT.songs);
 
 // Kept here, not in the view, so that leaving a section and coming back finds the same place.
 const createBrowseState = (layout: Layout) => {
 	const firstColumn =
-		layout === "tabs" ? COLUMN_REGISTRY.items : COLUMN_REGISTRY.entries;
+		layout === LAYOUT.tabs ? COLUMN_REGISTRY.items : COLUMN_REGISTRY.entries;
 	const [column, setColumn] = createSignal<number>(firstColumn);
 	const [entryCursor, setEntryCursor] = createSignal(0);
 	const [itemCursor, setItemCursor] = createSignal(0);
@@ -259,6 +266,7 @@ export {
 	GENRE_CONTENT_REGISTRY,
 	GENRE_CONTENTS,
 	genreContent,
+	LAYOUT,
 	LIBRARY,
 	reveal,
 	setGenreContent,

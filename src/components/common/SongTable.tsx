@@ -4,6 +4,7 @@ import type { Child } from "subsonic-api";
 import { translate } from "@/i18n/i18n.ts";
 import { type Size, scrollWindow } from "@/lib/layout.ts";
 import { createMeasure } from "@/lib/measure.ts";
+import { tagsOf } from "@/lib/tags.ts";
 import { fit, fitEnd, fitStart } from "@/lib/text.ts";
 import { formatPlayTime } from "@/lib/time.ts";
 import { visualRange } from "@/state/keymap.ts";
@@ -29,6 +30,8 @@ const COLUMN_REGISTRY = {
 	},
 } as const;
 
+export const TABLE_COLUMN = tagsOf(COLUMN_REGISTRY);
+
 type Column = keyof typeof COLUMN_REGISTRY;
 
 const PLAYING_MARK = "▶";
@@ -42,7 +45,10 @@ const COLUMN_GAP = 2;
 const MIN_TITLE_WIDTH = 6;
 // A narrow table leaves these columns out, in this order, before its titles get shorter
 // than this.
-const DROPPED_COLUMNS: readonly Column[] = ["album", "artist"];
+const DROPPED_COLUMNS: readonly Column[] = [
+	TABLE_COLUMN.album,
+	TABLE_COLUMN.artist,
+];
 const TITLE_ROOM = 24;
 const SCROLLBAR_TRACK = "│";
 const SCROLLBAR_THUMB = "┃";
@@ -61,12 +67,12 @@ type Props = {
 };
 
 const columnWidth = (column: Column, props: Props) =>
-	column === "artist" && props.artistWidth !== undefined
+	column === TABLE_COLUMN.artist && props.artistWidth !== undefined
 		? props.artistWidth
 		: COLUMN_REGISTRY[column].width;
 
 const alignValue = (column: Column, text: string, width: number) =>
-	column === "time" ? fitEnd(text, width) : fitStart(text, width);
+	column === TABLE_COLUMN.time ? fitEnd(text, width) : fitStart(text, width);
 
 // Which columns fit, how wide the title is, and which rows show.
 const createTableLayout = (props: Props, size: Accessor<Size>) => {

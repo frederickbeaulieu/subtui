@@ -1,4 +1,5 @@
 import type { KeyEvent } from "@opentui/core";
+import { tagsOf } from "@/lib/tags.ts";
 
 // Keys OpenTUI names rather than types: they are matched by name, every other key by the
 // character typed. On layouts where / or : needs Shift (French Canadian), the terminal
@@ -75,6 +76,10 @@ export const INPUT_KEYS = {
 // Keys that print as nothing visible.
 const KEY_LABELS: Partial<Record<string, string>> = { " ": "space" };
 const KEY_SEPARATOR = "/";
+
+export const NORMAL_ACTION = tagsOf(NORMAL_KEYS);
+
+export const INPUT_ACTION = tagsOf(INPUT_KEYS);
 
 export type NormalAction = keyof typeof NORMAL_KEYS;
 

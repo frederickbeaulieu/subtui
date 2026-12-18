@@ -10,9 +10,9 @@ import { PlayerStrip } from "@/components/shell/PlayerStrip.tsx";
 import { useExitWithRenderer } from "@/lib/quit.ts";
 import { Main } from "@/screens/Main.tsx";
 import { isJumpPending, useKeymap } from "@/state/keymap.ts";
-import { mode } from "@/state/navigation.ts";
+import { MODE, mode } from "@/state/navigation.ts";
 import { reattach } from "@/state/player.ts";
-import { activeSection } from "@/state/sections.ts";
+import { activeSection, SECTION } from "@/state/sections.ts";
 import { useTrackTerminalSize } from "@/state/terminal.ts";
 import { theme } from "@/themes/themes.ts";
 
@@ -31,7 +31,7 @@ export const App = () => {
 			<Main />
 			{/* Now playing shows the song itself: a rule takes the strip's place. */}
 			<Show
-				when={activeSection() !== "playing"}
+				when={activeSection() !== SECTION.playing}
 				fallback={
 					<text fg={theme.surface} flexShrink={0} wrapMode="none">
 						{RULE.repeat(dimensions().width)}
@@ -45,10 +45,10 @@ export const App = () => {
 			<Show when={isJumpPending()}>
 				<WhichKey />
 			</Show>
-			<Show when={mode() === "help"}>
+			<Show when={mode() === MODE.help}>
 				<Help width={dimensions().width} height={dimensions().height} />
 			</Show>
-			<Show when={mode() === "finder"}>
+			<Show when={mode() === MODE.finder}>
 				<Finder width={dimensions().width} height={dimensions().height} />
 			</Show>
 		</box>

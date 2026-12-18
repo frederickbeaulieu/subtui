@@ -13,6 +13,7 @@ import {
 import { isPaneFocused } from "@/state/navigation.ts";
 import { enqueue, play } from "@/state/player.ts";
 import type { Section } from "@/state/sections.ts";
+import { SECTION } from "@/state/sections.ts";
 import { getAlbumSongs } from "@/subsonic/api.ts";
 
 // Every song of an entry: its own, or those of each of its albums.
@@ -107,7 +108,7 @@ const switchTab = (columns: Columns, section: Section, delta: number) => {
 		state.setColumn(COLUMN_REGISTRY.items);
 		return;
 	}
-	if (section !== "genres") return;
+	if (section !== SECTION.genres) return;
 	const contentIndex = GENRE_CONTENTS.indexOf(genreContent());
 	const next =
 		GENRE_CONTENTS[wrapIndex(contentIndex + delta, GENRE_CONTENTS.length)];

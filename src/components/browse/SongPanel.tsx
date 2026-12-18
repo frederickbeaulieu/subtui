@@ -8,6 +8,7 @@ import { CELL_ASPECT, fitCoverRows } from "@/lib/layout.ts";
 import { createMeasure } from "@/lib/measure.ts";
 import { formatPlayTime } from "@/lib/time.ts";
 import { showArtwork } from "@/state/settings.ts";
+import { COVER_KIND } from "@/subsonic/covers.ts";
 import { theme } from "@/themes/themes.ts";
 
 // The cover takes what the details leave: the heading, the four lines and the rows between.
@@ -31,8 +32,8 @@ export const SongPanel = (props: { song: Child }) => {
 					<box flexDirection="column" flexShrink={0}>
 						<Cover
 							id={id()}
-							kind="preview"
-							placeholder="tile"
+							kind={COVER_KIND.preview}
+							placeholder={COVER_KIND.tile}
 							width={coverRows() * CELL_ASPECT}
 							height={coverRows()}
 						/>

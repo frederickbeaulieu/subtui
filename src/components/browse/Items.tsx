@@ -6,10 +6,11 @@ import { CoverGrid } from "@/components/browse/CoverGrid.tsx";
 import type { Columns } from "@/components/browse/columns.ts";
 import { SongPanel } from "@/components/browse/SongPanel.tsx";
 import { ResourceView } from "@/components/common/ResourceView.tsx";
-import { SongTable } from "@/components/common/SongTable.tsx";
+import { SongTable, TABLE_COLUMN } from "@/components/common/SongTable.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { COLUMN_REGISTRY } from "@/state/library.ts";
 import type { Section } from "@/state/sections.ts";
+import { SECTION } from "@/state/sections.ts";
 
 // What the highlighted entry holds: its albums as covers, or its songs as a table.
 export const Items = (props: {
@@ -18,7 +19,7 @@ export const Items = (props: {
 	onRowLength: (length: number) => void;
 }) => {
 	const describe = (album: AlbumID3) =>
-		props.section === "artists"
+		props.section === SECTION.artists
 			? String(album.year ?? "")
 			: (album.artist ?? translate("songs.unknownArtist"));
 
@@ -51,7 +52,11 @@ export const Items = (props: {
 						songs={props.columns.songView.visible()}
 						cursor={props.columns.songView.position()}
 						isFocused={props.columns.isColumn(COLUMN_REGISTRY.items)}
-						columns={["artist", "album", "time"]}
+						columns={[
+							TABLE_COLUMN.artist,
+							TABLE_COLUMN.album,
+							TABLE_COLUMN.time,
+						]}
 						hasHeader
 						empty={translate("search.noMatch")}
 					/>

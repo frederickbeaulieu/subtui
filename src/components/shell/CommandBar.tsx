@@ -16,12 +16,12 @@ import {
 	parseCommand,
 } from "@/components/shell/commands.ts";
 import { translate } from "@/i18n/i18n.ts";
-import { actionFor, INPUT_KEYS } from "@/lib/keys.ts";
+import { actionFor, INPUT_ACTION, INPUT_KEYS } from "@/lib/keys.ts";
 import { useQuit } from "@/lib/quit.ts";
 import { fit, fitStart } from "@/lib/text.ts";
 import { consume } from "@/state/keymap.ts";
 import { isErrorMessage, type Message, message } from "@/state/messages.ts";
-import { mode, setMode } from "@/state/navigation.ts";
+import { MODE, mode, setMode } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
 // The popup takes up to this share of the terminal's rows; past it the suggestions scroll
@@ -43,7 +43,7 @@ const [highlighted, setHighlighted] = createSignal(0);
 const [offset, setOffset] = createSignal(0);
 const [error, setError] = createSignal<string>();
 
-const isOpen = () => mode() === "command";
+const isOpen = () => mode() === MODE.command;
 
 const close = () => setMode("normal");
 
@@ -264,16 +264,16 @@ export const CommandBar = () => {
 	useKeyboard((key) => {
 		if (!isOpen()) return;
 		switch (actionFor(INPUT_KEYS, key)) {
-			case "close":
+			case INPUT_ACTION.close:
 				close();
 				break;
-			case "next":
+			case INPUT_ACTION.next:
 				suggestions.moveHighlight(1);
 				break;
-			case "previous":
+			case INPUT_ACTION.previous:
 				suggestions.moveHighlight(-1);
 				break;
-			case "complete": {
+			case INPUT_ACTION.complete: {
 				const suggestion = suggestions.matches()[highlighted()];
 				if (suggestion !== undefined) setText(`${suggestion.name} `);
 				break;

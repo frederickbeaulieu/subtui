@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import { tagsOf } from "@/lib/tags.ts";
 
 // Where the keys go while browsing: the rail of sections, or the section beside it.
 const FOCUS_REGISTRY = { sidebar: {}, pane: {} } as const;
@@ -14,18 +15,23 @@ const MODE_REGISTRY = {
 	help: { isOverlay: true },
 } as const;
 
+const FOCUS = tagsOf(FOCUS_REGISTRY);
+
+const MODE = tagsOf(MODE_REGISTRY);
+
 type Focus = keyof typeof FOCUS_REGISTRY;
 type Mode = keyof typeof MODE_REGISTRY;
 
-const [focus, setFocus] = createSignal<Focus>("pane");
-const [mode, setMode] = createSignal<Mode>("normal");
+const [focus, setFocus] = createSignal<Focus>(FOCUS.pane);
+const [mode, setMode] = createSignal<Mode>(MODE.normal);
 
-const isPaneFocused = () => focus() === "pane";
-const isSidebarFocused = () => focus() === "sidebar";
+const isPaneFocused = () => focus() === FOCUS.pane;
+const isSidebarFocused = () => focus() === FOCUS.sidebar;
 
 export {
 	isPaneFocused,
 	isSidebarFocused,
+	MODE,
 	MODE_REGISTRY,
 	mode,
 	setFocus,

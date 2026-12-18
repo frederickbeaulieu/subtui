@@ -1,8 +1,8 @@
 import type { TextKey } from "@/i18n/i18n.ts";
 import { filterText } from "@/state/filter.ts";
 import { canRemoveSelection } from "@/state/keymap.ts";
-import { isSidebarFocused, mode } from "@/state/navigation.ts";
-import { activeSection } from "@/state/sections.ts";
+import { isSidebarFocused, MODE, mode } from "@/state/navigation.ts";
+import { activeSection, SECTION } from "@/state/sections.ts";
 
 // keys is shown as typed (k/j, esc), only the label is translated.
 type Hint = { keys: string; label: TextKey };
@@ -44,7 +44,7 @@ const browsingHints = (): Hint[] => {
 		return [HINTS.navigate, HINTS.pane, HINTS.command, HINTS.help, HINTS.quit];
 	}
 	switch (activeSection()) {
-		case "queue":
+		case SECTION.queue:
 			return [
 				HINTS.navigate,
 				HINTS.play,
@@ -53,7 +53,7 @@ const browsingHints = (): Hint[] => {
 				HINTS.sidebar,
 				HINTS.help,
 			];
-		case "playing":
+		case SECTION.playing:
 			return [
 				HINTS.navigate,
 				HINTS.play,
@@ -64,19 +64,20 @@ const browsingHints = (): Hint[] => {
 				HINTS.leaveNowPlaying,
 				HINTS.help,
 			];
-		case "home":
-		case "songs":
-		case "albums":
-		case "artists":
-		case "genres":
-		case "years":
+		case SECTION.home:
+		case SECTION.songs:
+		case SECTION.albums:
+		case SECTION.artists:
+		case SECTION.genres:
+		case SECTION.years:
 			return [
 				HINTS.navigate,
 				HINTS.column,
 				filterText() === "" ? HINTS.filter : HINTS.clearFilter,
 				HINTS.play,
 				HINTS.enqueue,
-				...(activeSection() === "artists" || activeSection() === "years"
+				...(activeSection() === SECTION.artists ||
+				activeSection() === SECTION.years
 					? []
 					: [HINTS.tabs]),
 				HINTS.playPause,
@@ -91,22 +92,22 @@ const browsingHints = (): Hint[] => {
 // The keys that matter where the keys go now, most useful first: the line cuts the rest.
 const activeHints = (): Hint[] => {
 	switch (mode()) {
-		case "filter":
+		case MODE.filter:
 			return [HINTS.apply, HINTS.clear, HINTS.suggestions];
-		case "command":
+		case MODE.command:
 			return [HINTS.suggestions, HINTS.complete, HINTS.run, HINTS.close];
-		case "finder":
+		case MODE.finder:
 			return [HINTS.suggestions, HINTS.open, HINTS.close];
-		case "visual":
+		case MODE.visual:
 			return [
 				HINTS.extend,
 				HINTS.addSelection,
 				...(canRemoveSelection() ? [HINTS.remove] : []),
 				HINTS.cancel,
 			];
-		case "help":
+		case MODE.help:
 			return [HINTS.close];
-		case "normal":
+		case MODE.normal:
 			return browsingHints();
 	}
 };

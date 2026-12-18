@@ -7,6 +7,7 @@ import type { Child } from "subsonic-api";
 import { MPV_SOCKET } from "@/config/config.ts";
 import { type MessageKey, translate, translateCount } from "@/i18n/i18n.ts";
 import { wrapIndex } from "@/lib/lists.ts";
+import { tagsOf } from "@/lib/tags.ts";
 import { connectMpv, type Mpv, type MpvEvent } from "@/mpv/client.ts";
 import { showError, showMessage } from "@/state/messages.ts";
 import { api } from "@/subsonic/api.ts";
@@ -41,6 +42,8 @@ const OWNER_PROPERTY = "user-data/subtui/owner";
 const QUEUE_PROPERTY = "user-data/subtui/queue";
 const INSTANCE_ID = randomUUID();
 
+const REPEAT_MODE = tagsOf(REPEAT_REGISTRY);
+
 type RepeatMode = keyof typeof REPEAT_REGISTRY;
 
 // The queue as mpv keeps it: order lists, in the order the songs were given, where each
@@ -61,7 +64,7 @@ const [isPaused, setPaused] = createSignal(false);
 const [elapsed, setElapsed] = createSignal(0);
 // In percent.
 const [volume, setVolume] = createSignal(MAX_VOLUME);
-const [repeat, setRepeat] = createSignal<RepeatMode>("off");
+const [repeat, setRepeat] = createSignal<RepeatMode>(REPEAT_MODE.off);
 
 let mpv: Mpv | undefined;
 // mpv's playlist holds the whole queue: the entry of each song, in queue order.
@@ -122,7 +125,7 @@ const updateElapsed = async () => {
 		.command(["get_property", "time-pos"])
 		.catch(() => undefined);
 	if (token !== generation || isSeeking || typeof seconds !== "number") return;
-	if (repeat() === "one" && seconds < elapsed() - LAP_DROP_SECONDS) {
+	if (repeat() === REPEAT_MODE.one && seconds < elapsed() - LAP_DROP_SECONDS) {
 		countPlay(song);
 	}
 	setElapsed(seconds);
@@ -579,7 +582,7 @@ const cycleRepeat = () => {
 		(mode) =>
 			REPEAT_MODES[
 				wrapIndex(REPEAT_MODES.indexOf(mode) + 1, REPEAT_MODES.length)
-			] ?? "off",
+			] ?? REPEAT_MODE.off,
 	);
 	showMessage(translate(REPEAT_REGISTRY[repeat()].label));
 	run(applyRepeat);
@@ -617,6 +620,7 @@ export {
 	play,
 	previous,
 	queue,
+	REPEAT_MODE,
 	REPEAT_REGISTRY,
 	reattach,
 	removeBetween,

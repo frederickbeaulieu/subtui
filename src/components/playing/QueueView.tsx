@@ -3,7 +3,7 @@ import type { Child } from "subsonic-api";
 
 import { SongPanel } from "@/components/browse/SongPanel.tsx";
 import { Divider } from "@/components/common/Divider.tsx";
-import { SongTable } from "@/components/common/SongTable.tsx";
+import { SongTable, TABLE_COLUMN } from "@/components/common/SongTable.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { joinDetails } from "@/lib/details.ts";
 import { PANEL_MIN_MAIN_WIDTH, PANEL_SPAN, PANEL_WIDTH } from "@/lib/layout.ts";
@@ -75,7 +75,7 @@ export const QueueView = () => {
 					songs={queue()}
 					cursor={cursor()}
 					isFocused={isPaneFocused()}
-					columns={["artist", "album", "time"]}
+					columns={[TABLE_COLUMN.artist, TABLE_COLUMN.album, TABLE_COLUMN.time]}
 					artistWidth={ARTIST_WIDTH}
 					hasHeader
 					playingRow={index()}

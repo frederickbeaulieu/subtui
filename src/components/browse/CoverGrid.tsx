@@ -9,6 +9,7 @@ import { createMeasure } from "@/lib/measure.ts";
 import { fit } from "@/lib/text.ts";
 import { current } from "@/state/player.ts";
 import { showArtwork } from "@/state/settings.ts";
+import { COVER_KIND } from "@/subsonic/covers.ts";
 import { theme } from "@/themes/themes.ts";
 
 const PLAYING_PREFIX = "▶ ";
@@ -72,8 +73,8 @@ const Tile = (props: {
 				{(id: Accessor<string>) => (
 					<Cover
 						id={id()}
-						kind="tile"
-						placeholder="thumbnail"
+						kind={COVER_KIND.tile}
+						placeholder={COVER_KIND.thumbnail}
 						width={TILE.coverWidth}
 						height={TILE.coverHeight}
 						priority={props.priority}

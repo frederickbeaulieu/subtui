@@ -2,6 +2,7 @@ import type { Child } from "subsonic-api";
 
 import { type MessageKey, type TextKey, translate } from "@/i18n/i18n.ts";
 import { keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
+import { tagsOf } from "@/lib/tags.ts";
 import { parsePlayTime } from "@/lib/time.ts";
 import { showError } from "@/state/messages.ts";
 import { setFocus } from "@/state/navigation.ts";
@@ -56,6 +57,8 @@ const ACTION_REGISTRY = {
 	clear: { description: "commands.clear" },
 	quit: { description: "commands.quit" },
 } satisfies Record<string, { description: MessageKey }>;
+
+const COMMAND_ACTION = tagsOf(ACTION_REGISTRY);
 
 type Action = keyof typeof ACTION_REGISTRY;
 
@@ -174,7 +177,7 @@ export const createCommands = (quit: () => void): Command[] => {
 		})),
 		// One per theme, so the popup lists them as :theme is typed.
 		...THEME_CHOICES.map((choice) => ({
-			name: `${"theme" satisfies Action}${ARGUMENT_JOIN}${choice}`,
+			name: `${COMMAND_ACTION.theme}${ARGUMENT_JOIN}${choice}`,
 			description: "",
 			keys: "",
 			run: () => actions.theme(choice),

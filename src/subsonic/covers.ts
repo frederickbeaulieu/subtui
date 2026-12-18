@@ -1,11 +1,13 @@
 import { LRUCache } from "lru-cache";
 import PQueue from "p-queue";
-
+import { tagsOf } from "@/lib/tags.ts";
 import { api } from "@/subsonic/api.ts";
 
 // Pixels asked of the server. A thumbnail spans 4×2 cells, about 40 pixels square; a tile of
 // the album grid 14×7, about 140; the preview is downloaded only for the highlighted item.
 const COVER_SIZES = { thumbnail: 48, tile: 160, preview: 600 } as const;
+
+export const COVER_KIND = tagsOf(COVER_SIZES);
 
 export type CoverKind = keyof typeof COVER_SIZES;
 

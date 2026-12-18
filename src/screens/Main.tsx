@@ -5,7 +5,7 @@ import { Divider } from "@/components/common/Divider.tsx";
 import { QueueView } from "@/components/playing/QueueView.tsx";
 import { Stage } from "@/components/playing/Stage.tsx";
 import { Rail } from "@/components/shell/Rail.tsx";
-import { activeSection, type Section } from "@/state/sections.ts";
+import { activeSection, SECTION, type Section } from "@/state/sections.ts";
 
 const EDGE_PADDING = 2;
 
@@ -23,10 +23,10 @@ export const Main = () => (
 					</Show>
 				}
 			>
-				<Match when={activeSection() === "playing"}>
+				<Match when={activeSection() === SECTION.playing}>
 					<Stage />
 				</Match>
-				<Match when={activeSection() === "queue"}>
+				<Match when={activeSection() === SECTION.queue}>
 					<QueueView />
 				</Match>
 			</Switch>

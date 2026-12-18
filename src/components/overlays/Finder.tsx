@@ -13,16 +13,17 @@ import {
 import { Preview } from "@/components/overlays/Preview.tsx";
 import {
 	openResult,
+	type RESULT_KIND,
 	type Result,
 	search,
 } from "@/components/overlays/search.ts";
 import { translate } from "@/i18n/i18n.ts";
-import { actionFor, INPUT_KEYS } from "@/lib/keys.ts";
+import { actionFor, INPUT_ACTION, INPUT_KEYS } from "@/lib/keys.ts";
 import { scrollWindow } from "@/lib/layout.ts";
 import { clampIndex, readyItems } from "@/lib/lists.ts";
 import { fit, fitStart } from "@/lib/text.ts";
 import { consume } from "@/state/keymap.ts";
-import { mode, setMode } from "@/state/navigation.ts";
+import { MODE, mode, setMode } from "@/state/navigation.ts";
 import { theme } from "@/themes/themes.ts";
 
 const MAX_WIDTH = 124;
@@ -47,7 +48,7 @@ const RESULT_KIND_REGISTRY = {
 	album: { tag: "finder.album", color: () => theme.primitive },
 	artist: { tag: "finder.artist", color: () => theme.constant },
 	song: { tag: "finder.song", color: () => theme.info },
-} as const;
+} as const satisfies Record<keyof typeof RESULT_KIND, unknown>;
 
 const [query, setQuery] = createSignal("");
 const [settledQuery, setSettledQuery] = createSignal("");
@@ -60,18 +61,18 @@ const close = () => setMode("normal");
 // Up and down move through the results, enter opens one, esc closes.
 const useFinderKeys = (found: Accessor<Result[]>, selected: Accessor<number>) =>
 	useKeyboard((key) => {
-		if (mode() !== "finder") return;
+		if (mode() !== MODE.finder) return;
 		switch (actionFor(INPUT_KEYS, key)) {
-			case "close":
+			case INPUT_ACTION.close:
 				close();
 				break;
-			case "next":
+			case INPUT_ACTION.next:
 				setCursor(clampIndex(selected() + 1, found().length));
 				break;
-			case "previous":
+			case INPUT_ACTION.previous:
 				setCursor(clampIndex(selected() - 1, found().length));
 				break;
-			case "confirm": {
+			case INPUT_ACTION.confirm: {
 				const result = found()[selected()];
 				close();
 				if (result !== undefined) openResult(result);
@@ -198,7 +199,7 @@ const FindBox = () => (
 			<b>{PROMPT}</b>
 		</text>
 		<input
-			focused={mode() === "finder"}
+			focused={mode() === MODE.finder}
 			value={query()}
 			flexGrow={1}
 			backgroundColor={theme.bg}
@@ -231,7 +232,7 @@ export const Finder = (props: { width: number; height: number }) => {
 	const selected = () => clampIndex(cursor(), found().length);
 
 	createEffect(() => {
-		if (mode() !== "finder") return;
+		if (mode() !== MODE.finder) return;
 		setQuery("");
 		setSettledQuery("");
 		setCursor(0);

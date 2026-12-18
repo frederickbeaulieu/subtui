@@ -3,12 +3,15 @@ import * as i18n from "@solid-primitives/i18n";
 import { LOCALE } from "@/config/config.ts";
 import { dict as en } from "@/i18n/en.ts";
 import { dict as fr } from "@/i18n/fr.ts";
+import { tagsOf } from "@/lib/tags.ts";
 
 const dictionaries = { en, fr };
+const LANGUAGE = tagsOf(dictionaries);
+
 type Locale = keyof typeof dictionaries;
 
 const normalizeLocale = (raw: string): Locale =>
-	raw.toLowerCase().startsWith("fr") ? "fr" : "en";
+	raw.toLowerCase().startsWith("fr") ? LANGUAGE.fr : LANGUAGE.en;
 
 const locale: Locale = normalizeLocale(LOCALE);
 

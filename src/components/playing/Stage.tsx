@@ -8,7 +8,7 @@ import {
 	REPEAT_ICON,
 	SHUFFLE_ICON,
 } from "@/components/common/Progress.tsx";
-import { SongTable } from "@/components/common/SongTable.tsx";
+import { SongTable, TABLE_COLUMN } from "@/components/common/SongTable.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { formatAudio, joinDetails } from "@/lib/details.ts";
 import { keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
@@ -29,12 +29,14 @@ import {
 	jumpTo,
 	MAX_VOLUME,
 	queue,
+	REPEAT_MODE,
 	REPEAT_REGISTRY,
 	repeat,
 	volume,
 } from "@/state/player.ts";
 import { toggleNowPlaying } from "@/state/sections.ts";
 import { showArtwork } from "@/state/settings.ts";
+import { COVER_KIND } from "@/subsonic/covers.ts";
 import { theme } from "@/themes/themes.ts";
 
 // The cover takes the stage's height, but leaves the details this many columns.
@@ -143,7 +145,7 @@ const Modes = (props: { width: number }) => {
 			<Mode
 				label={repeatLabel()}
 				keys={keysLabel(NORMAL_KEYS.repeat)}
-				isOn={repeat() !== "off"}
+				isOn={repeat() !== REPEAT_MODE.off}
 			/>
 			<text flexShrink={0}>
 				<span style={{ fg: theme.muted }}>
@@ -250,7 +252,7 @@ const UpNext = (props: { isRoomy: boolean }) => {
 				songs={upNext()}
 				cursor={upNextRow()}
 				isFocused={isPaneFocused()}
-				columns={["artist", "time"]}
+				columns={[TABLE_COLUMN.artist, TABLE_COLUMN.time]}
 				artistWidth={UP_NEXT_ARTIST_WIDTH}
 				empty={translate("player.lastSong")}
 			/>
@@ -360,8 +362,8 @@ export const Stage = () => {
 									<box paddingTop={COVER_TOP} flexShrink={0}>
 										<Cover
 											id={id()}
-											kind="preview"
-											placeholder="tile"
+											kind={COVER_KIND.preview}
+											placeholder={COVER_KIND.tile}
 											width={coverRows() * CELL_ASPECT}
 											height={coverRows()}
 										/>
