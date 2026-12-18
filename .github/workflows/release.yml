@@ -1,0 +1,61 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    env:
+      # Empty until the secret is set: the bump below is then skipped, and the tap's
+      # workflow can be run by hand with the tag.
+      TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Check
+        run: |
+          bunx --bun @biomejs/biome check
+          bunx knip
+          bunx tsc --noEmit
+          bun test
+
+      # The formula builds the tag the same way; a tag that does not match package.json
+      # would install under the wrong version.
+      - name: Build
+        run: |
+          bun run build
+          built="$(./dist/subtui --version)"
+          if [[ "$built" != "${GITHUB_REF_NAME#v}" ]]; then
+            echo "::error::tag ${GITHUB_REF_NAME} but package.json says ${built}"
+            exit 1
+          fi
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+
+      # The tap builds subtui from source; its bump workflow updates the formula, builds
+      # and tests it, then commits. TAP_TOKEN needs write access to the tap for
+      # repository_dispatch.
+      - name: Bump Homebrew formula
+        if: env.TAP_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ env.TAP_TOKEN }}
+        run: >
+          gh api repos/frederickbeaulieu/homebrew-tap/dispatches
+          -f event_type=subtui-release
+          -F "client_payload[tag]=${{ github.ref_name }}"
