@@ -251,7 +251,7 @@ const reveal = (
 	state.setWantedAlbum(wanted.albumId);
 };
 
-export type { Entry };
+export type { BrowseState, Entry, Library };
 export {
 	albumsCount,
 	browseStateOf,
