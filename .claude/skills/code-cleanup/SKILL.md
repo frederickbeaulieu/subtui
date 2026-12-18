@@ -84,8 +84,12 @@ bun test; echo rc=$?                # once the app has tests
 
 No check above renders a pane, so a wrong accessor, a lost reactive read or a mistyped key only shows on screen. Before the first edit, record a baseline of the screens and compare every change against it:
 
-- Script the app in a terminal that can be driven and captured with colours (with Rex: `rex run --json --focus=false -- bun index.tsx`, then `rex send-key` and `rex capture --format vt`), as a throwaway script in the scratchpad. Walk every pane the pass touches and press every key those panes bind, the `shift+` and `ctrl+` ones included, capturing after each step.
-- Record the baseline from the revision before the pass, in a second jj workspace (`jj workspace add --revision <rev>`, then `bun install --frozen-lockfile`), so the comparison is always against untouched code. Run it twice: a screen that differs between the two runs (random songs) stays out of the comparison.
+- Script the app in OpenTUI's test renderer (`testRender` from `@opentui/solid`), as a throwaway `.tsx` walk in the scratchpad, copied into the app folder for the run (the `@/` alias resolves from there) and deleted after. Walk every pane the pass touches and press every key those panes bind, the `shift+` and `ctrl+` ones included, capturing `JSON.stringify(captureSpans())` (text and colours; covers render as half-block characters, so they compare too) after each step.
+  - A fixed size: `testRender(…, { width, height, kittyKeyboard: true })`. A Rex window in the background follows the size of the app's window, and one resize mid-run changes every later screen. Without the kitty keyboard, `ctrl+h` arrives as backspace.
+  - `mockInput.pressKey` takes a character or a `KeyCodes` name (`RETURN`, `ESCAPE`, `ARROW_DOWN`, `" "` for space): any other name is typed letter by letter, and its letters are keys of their own (`"down"` types an `o`).
+  - Capture once the screen settles: unchanged for a few seconds and no "Loading…" on it. The server sometimes takes seconds to answer, and a fixed sleep then captures a list half loaded.
+  - mpv plays for real: set the volume to 0 (`-` twenty times) before anything plays.
+- Record the baseline from the revision before the pass, in a second jj workspace (`jj workspace add --revision <rev>`, then `bun install --frozen-lockfile`), so the comparison is always against untouched code. Run it twice: a screen that differs between the two runs (random songs, the recently played list that the walk's own playing changes) stays out of the comparison.
 - Prove that the comparison catches a change before trusting it: break one width and one key on purpose, check that the screens you expect differ, then restore them.
 - Commit a change only when its screens are byte-identical (`cmd && jj commit`, never `;`). What the capture cannot show (album covers, a gallery too tall for the terminal) goes in the summary as unchecked.
 
