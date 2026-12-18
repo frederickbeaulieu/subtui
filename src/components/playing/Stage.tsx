@@ -1,3 +1,4 @@
+import { clamp } from "es-toolkit";
 import { type Accessor, createSignal, Show } from "solid-js";
 import type { Child } from "subsonic-api";
 
@@ -115,23 +116,21 @@ const Modes = (props: { width: number }) => {
 		keysLabel(NORMAL_KEYS.volumeDown, NORMAL_KEYS.volumeUp);
 	const percent = () => translate("player.percent", { percent: volume() });
 	const meterWidth = () =>
-		Math.max(
-			Math.min(
-				props.width -
-					[
-						shuffleLabel(),
-						keysLabel(NORMAL_KEYS.shuffle),
-						repeatLabel(),
-						keysLabel(NORMAL_KEYS.repeat),
-						translate("player.volumeLabel"),
-						percent(),
-						volumeKeys(),
-					].join(" ").length -
-					2 * PART_GAP -
-					METER_SPACES,
-				METER_WIDTH,
-			),
+		clamp(
+			props.width -
+				[
+					shuffleLabel(),
+					keysLabel(NORMAL_KEYS.shuffle),
+					repeatLabel(),
+					keysLabel(NORMAL_KEYS.repeat),
+					translate("player.volumeLabel"),
+					percent(),
+					volumeKeys(),
+				].join(" ").length -
+				2 * PART_GAP -
+				METER_SPACES,
 			MIN_METER_WIDTH,
+			METER_WIDTH,
 		);
 	const lit = () => Math.round((volume() / MAX_VOLUME) * meterWidth());
 	return (

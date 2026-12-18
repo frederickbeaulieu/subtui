@@ -1,4 +1,5 @@
 import { useKeyboard } from "@opentui/solid";
+import { clamp } from "es-toolkit";
 import {
 	type Accessor,
 	createEffect,
@@ -203,9 +204,7 @@ export const Browse = (props: { section: Section }) => {
 		isSongList() ? COLUMN_REGISTRY.items : COLUMN_REGISTRY.tracks;
 
 	const setColumn = (target: number) =>
-		state.setColumn(
-			Math.max(Math.min(target, lastColumn()), state.firstColumn),
-		);
+		state.setColumn(clamp(target, state.firstColumn, lastColumn()));
 
 	const activeView = () => {
 		switch (column()) {
