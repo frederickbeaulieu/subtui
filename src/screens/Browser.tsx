@@ -1,15 +1,15 @@
 import { useKeyboard } from "@opentui/solid";
 import { type Component, Show } from "solid-js";
 
-import { AlbumPane } from "@/components/AlbumPane.tsx";
-import { ArtistPane } from "@/components/ArtistPane.tsx";
-import { GenrePane } from "@/components/GenrePane.tsx";
-import { HomePane } from "@/components/HomePane.tsx";
-import { NowPlayingPane } from "@/components/NowPlayingPane.tsx";
-import { QueuePane } from "@/components/QueuePane.tsx";
+import { AlbumPane } from "@/components/panes/Album.tsx";
+import { ArtistPane } from "@/components/panes/Artist.tsx";
+import { GenrePane } from "@/components/panes/Genre.tsx";
+import { HomePane } from "@/components/panes/Home.tsx";
+import { NowPlayingPane } from "@/components/panes/NowPlaying.tsx";
+import { QueuePane } from "@/components/panes/Queue.tsx";
+import { SongPane } from "@/components/panes/Song.tsx";
+import { YearPane } from "@/components/panes/Year.tsx";
 import { Sidebar } from "@/components/Sidebar.tsx";
-import { SongPane } from "@/components/SongPane.tsx";
-import { YearPane } from "@/components/YearPane.tsx";
 import { BACK_KEY, NOW_PLAYING_CHARACTER, QUIT_KEY } from "@/lib/keys.ts";
 import { GAP_WIDTH } from "@/lib/layout.ts";
 import { useQuit } from "@/lib/quit.ts";

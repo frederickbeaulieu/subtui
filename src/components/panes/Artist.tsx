@@ -1,6 +1,6 @@
 import type { ArtistID3 } from "subsonic-api";
 
-import { ColumnPane, createColumnState } from "@/components/ColumnPane.tsx";
+import { ColumnPane, createColumnState } from "@/components/panes/Column.tsx";
 import { translate, translateCount } from "@/i18n/i18n.ts";
 import { api, SubsonicError } from "@/subsonic/api.ts";
 

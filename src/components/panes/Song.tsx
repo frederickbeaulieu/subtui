@@ -1,6 +1,6 @@
 import type { Child } from "subsonic-api";
 
-import { ColumnPane, createColumnState } from "@/components/ColumnPane.tsx";
+import { ColumnPane, createColumnState } from "@/components/panes/Column.tsx";
 import { type MessageKey, translate } from "@/i18n/i18n.ts";
 import { api, getRandomSongs } from "@/subsonic/api.ts";
 

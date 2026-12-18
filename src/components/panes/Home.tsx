@@ -1,6 +1,6 @@
 import type { AlbumID3 } from "subsonic-api";
 
-import { ColumnPane, createColumnState } from "@/components/ColumnPane.tsx";
+import { ColumnPane, createColumnState } from "@/components/panes/Column.tsx";
 import { type MessageKey, translate } from "@/i18n/i18n.ts";
 import { getAlbumList, MAX_LIST_SIZE } from "@/subsonic/api.ts";
 

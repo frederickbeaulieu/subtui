@@ -1,7 +1,7 @@
 import { createSignal } from "solid-js";
 import type { Genre } from "subsonic-api";
 
-import { ColumnPane, createColumnState } from "@/components/ColumnPane.tsx";
+import { ColumnPane, createColumnState } from "@/components/panes/Column.tsx";
 import { TabBar } from "@/components/TabBar.tsx";
 import { type MessageKey, translate, translateCount } from "@/i18n/i18n.ts";
 import { HINTS } from "@/state/hints.ts";
