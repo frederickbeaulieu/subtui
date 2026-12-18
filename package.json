@@ -1,9 +1,11 @@
 {
 	"name": "subtui",
+	"version": "0.1.0",
 	"module": "./index.tsx",
 	"type": "module",
 	"private": true,
 	"scripts": {
+		"build": "bun scripts/build.ts",
 		"test": "bun test"
 	},
 	"devDependencies": {

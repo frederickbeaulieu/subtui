@@ -1,3 +1,13 @@
+import { version } from "./package.json";
+
+const VERSION_FLAG = "--version";
+
+// Answered before anything loads: Homebrew's test runs it with no terminal and no keychain.
+if (process.argv.includes(VERSION_FLAG)) {
+	console.log(version);
+	process.exit(0);
+}
+
 const { render } = await import("@opentui/solid");
 const { ACCOUNT } = await import("@/subsonic/api.ts");
 

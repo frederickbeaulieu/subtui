@@ -12,6 +12,10 @@ start:
 test:
   bun test
 
+# One executable in dist/, as the Homebrew formula builds it.
+build:
+  bun run build
+
 check:
   bunx --bun @biomejs/biome check
   bunx knip
