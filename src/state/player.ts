@@ -1,4 +1,4 @@
-import { clamp, shuffle } from "es-toolkit";
+import { clamp, debounce, shuffle } from "es-toolkit";
 import PQueue from "p-queue";
 import { batch, createSignal } from "solid-js";
 import type { Child } from "subsonic-api";
@@ -52,7 +52,6 @@ let preloaded: Preload | undefined;
 // Loads change mpv's playlist one at a time, in the order they were asked for.
 const playlistQueue = new PQueue({ concurrency: 1 });
 let poll: ReturnType<typeof setInterval> | undefined;
-let messageTimer: ReturnType<typeof setTimeout> | undefined;
 // From a seek until mpv plays from there: the position it reports meanwhile is the old one.
 let isSeeking = false;
 // Each song begun bumps it: an answer about an older song is dropped.
@@ -62,11 +61,12 @@ let hasRetried = false;
 
 const current = () => queue()[index()];
 
+const hideMessage = debounce(() => setMessage(undefined), MESSAGE_DURATION_MS);
+
 // A message on the player line, such as a skipped song or a play mode that found no songs.
 const showMessage = (key: TextKey) => {
 	setMessage(key);
-	clearTimeout(messageTimer);
-	messageTimer = setTimeout(() => setMessage(undefined), MESSAGE_DURATION_MS);
+	hideMessage();
 };
 
 const scrobble = (song: Child, isSubmission: boolean) =>
