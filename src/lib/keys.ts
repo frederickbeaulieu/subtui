@@ -69,13 +69,18 @@ export const INPUT_KEYS = {
 	close: ["escape"],
 	confirm: ["return"],
 	complete: ["tab"],
-	next: ["down", "ctrl+n", "ctrl+j"],
-	previous: ["up", "ctrl+p", "ctrl+k"],
+	next: ["ctrl+n", "down", "ctrl+j"],
+	previous: ["ctrl+p", "up", "ctrl+k"],
 } as const satisfies Record<string, readonly string[]>;
 
-// Keys that print as nothing visible.
-const KEY_LABELS: Partial<Record<string, string>> = { " ": "space" };
+// Keys the screen writes shorter than OpenTUI names them, or that print as nothing visible.
+const KEY_LABELS: Partial<Record<string, string>> = {
+	" ": "space",
+	escape: "esc",
+	return: "enter",
+};
 const KEY_SEPARATOR = "/";
+const SPACED_KEY_SEPARATOR = " / ";
 
 export const NORMAL_ACTION = tagsOf(NORMAL_KEYS);
 
@@ -83,12 +88,17 @@ export const INPUT_ACTION = tagsOf(INPUT_KEYS);
 
 export type NormalAction = keyof typeof NORMAL_KEYS;
 
-// A key as the screen writes it: space for " ".
-const keyLabel = (key: string) => KEY_LABELS[key] ?? key;
+// A binding's first key as the screen writes it: as typed, but esc, enter and space.
+export const keyLabel = ([first = ""]: readonly string[]) =>
+	KEY_LABELS[first] ?? first;
 
-// The first key of each binding, as the screen lists them: -/+.
+// Several bindings at once, as the screen lists them: -/+.
 export const keysLabel = (...bindings: (readonly string[])[]) =>
-	bindings.map(([first = ""]) => keyLabel(first)).join(KEY_SEPARATOR);
+	bindings.map(keyLabel).join(KEY_SEPARATOR);
+
+// The same, spaced, where the keys stand on their own: j / k.
+export const spacedKeysLabel = (...bindings: (readonly string[])[]) =>
+	bindings.map(keyLabel).join(SPACED_KEY_SEPARATOR);
 
 // The key as the bindings above write it: ctrl+d, return, j, G, space as " ".
 export const keyOf = (key: KeyEvent) => {

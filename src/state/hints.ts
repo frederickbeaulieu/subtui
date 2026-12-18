@@ -1,42 +1,82 @@
 import type { TextKey } from "@/i18n/i18n.ts";
+import { INPUT_KEYS, keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
 import { filterText } from "@/state/filter.ts";
 import { canRemoveSelection } from "@/state/keymap.ts";
 import { isSidebarFocused, MODE, mode } from "@/state/navigation.ts";
 import { activeSection, SECTION } from "@/state/sections.ts";
 
-// keys is shown as typed (k/j, esc), only the label is translated.
+// The keys come from their bindings; only the label is translated.
 type Hint = { keys: string; label: TextKey };
 
 const HINTS = {
-	navigate: { keys: "k/j", label: "hints.navigate" },
-	column: { keys: "h/l", label: "hints.column" },
-	filter: { keys: "/", label: "hints.filter" },
-	clearFilter: { keys: "esc", label: "hints.clearFilter" },
-	sidebar: { keys: "ctrl+h", label: "hints.sidebar" },
-	pane: { keys: "ctrl+l", label: "hints.pane" },
-	apply: { keys: "enter", label: "hints.apply" },
-	clear: { keys: "esc", label: "hints.clear" },
-	tabs: { keys: "S-h/S-l", label: "hints.tabs" },
-	quit: { keys: "q", label: "hints.quit" },
-	command: { keys: ":", label: "hints.command" },
-	close: { keys: "esc", label: "hints.close" },
-	suggestions: { keys: "C-n/C-p", label: "hints.navigate" },
-	complete: { keys: "tab", label: "hints.complete" },
-	run: { keys: "enter", label: "hints.run" },
-	play: { keys: "enter", label: "hints.play" },
-	open: { keys: "enter", label: "hints.open" },
-	enqueue: { keys: "a", label: "hints.enqueue" },
-	playPause: { keys: "space", label: "hints.playPause" },
-	skip: { keys: "n/p", label: "hints.skip" },
-	modes: { keys: "s/r", label: "hints.modes" },
-	volume: { keys: "-/+", label: "hints.volume" },
-	remove: { keys: "d", label: "hints.remove" },
-	nowPlaying: { keys: "o", label: "hints.nowPlaying" },
-	leaveNowPlaying: { keys: "o", label: "hints.back" },
-	help: { keys: "?", label: "hints.help" },
-	extend: { keys: "k/j", label: "hints.extend" },
-	addSelection: { keys: "a", label: "hints.addSelection" },
-	cancel: { keys: "esc", label: "hints.cancel" },
+	navigate: {
+		keys: keysLabel(NORMAL_KEYS.up, NORMAL_KEYS.down),
+		label: "hints.navigate",
+	},
+	column: {
+		keys: keysLabel(NORMAL_KEYS.left, NORMAL_KEYS.right),
+		label: "hints.column",
+	},
+	filter: { keys: keysLabel(NORMAL_KEYS.filter), label: "hints.filter" },
+	clearFilter: {
+		keys: keysLabel(NORMAL_KEYS.back),
+		label: "hints.clearFilter",
+	},
+	sidebar: { keys: keysLabel(NORMAL_KEYS.sidebar), label: "hints.sidebar" },
+	pane: { keys: keysLabel(NORMAL_KEYS.pane), label: "hints.pane" },
+	apply: { keys: keysLabel(INPUT_KEYS.confirm), label: "hints.apply" },
+	clear: { keys: keysLabel(INPUT_KEYS.close), label: "hints.clear" },
+	tabs: {
+		keys: keysLabel(NORMAL_KEYS.previousTab, NORMAL_KEYS.nextTab),
+		label: "hints.tabs",
+	},
+	quit: { keys: keysLabel(NORMAL_KEYS.quit), label: "hints.quit" },
+	command: { keys: keysLabel(NORMAL_KEYS.command), label: "hints.command" },
+	close: { keys: keysLabel(INPUT_KEYS.close), label: "hints.close" },
+	suggestions: {
+		keys: keysLabel(INPUT_KEYS.next, INPUT_KEYS.previous),
+		label: "hints.navigate",
+	},
+	complete: { keys: keysLabel(INPUT_KEYS.complete), label: "hints.complete" },
+	run: { keys: keysLabel(INPUT_KEYS.confirm), label: "hints.run" },
+	play: { keys: keysLabel(NORMAL_KEYS.activate), label: "hints.play" },
+	open: { keys: keysLabel(INPUT_KEYS.confirm), label: "hints.open" },
+	enqueue: { keys: keysLabel(NORMAL_KEYS.enqueue), label: "hints.enqueue" },
+	playPause: {
+		keys: keysLabel(NORMAL_KEYS.togglePause),
+		label: "hints.playPause",
+	},
+	skip: {
+		keys: keysLabel(NORMAL_KEYS.next, NORMAL_KEYS.previous),
+		label: "hints.skip",
+	},
+	modes: {
+		keys: keysLabel(NORMAL_KEYS.shuffle, NORMAL_KEYS.repeat),
+		label: "hints.modes",
+	},
+	volume: {
+		keys: keysLabel(NORMAL_KEYS.volumeDown, NORMAL_KEYS.volumeUp),
+		label: "hints.volume",
+	},
+	remove: { keys: keysLabel(NORMAL_KEYS.remove), label: "hints.remove" },
+	nowPlaying: {
+		keys: keysLabel(NORMAL_KEYS.nowPlaying),
+		label: "hints.nowPlaying",
+	},
+	leaveNowPlaying: {
+		keys: keysLabel(NORMAL_KEYS.nowPlaying),
+		label: "hints.back",
+	},
+	help: { keys: keysLabel(NORMAL_KEYS.help), label: "hints.help" },
+	extend: {
+		keys: keysLabel(NORMAL_KEYS.up, NORMAL_KEYS.down),
+		label: "hints.extend",
+	},
+	addSelection: {
+		keys: keysLabel(NORMAL_KEYS.enqueue),
+		label: "hints.addSelection",
+	},
+	cancel: { keys: keysLabel(NORMAL_KEYS.back), label: "hints.cancel" },
 } as const satisfies Record<string, Hint>;
 
 const browsingHints = (): Hint[] => {

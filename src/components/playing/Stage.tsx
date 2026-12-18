@@ -11,12 +11,12 @@ import {
 import { SongTable, TABLE_COLUMN } from "@/components/common/SongTable.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { formatAudio, joinDetails } from "@/lib/details.ts";
-import { keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
+import { keysLabel, NORMAL_KEYS, spacedKeysLabel } from "@/lib/keys.ts";
 import { CELL_ASPECT, fitCoverRows, letterSpaced } from "@/lib/layout.ts";
 import { clampIndex } from "@/lib/lists.ts";
 import { createMeasure } from "@/lib/measure.ts";
 import { formatMinutes, formatPlayTime } from "@/lib/time.ts";
-import { registerKeys } from "@/state/keymap.ts";
+import { registerKeys, SEEK_STEP_SECONDS } from "@/state/keymap.ts";
 import { songsCount } from "@/state/library.ts";
 import { isPaneFocused } from "@/state/navigation.ts";
 import {
@@ -92,11 +92,11 @@ const Controls = () => (
 		/>
 		<Pill label={NEXT_ICON} keys={keysLabel(NORMAL_KEYS.next)} />
 		<Pill
-			label={translate("stage.seekBack")}
+			label={translate("stage.seekBack", { seconds: SEEK_STEP_SECONDS })}
 			keys={keysLabel(NORMAL_KEYS.seekBack)}
 		/>
 		<Pill
-			label={translate("stage.seekForward")}
+			label={translate("stage.seekForward", { seconds: SEEK_STEP_SECONDS })}
 			keys={keysLabel(NORMAL_KEYS.seekForward)}
 		/>
 	</box>
@@ -294,7 +294,11 @@ const Empty = () => (
 			<b>{letterSpaced(translate("player.nothing"))}</b>
 		</text>
 		<text> </text>
-		<text fg={theme.muted}>{translate("player.nothingPlaying")}</text>
+		<text fg={theme.muted}>
+			{translate("player.nothingPlaying", {
+				key: keysLabel(NORMAL_KEYS.activate),
+			})}
+		</text>
 		<text> </text>
 		<text fg={theme.border}>{translate("player.randomHint")}</text>
 	</box>
@@ -348,7 +352,11 @@ export const Stage = () => {
 				<text fg={theme.fg}>
 					<b>{translate("sections.playing.name")}</b>
 				</text>
-				<text fg={theme.muted}>{translate("stage.back")}</text>
+				<text fg={theme.muted}>
+					{translate("stage.back", {
+						keys: spacedKeysLabel(NORMAL_KEYS.nowPlaying, NORMAL_KEYS.back),
+					})}
+				</text>
 			</box>
 			<box
 				flexDirection="row"

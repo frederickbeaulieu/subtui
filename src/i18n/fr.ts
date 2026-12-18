@@ -132,25 +132,25 @@ export const dict: Dict = {
 		position: "{{position}} sur {{total}}",
 		bitRate: "{{bitRate}} kb/s",
 		nothingPlaying:
-			"Rien ne joue : appuyez sur Entrée sur une chanson pour la jouer",
+			"Rien ne joue : appuyez sur {{key}} sur une chanson pour la jouer",
 		upNext: "À suivre",
 		lastSong: "C’est la dernière chanson de la file",
 	},
 	queue: {
 		shuffled: "mélangée",
 		empty:
-			"La file est vide : appuyez sur Entrée sur une chanson pour la jouer",
+			"La file est vide : appuyez sur {{key}} sur une chanson pour la jouer",
 	},
 	stage: {
-		back: "o / esc retour",
-		seekBack: "-10 s",
-		seekForward: "+10 s",
+		back: "{{keys}} retour",
+		seekBack: "-{{seconds}} s",
+		seekForward: "+{{seconds}} s",
 		remaining: "-{{time}}",
 	},
 	panel: {
 		album: "Album",
 		song: "Chanson",
-		enterOpens: "entrée ouvre",
+		enterOpens: "{{key}} ouvre",
 	},
 	table: {
 		title: "Titre",
@@ -180,6 +180,7 @@ export const dict: Dict = {
 		halfPage: "une demi-page",
 		counts: "nombres",
 		jump: "aller à une section",
+		jumpKeys: "{{key}} + lettre",
 		playOpen: "jouer / ouvrir",
 		enqueue: "ajouter à la file",
 		remove: "retirer (file)",

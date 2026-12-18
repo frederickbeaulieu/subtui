@@ -6,6 +6,7 @@ import { Divider } from "@/components/common/Divider.tsx";
 import { SongTable, TABLE_COLUMN } from "@/components/common/SongTable.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { joinDetails } from "@/lib/details.ts";
+import { keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
 import { PANEL_MIN_MAIN_WIDTH, PANEL_SPAN, PANEL_WIDTH } from "@/lib/layout.ts";
 import { clampIndex } from "@/lib/lists.ts";
 import { createMeasure } from "@/lib/measure.ts";
@@ -79,7 +80,9 @@ export const QueueView = () => {
 					artistWidth={ARTIST_WIDTH}
 					hasHeader
 					playingRow={index()}
-					empty={translate("queue.empty")}
+					empty={translate("queue.empty", {
+						key: keysLabel(NORMAL_KEYS.activate),
+					})}
 				/>
 			</box>
 			<Show when={hasPanel()}>

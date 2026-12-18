@@ -339,6 +339,7 @@ export {
 	isOverlayOpen,
 	moveBy,
 	registerKeys,
+	SEEK_STEP_SECONDS,
 	useKeymap,
 	visualRange,
 };

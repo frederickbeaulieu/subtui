@@ -10,6 +10,7 @@ import {
 } from "@/components/common/Progress.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { joinDetails } from "@/lib/details.ts";
+import { keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
 import { CELL_ASPECT } from "@/lib/layout.ts";
 import { createMeasure } from "@/lib/measure.ts";
 import { formatPlayTime } from "@/lib/time.ts";
@@ -139,7 +140,9 @@ export const PlayerStrip = () => (
 			when={current()}
 			fallback={
 				<text fg={theme.muted} alignSelf="center">
-					{translate("player.nothingPlaying")}
+					{translate("player.nothingPlaying", {
+						key: keysLabel(NORMAL_KEYS.activate),
+					})}
 				</text>
 			}
 		>

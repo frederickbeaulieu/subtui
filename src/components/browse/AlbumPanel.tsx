@@ -4,6 +4,7 @@ import type { AlbumID3, Child } from "subsonic-api";
 import { SongTable, TABLE_COLUMN } from "@/components/common/SongTable.tsx";
 import { translate } from "@/i18n/i18n.ts";
 import { joinDetails } from "@/lib/details.ts";
+import { keysLabel, NORMAL_KEYS } from "@/lib/keys.ts";
 import { formatMinutes } from "@/lib/time.ts";
 import { songsCount } from "@/state/library.ts";
 import { theme } from "@/themes/themes.ts";
@@ -23,7 +24,11 @@ export const AlbumPanel = (props: {
 				<b>{translate("panel.album").toUpperCase()}</b>
 			</text>
 			<Show when={!props.isFocused}>
-				<text fg={theme.border}>{translate("panel.enterOpens")}</text>
+				<text fg={theme.border}>
+					{translate("panel.enterOpens", {
+						key: keysLabel(NORMAL_KEYS.activate),
+					})}
+				</text>
 			</Show>
 		</box>
 		<text> </text>
