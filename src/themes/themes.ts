@@ -1,23 +1,20 @@
-import { readdirSync } from "node:fs";
-import { basename, extname } from "node:path";
 import { converter, formatHex } from "culori";
 import { clamp } from "es-toolkit";
 import { createStore, reconcile } from "solid-js/store";
 
-import { THEME, THEME_VARIANT } from "@/config/config.ts";
+import { DEFAULT_THEME, THEME, THEME_VARIANT } from "@/config/config.ts";
+import { readThemeFiles } from "@/themes/bundled.ts" with { type: "macro" };
 
 const VARIANT = { dark: "dark", light: "light" } as const;
 const SURFACE_LIGHTNESS_DELTA = 0.06;
 const ELEMENT_LIGHTNESS_DELTA = 0.09;
-const THEMES_FOLDER = "themes";
-const THEME_EXTENSION = ".json";
+// The theme files, read when the code is bundled, by name.
+const THEME_FILES = readThemeFiles();
 // A theme's choice names its file and its variant: tokyonight-dark.
 const CHOICE_SEPARATOR = "-";
 
 // Every theme file in both variants, as :theme takes them.
-const THEME_CHOICES = readdirSync(THEMES_FOLDER)
-	.filter((file) => extname(file) === THEME_EXTENSION)
-	.map((file) => basename(file, THEME_EXTENSION))
+const THEME_CHOICES = Object.keys(THEME_FILES)
 	.toSorted()
 	.flatMap((name) =>
 		Object.keys(VARIANT).map(
@@ -79,10 +76,9 @@ type Theme = {
 
 const toOklch = converter("oklch");
 
-const readTheme = async (name: string) =>
-	(await Bun.file(
-		`${THEMES_FOLDER}/${name}${THEME_EXTENSION}`,
-	).json()) as OpenCodeTheme;
+// An unknown name falls back to the default theme rather than leaving the screen colourless.
+const readTheme = (name: string) =>
+	(THEME_FILES[name] ?? THEME_FILES[DEFAULT_THEME]) as OpenCodeTheme;
 
 const neutralShade = (neutral: string, delta: number): string => {
 	const color = toOklch(neutral);
@@ -141,7 +137,7 @@ const isVariant = (name: string): name is VariantName => name in VARIANT;
 // A store: switching theme repaints every colour read from it.
 const [theme, setTheme] = createStore<Theme>(
 	buildTheme(
-		await readTheme(THEME),
+		readTheme(THEME),
 		isVariant(THEME_VARIANT) ? THEME_VARIANT : VARIANT.dark,
 	),
 );
@@ -153,9 +149,7 @@ const switchTheme = async (choice: string) => {
 	const variant = choice.slice(separatorIndex + 1);
 	if (!isVariant(variant)) return false;
 	setTheme(
-		reconcile(
-			buildTheme(await readTheme(choice.slice(0, separatorIndex)), variant),
-		),
+		reconcile(buildTheme(readTheme(choice.slice(0, separatorIndex)), variant)),
 	);
 	return true;
 };
