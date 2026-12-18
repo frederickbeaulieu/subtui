@@ -1,4 +1,6 @@
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+
+import { isOverlayOpen } from "@/state/keymap.ts";
 import { terminalSize } from "@/state/terminal.ts";
 import {
 	type CoverKind,
@@ -21,6 +23,8 @@ type Props = {
 	priority?: number;
 	// A smaller cover already downloaded, shown until this one arrives.
 	placeholder?: CoverKind;
+	// Drawn in an overlay, so shown while it is open.
+	isInOverlay?: boolean;
 };
 
 // The box is shaded until an image arrives, and stays so if the download fails.
@@ -61,7 +65,10 @@ export const Cover = (props: Props) => {
 		>
 			{/* A new image after each resize: the terminal keeps graphics placed for the old
 			layout, and only removing an image deletes its placement. */}
-			<Show when={terminalSize()} keyed>
+			<Show
+				when={(props.isInOverlay || !isOverlayOpen()) && terminalSize()}
+				keyed
+			>
 				{(_size: string) => (
 					<image source={image()} width="100%" height="100%" />
 				)}

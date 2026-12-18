@@ -7,6 +7,10 @@ import {
 } from "@/config/config.ts";
 
 const FAILED_STATUS = "failed";
+const URL_SCHEME = /^\w+:\/\//;
+
+// The server as the rail shows it: its host, without the scheme.
+export const SERVER_NAME = SUBSONIC_URL.replace(URL_SCHEME, "");
 
 // The most albums or songs Navidrome returns for one list request (size, count).
 export const MAX_LIST_SIZE = 500;

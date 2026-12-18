@@ -1,33 +1,26 @@
-import { createSignal, onCleanup } from "solid-js";
+import { createSignal } from "solid-js";
 
-const FOCUS_TARGETS = ["sidebar", "pane", "search", "command"] as const;
+// Where the keys go while browsing: the rail of sections, or the section beside it.
+const FOCUS_REGISTRY = { sidebar: {}, pane: {} } as const;
 
-type Focus = (typeof FOCUS_TARGETS)[number];
+// What the keys do: browse, type into the filter, the command line or the finder, extend a
+// visual selection, or read the keys.
+const MODE_REGISTRY = {
+	normal: {},
+	filter: {},
+	command: {},
+	visual: {},
+	finder: {},
+	help: {},
+} as const;
 
-const [focus, setFocus] = createSignal<Focus>("sidebar");
+type Focus = keyof typeof FOCUS_REGISTRY;
+type Mode = keyof typeof MODE_REGISTRY;
 
-const component = (key: Focus) => ({
-	isFocused: () => focus() === key,
-	set: () => setFocus(key),
-});
+const [focus, setFocus] = createSignal<Focus>("pane");
+const [mode, setMode] = createSignal<Mode>("normal");
 
-const components = Object.fromEntries(
-	FOCUS_TARGETS.map((key) => [key, component(key)]),
-) as { [K in Focus]: ReturnType<typeof component> };
+const isPaneFocused = () => focus() === "pane";
+const isSidebarFocused = () => focus() === "sidebar";
 
-export { components, type Focus, focus };
-
-// Each open level (an artist, an album) registers how to close itself; Back closes the innermost.
-const backHandlers: (() => void)[] = [];
-
-const registerBack = (handler: () => void) => {
-	backHandlers.push(handler);
-	onCleanup(() => {
-		const index = backHandlers.lastIndexOf(handler);
-		if (index !== -1) backHandlers.splice(index, 1);
-	});
-};
-
-const goBack = () => backHandlers.at(-1)?.();
-
-export { goBack, registerBack };
+export { isPaneFocused, isSidebarFocused, mode, setFocus, setMode };

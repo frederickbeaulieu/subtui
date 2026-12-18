@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { clamp, debounce, shuffle } from "es-toolkit";
+import { clamp, shuffle } from "es-toolkit";
 import PQueue from "p-queue";
 import { batch, createSignal } from "solid-js";
 import type { Child } from "subsonic-api";
 
 import { MPV_SOCKET } from "@/config/config.ts";
-import type { MessageKey, TextKey } from "@/i18n/i18n.ts";
+import { type MessageKey, translate, translateCount } from "@/i18n/i18n.ts";
 import { connectMpv, type Mpv, type MpvEvent } from "@/mpv/client.ts";
+import { showError, showMessage } from "@/state/messages.ts";
 import { api } from "@/subsonic/api.ts";
 
 // Each mode is mpv's own loop settings, so that it holds while no app is attached.
@@ -22,7 +23,6 @@ const REPEAT_REGISTRY = {
 // The file as stored: mpv plays every format, and seeks in it by byte range.
 const STREAM_FORMAT = "raw";
 const POSITION_POLL_MS = 250;
-const MESSAGE_DURATION_MS = 5000;
 // Previous restarts the song once it has played this long, as on most players.
 const RESTART_AFTER_SECONDS = 3;
 // Navidrome counts a play at half the song or 4 minutes, whichever comes first.
@@ -61,7 +61,6 @@ const [elapsed, setElapsed] = createSignal(0);
 // In percent.
 const [volume, setVolume] = createSignal(MAX_VOLUME);
 const [repeat, setRepeat] = createSignal<RepeatMode>("off");
-const [message, setMessage] = createSignal<TextKey>();
 
 let mpv: Mpv | undefined;
 // mpv's playlist holds the whole queue: the entry of each song, in queue order.
@@ -82,14 +81,6 @@ let generation = 0;
 let hasScrobbled = false;
 
 const current = () => queue()[index()];
-
-const hideMessage = debounce(() => setMessage(undefined), MESSAGE_DURATION_MS);
-
-// A message on the player line, such as a skipped song or a play mode that found no songs.
-const showMessage = (key: TextKey) => {
-	setMessage(key);
-	hideMessage();
-};
 
 const scrobble = (song: Child, isSubmission: boolean) =>
 	api
@@ -305,7 +296,7 @@ const release = () => {
 		setQueue([]);
 		setUnshuffledQueue([]);
 	});
-	showMessage("player.elsewhere");
+	showError(translate("player.elsewhere"));
 };
 
 const handleEvent = (event: MpvEvent) => {
@@ -321,7 +312,7 @@ const handleEvent = (event: MpvEvent) => {
 			if (ended === countedEntry) countedEntry = undefined;
 			if (event.reason !== "error" || ended === undefined) return;
 			if (ended === retriedEntry) {
-				showMessage("player.failed");
+				showError(translate("player.failed"));
 				return;
 			}
 			run((player) => retry(player, ended, seconds));
@@ -378,7 +369,7 @@ const ensureMpv = async () => {
 		return connected?.mpv;
 	} catch {
 		resetPlayback();
-		showMessage("player.noMpv");
+		showError(translate("player.noMpv"));
 		return undefined;
 	}
 };
@@ -434,6 +425,13 @@ const play = (songs: Child[], start = 0) => {
 };
 
 const enqueue = (songs: Child[]) => {
+	if (songs.length === 0) return;
+	showMessage(
+		translateCount(
+			{ one: "player.added.one", other: "player.added.other" },
+			songs.length,
+		),
+	);
 	if (current() === undefined) {
 		play(songs);
 		return;
@@ -465,16 +463,19 @@ const jumpTo = (position: number) => {
 	startSong(position);
 };
 
-// The song after a removed one that was playing takes its place; mpv stops after the last.
-const removeAt = (position: number) => {
-	const song = queue()[position];
-	if (song === undefined) return;
-	const wasPlaying = position === index();
+// The song after the removed ones takes the place of one that was playing; mpv stops after
+// the last.
+const removeBetween = (from: number, to: number) => {
+	const removed = new Set(queue().slice(from, to + 1));
+	if (removed.size === 0) return;
+	const wasPlaying = index() >= from && index() <= to;
 	batch(() => {
-		setQueue((queued) => queued.filter((_, at) => at !== position));
-		setUnshuffledQueue((queued) => queued.filter((other) => other !== song));
-		if (position < index()) setIndex((at) => at - 1);
+		setQueue((queued) => queued.filter((_, at) => at < from || at > to));
+		setUnshuffledQueue((queued) => queued.filter((song) => !removed.has(song)));
+		if (index() > to) setIndex((at) => at - (to - from + 1));
+		else if (wasPlaying) setIndex(from);
 	});
+	const position = from;
 	run(async (player) => {
 		if (!wasPlaying) {
 			await rebuild(player);
@@ -566,6 +567,9 @@ const toggleShuffle = () => {
 		setQueue([song, ...shuffle(queue().filter((other) => other !== song))]);
 		setIndex(0);
 	});
+	showMessage(
+		translate(isShuffled() ? "player.shuffleOn" : "player.shuffleOff"),
+	);
 	run(rebuild);
 };
 
@@ -575,6 +579,7 @@ const cycleRepeat = () => {
 			REPEAT_MODES[(REPEAT_MODES.indexOf(mode) + 1) % REPEAT_MODES.length] ??
 			"off",
 	);
+	showMessage(translate(REPEAT_REGISTRY[repeat()].label));
 	run(applyRepeat);
 };
 
@@ -606,19 +611,17 @@ export {
 	isShuffled,
 	jumpTo,
 	MAX_VOLUME,
-	message,
 	next,
 	play,
 	previous,
 	queue,
 	REPEAT_REGISTRY,
 	reattach,
-	removeAt,
+	removeBetween,
 	repeat,
 	seek,
 	seekTo,
 	setVolumeLevel,
-	showMessage,
 	shutDown,
 	togglePause,
 	toggleShuffle,

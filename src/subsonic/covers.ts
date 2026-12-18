@@ -3,9 +3,9 @@ import PQueue from "p-queue";
 
 import { api } from "@/subsonic/api.ts";
 
-// Pixels asked of the server. A thumbnail spans 4×2 cells, about 40 pixels square; the preview
-// is downloaded only for the highlighted item.
-const COVER_SIZES = { thumbnail: 48, preview: 600 } as const;
+// Pixels asked of the server. A thumbnail spans 4×2 cells, about 40 pixels square; a tile of
+// the album grid 14×7, about 140; the preview is downloaded only for the highlighted item.
+const COVER_SIZES = { thumbnail: 48, tile: 160, preview: 600 } as const;
 
 export type CoverKind = keyof typeof COVER_SIZES;
 
@@ -13,18 +13,22 @@ export type CoverKind = keyof typeof COVER_SIZES;
 const COVER_CACHE_SIZE = 500;
 
 // Each kind has its own queue, so the preview never waits behind a screenful of thumbnails.
-// Several thumbnails download at once.
+// Several thumbnails and tiles download at once.
 const queues: Record<CoverKind, PQueue> = {
 	thumbnail: new PQueue({ concurrency: 6 }),
+	tile: new PQueue({ concurrency: 4 }),
 	preview: new PQueue({ concurrency: 2 }),
 };
 
 // The server resizes one image at a time, more or less: while the highlighted item's preview
-// waits, no new thumbnail is started ahead of it. Those already running finish.
-queues.preview.addEventListener("add", () => queues.thumbnail.pause());
+// waits, no new thumbnail or tile is started ahead of it. Those already running finish.
+const BACKGROUND_QUEUES = [queues.thumbnail, queues.tile];
+queues.preview.addEventListener("add", () => {
+	for (const queue of BACKGROUND_QUEUES) queue.pause();
+});
 queues.preview.addEventListener("next", () => {
 	if (queues.preview.size === 0 && queues.preview.pending === 0) {
-		queues.thumbnail.start();
+		for (const queue of BACKGROUND_QUEUES) queue.start();
 	}
 });
 

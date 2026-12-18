@@ -1,24 +1,46 @@
-export const NEXT_KEYS: readonly string[] = ["j", "down"];
-export const PREVIOUS_KEYS: readonly string[] = ["k", "up"];
-// Rows moved at once with Shift, as in a select.
-export const FAST_STEP = 5;
-export const LEFT_KEYS: readonly string[] = ["h", "left"];
-export const RIGHT_KEYS: readonly string[] = ["l", "right"];
+import type { KeyEvent } from "@opentui/core";
 
-// Compared with the typed character (key.sequence), not key.name: on layouts where / or : needs Shift
-// (French Canadian), the terminal reports the base key, such as 3 or ., as the name.
-export const SEARCH_CHARACTER = "/";
-export const COMMAND_CHARACTER = ":";
+// Keys OpenTUI names rather than types: they are matched by name, every other key by the
+// character typed. On layouts where / or : needs Shift (French Canadian), the terminal
+// reports the base key, such as 3 or ., as the name, so a typed key is never matched by name.
+const NAMED_KEYS: readonly string[] = [
+	"up",
+	"down",
+	"left",
+	"right",
+	"return",
+	"escape",
+	"tab",
+	"backspace",
+];
 
-export const BACK_KEY = "escape";
-export const CONFIRM_KEY = "return";
-export const QUIT_KEY = "q";
-export const TAB_KEY = "tab";
-export const SUGGESTION_NEXT_KEYS: readonly string[] = ["down", "ctrl+n"];
-export const SUGGESTION_PREVIOUS_KEYS: readonly string[] = ["up", "ctrl+p"];
-
-// Playback, while browsing. Compared with the typed character, like / and :.
-export const PLAYER_KEYS = {
+// What each key does while browsing.
+export const NORMAL_KEYS = {
+	down: ["j", "down"],
+	up: ["k", "up"],
+	fastDown: ["J"],
+	fastUp: ["K"],
+	left: ["h", "left"],
+	right: ["l", "right"],
+	sidebar: ["ctrl+h"],
+	pane: ["ctrl+l"],
+	previousTab: ["H"],
+	nextTab: ["L"],
+	filter: ["/"],
+	command: [":"],
+	back: ["escape"],
+	activate: ["return"],
+	enqueue: ["a"],
+	remove: ["d"],
+	nowPlaying: ["o"],
+	quit: ["q"],
+	jump: ["g"],
+	bottom: ["G"],
+	halfPageDown: ["ctrl+d"],
+	halfPageUp: ["ctrl+u"],
+	visual: ["V", "v"],
+	help: ["?"],
+	finder: ["ctrl+p", "ctrl+f"],
 	togglePause: [" "],
 	next: ["n"],
 	previous: ["p"],
@@ -29,6 +51,56 @@ export const PLAYER_KEYS = {
 	shuffle: ["s"],
 	repeat: ["r"],
 } as const satisfies Record<string, readonly string[]>;
-export const ENQUEUE_CHARACTER = "a";
-export const REMOVE_CHARACTER = "d";
-export const NOW_PLAYING_CHARACTER = "o";
+
+// After g: g goes to the top, as in Vim; the sections take theirs from the rail.
+export const JUMP_TOP_KEY = "g";
+export const JUMP_BOTTOM_KEY = "G";
+// A count before a move repeats it: 5j. 0 only continues a count.
+export const COUNT_DIGITS = /^[1-9]$/;
+export const COUNT_CONTINUE = "0";
+
+// Rows moved at once with J and K, and with ctrl+d and ctrl+u.
+export const FAST_STEP = 5;
+export const HALF_PAGE = 10;
+
+// While typing: in the filter, the command line and the finder.
+export const INPUT_KEYS = {
+	close: ["escape"],
+	confirm: ["return"],
+	complete: ["tab"],
+	next: ["down", "ctrl+n", "ctrl+j"],
+	previous: ["up", "ctrl+p", "ctrl+k"],
+} as const satisfies Record<string, readonly string[]>;
+
+// Keys that print as nothing visible.
+const KEY_LABELS: Partial<Record<string, string>> = { " ": "space" };
+const KEY_SEPARATOR = "/";
+
+export type NormalAction = keyof typeof NORMAL_KEYS;
+
+// A key as the screen writes it: space for " ".
+const keyLabel = (key: string) => KEY_LABELS[key] ?? key;
+
+// The first key of each binding, as the screen lists them: -/+.
+export const keysLabel = (...bindings: (readonly string[])[]) =>
+	bindings.map(([first = ""]) => keyLabel(first)).join(KEY_SEPARATOR);
+
+// The key as the bindings above write it: ctrl+d, return, j, G, space as " ".
+export const keyOf = (key: KeyEvent) => {
+	if (key.ctrl) return `ctrl+${key.name}`;
+	if (NAMED_KEYS.includes(key.name)) return key.name;
+	return key.sequence;
+};
+
+export const isBound = (bindings: readonly string[], key: KeyEvent) =>
+	bindings.includes(keyOf(key));
+
+export const actionFor = <Action extends string>(
+	bindings: Record<Action, readonly string[]>,
+	key: KeyEvent,
+) => {
+	const typed = keyOf(key);
+	return (Object.keys(bindings) as Action[]).find((action) =>
+		bindings[action].includes(typed),
+	);
+};
