@@ -59,7 +59,6 @@ import { getAlbumSongs } from "@/subsonic/api.ts";
 import { theme } from "@/themes/themes.ts";
 
 const FILTER_PROMPT = "/";
-// The panel, with its divider.
 
 // Every song of an entry: its own, or those of each of its albums.
 const songsOfEntry = async (entry: Entry) => {
