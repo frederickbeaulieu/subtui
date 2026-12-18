@@ -12,6 +12,7 @@ just                  # list recipes
 just init             # bun install
 just start            # bun index.tsx
 just check            # Biome check, then knip
+just test             # bun test
 just fix              # Biome's and knip's fixes
 bunx tsc --noEmit     # typecheck (not part of `just check`)
 bun outdated          # dependency versions

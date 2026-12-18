@@ -1,5 +1,17 @@
 export const SECONDS_PER_MINUTE = 60;
+const TIME_SEPARATOR = ":";
+const DIGITS = /^\d+$/;
 
 // A position in a song, as players show it: 3:07.
 export const formatPlayTime = (seconds: number) =>
-	`${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(Math.floor(seconds % SECONDS_PER_MINUTE)).padStart(2, "0")}`;
+	`${Math.floor(seconds / SECONDS_PER_MINUTE)}${TIME_SEPARATOR}${String(Math.floor(seconds % SECONDS_PER_MINUTE)).padStart(2, "0")}`;
+
+// The other way round, as typed: 3:07 or 187, in seconds; undefined when it is neither.
+export const parsePlayTime = (text: string) => {
+	const parts = text.split(TIME_SEPARATOR);
+	if (parts.length > 2 || !parts.every((part) => DIGITS.test(part))) {
+		return undefined;
+	}
+	const [minutes, seconds] = parts.length === 2 ? parts : ["0", ...parts];
+	return Number(minutes) * SECONDS_PER_MINUTE + Number(seconds);
+};

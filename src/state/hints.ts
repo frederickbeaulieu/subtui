@@ -26,6 +26,7 @@ const HINTS = {
 	enqueue: { keys: "a", label: "hints.enqueue" },
 	playPause: { keys: "space", label: "hints.playPause" },
 	skip: { keys: "n/p", label: "hints.skip" },
+	volume: { keys: "-/+", label: "hints.volume" },
 	remove: { keys: "d", label: "hints.remove" },
 	nowPlaying: { keys: "o", label: "hints.nowPlaying" },
 } as const satisfies Record<string, Hint>;

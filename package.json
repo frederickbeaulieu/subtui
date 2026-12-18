@@ -3,6 +3,9 @@
 	"module": "./index.tsx",
 	"type": "module",
 	"private": true,
+	"scripts": {
+		"test": "bun test"
+	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
 		"@types/bun": "latest",

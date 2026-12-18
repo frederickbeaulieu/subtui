@@ -9,6 +9,9 @@ init:
 start:
   bun index.tsx
 
+test:
+  bun test
+
 check:
   bunx --bun @biomejs/biome check
   bunx knip

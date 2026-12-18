@@ -1,21 +1,24 @@
 import { spawn } from "node:child_process";
+import { mkdir, rm } from "node:fs/promises";
+import { createConnection, type Socket } from "node:net";
+import { dirname } from "node:path";
 import { createInterface } from "node:readline";
-import type { Duplex } from "node:stream";
+import { delay } from "es-toolkit";
 
 const MPV_PROGRAM = "mpv";
-const IPC_DESCRIPTOR = 3;
 const SUCCESS = "success";
+const CONNECT_ATTEMPTS = 100;
+const CONNECT_INTERVAL_MS = 50;
 const MPV_ARGUMENTS = [
-	"--idle=yes",
+	// mpv waits for its first song, then quits once its playlist ends or is stopped: it
+	// never lingers with nothing to play.
+	"--idle=once",
 	"--no-terminal",
 	"--vid=no",
 	"--audio-display=no",
 	"--gapless-audio=yes",
-	// The next song, appended to the playlist, downloads before the current one ends.
+	// The next song downloads before the current one ends.
 	"--prefetch-playlist=yes",
-	// mpv talks JSON over this descriptor, and quits when it closes: a crashed app cannot
-	// leave music playing.
-	`--input-ipc-client=fd://${IPC_DESCRIPTOR}`,
 ];
 
 // The fields of mpv's events that the player reads; see "JSON IPC" in mpv's manual.
@@ -35,46 +38,66 @@ type Pending = {
 };
 
 type Options = {
-	// In percent, as mpv takes it.
+	socket: string;
+	// In percent, as mpv takes it; for an mpv this call starts.
 	volume: number;
 	onEvent: (event: MpvEvent) => void;
-	// mpv could not start, or stopped without being asked.
-	onExit: () => void;
+	// mpv quit or crashed; not after disconnect or quit.
+	onClose: () => void;
 };
 
 const isReply = (message: object): message is Reply => "request_id" in message;
 
-// One mpv process, idle until a file is loaded, driven through its JSON IPC.
-export const startMpv = (options: Options) => {
+const tryConnect = (path: string) =>
+	new Promise<Socket | undefined>((resolve) => {
+		const socket = createConnection(path);
+		socket.once("connect", () => resolve(socket));
+		socket.once("error", () => resolve(undefined));
+	});
+
+// Detached: mpv plays on after the app quits, and a closed terminal does not stop it.
+const spawnMpv = async (options: Options) => {
+	await mkdir(dirname(options.socket), { recursive: true });
+	// The socket file of an mpv that crashed refuses connections and blocks a new one.
+	await rm(options.socket, { force: true });
 	const child = spawn(
 		MPV_PROGRAM,
-		[...MPV_ARGUMENTS, `--volume=${options.volume}`],
-		{ stdio: ["ignore", "ignore", "ignore", "pipe"] },
+		[
+			...MPV_ARGUMENTS,
+			`--volume=${options.volume}`,
+			`--input-ipc-server=${options.socket}`,
+		],
+		{ detached: true, stdio: "ignore" },
 	);
-	// No process id: mpv did not start, likely not installed. The error event follows.
-	if (child.pid === undefined) {
-		child.once("error", () => undefined);
-		throw new Error(MPV_PROGRAM);
+	// Without a process id mpv did not start, likely not installed; its error event follows.
+	child.once("error", () => undefined);
+	if (child.pid === undefined) throw new Error(MPV_PROGRAM);
+	child.unref();
+	for (let attempt = 0; attempt < CONNECT_ATTEMPTS; attempt++) {
+		if (child.exitCode !== null) break;
+		const socket = await tryConnect(options.socket);
+		if (socket !== undefined) return socket;
+		await delay(CONNECT_INTERVAL_MS);
 	}
-	const channel = child.stdio[IPC_DESCRIPTOR] as Duplex;
+	throw new Error(MPV_PROGRAM);
+};
+
+// mpv's JSON IPC over its socket.
+const drive = (socket: Socket, options: Options) => {
 	const pending = new Map<number, Pending>();
 	let lastRequest = 0;
-	let isQuitting = false;
+	let isLeaving = false;
 
-	const fail = () => {
+	socket.on("error", () => undefined);
+	socket.once("close", () => {
 		for (const request of pending.values()) {
 			request.reject(new Error(MPV_PROGRAM));
 		}
 		pending.clear();
-		if (!isQuitting) options.onExit();
-		isQuitting = true;
-	};
-
-	child.once("error", fail);
-	child.once("exit", fail);
-	// A write after mpv is gone fails here; the exit above reports it.
-	channel.on("error", () => undefined);
-	createInterface({ input: channel }).on("line", (line) => {
+		if (!isLeaving) options.onClose();
+		isLeaving = true;
+	});
+	createInterface({ input: socket }).on("line", (line) => {
 		const message = JSON.parse(line) as MpvEvent | Reply;
 		if (!isReply(message)) {
 			options.onEvent(message);
@@ -90,24 +113,40 @@ export const startMpv = (options: Options) => {
 	// ({ name: "loadfile", url }); resolves to its data, rejects with mpv's error.
 	const command = (args: unknown[] | Record<string, unknown>) =>
 		new Promise<unknown>((resolve, reject) => {
-			if (isQuitting) {
+			if (isLeaving) {
 				reject(new Error(MPV_PROGRAM));
 				return;
 			}
 			lastRequest++;
 			pending.set(lastRequest, { resolve, reject });
-			channel.write(
+			socket.write(
 				`${JSON.stringify({ command: args, request_id: lastRequest })}\n`,
 			);
 		});
 
-	const quit = () => {
-		isQuitting = true;
-		child.kill();
+	// mpv plays on without the app.
+	const disconnect = () => {
+		isLeaving = true;
+		socket.end();
 	};
 
-	return { command, quit };
+	const quit = async () => {
+		await command(["quit"]).catch(() => undefined);
+		disconnect();
+	};
+
+	return { command, disconnect, quit };
 };
 
-export type Mpv = ReturnType<typeof startMpv>;
+// The mpv listening at the socket, else, when canStart, a new one: isNew tells which.
+export const connectMpv = async (options: Options, canStart: boolean) => {
+	const running = await tryConnect(options.socket);
+	if (running !== undefined) {
+		return { mpv: drive(running, options), isNew: false };
+	}
+	if (!canStart) return undefined;
+	return { mpv: drive(await spawnMpv(options), options), isNew: true };
+};
+
+export type Mpv = ReturnType<typeof drive>;
 export type { MpvEvent };

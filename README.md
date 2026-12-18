@@ -18,3 +18,8 @@ bun install
 ```bash
 bun index.tsx
 ```
+
+The music goes on after you quit while a song plays or is paused; subtui picks it up
+when it starts again, and a second subtui takes it over from the first. mpv quits once
+the queue ends or is cleared. `MPV_SOCKET` sets where mpv listens (default
+`~/.cache/subtui/mpv.sock`).

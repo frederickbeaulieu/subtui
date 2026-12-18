@@ -17,11 +17,13 @@ export const HintBar = () => {
 		isBrowsing()
 			? [
 					HINTS.quit,
+					// Early, so that a narrow terminal does not cut it: the command bar lists
+					// every command with its key.
+					HINTS.command,
 					...activeHints(),
 					...(current() === undefined
 						? []
-						: [HINTS.playPause, HINTS.skip, HINTS.nowPlaying]),
-					HINTS.command,
+						: [HINTS.playPause, HINTS.skip, HINTS.volume, HINTS.nowPlaying]),
 				]
 			: activeHints();
 
