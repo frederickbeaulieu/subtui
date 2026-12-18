@@ -259,12 +259,12 @@ const restore = async (player: Mpv) => {
 	});
 	const song = typeof position === "number" ? state.songs[position] : undefined;
 	if (song === undefined || typeof position !== "number") return;
-	const at = typeof seconds === "number" ? seconds : 0;
+	const elapsedSeconds = typeof seconds === "number" ? seconds : 0;
 	startedEntry = ids[position];
 	countedEntry = startedEntry;
-	showSong(position, at);
+	showSong(position, elapsedSeconds);
 	// The app attached before took the play once it passed this point.
-	hasScrobbled = at >= scrobbleAt(song);
+	hasScrobbled = elapsedSeconds >= scrobbleAt(song);
 };
 
 // A song that failed, to load or mid-way, plays again once from where it was, in place of

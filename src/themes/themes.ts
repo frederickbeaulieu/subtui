@@ -149,11 +149,13 @@ const [theme, setTheme] = createStore<Theme>(
 // False when no theme file has that choice.
 const switchTheme = async (choice: string) => {
 	if (!THEME_CHOICES.includes(choice)) return false;
-	const at = choice.lastIndexOf(CHOICE_SEPARATOR);
-	const variant = choice.slice(at + 1);
+	const separatorIndex = choice.lastIndexOf(CHOICE_SEPARATOR);
+	const variant = choice.slice(separatorIndex + 1);
 	if (!isVariant(variant)) return false;
 	setTheme(
-		reconcile(buildTheme(await readTheme(choice.slice(0, at)), variant)),
+		reconcile(
+			buildTheme(await readTheme(choice.slice(0, separatorIndex)), variant),
+		),
 	);
 	return true;
 };

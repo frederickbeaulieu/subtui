@@ -291,8 +291,9 @@ export const Browse = (props: { section: Section }) => {
 			return;
 		}
 		if (!isGenres()) return;
-		const at = GENRE_CONTENTS.indexOf(genreContent());
-		const next = GENRE_CONTENTS[wrapIndex(at + delta, GENRE_CONTENTS.length)];
+		const contentIndex = GENRE_CONTENTS.indexOf(genreContent());
+		const next =
+			GENRE_CONTENTS[wrapIndex(contentIndex + delta, GENRE_CONTENTS.length)];
 		if (next === undefined) return;
 		setGenreContent(next);
 		setItemCursor(0);
