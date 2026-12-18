@@ -1,5 +1,4 @@
 import { useKeyboard, useTerminalDimensions } from "@opentui/solid";
-import { clamp } from "es-toolkit";
 import {
 	type Accessor,
 	createEffect,
@@ -17,6 +16,7 @@ import {
 } from "@/components/shell/commands.ts";
 import { translate } from "@/i18n/i18n.ts";
 import { actionFor, INPUT_ACTION, INPUT_KEYS } from "@/lib/keys.ts";
+import { scrollWindow } from "@/lib/layout.ts";
 import { useQuit } from "@/lib/quit.ts";
 import { fit, fitStart } from "@/lib/text.ts";
 import { consume } from "@/state/keymap.ts";
@@ -72,9 +72,8 @@ const createSuggestions = (commands: Command[]) => {
 			Math.floor(dimensions().height * SUGGESTION_SHARE) - POPUP_BORDER_ROWS,
 			MIN_SUGGESTIONS,
 		);
-	// The window moves only as far as it must to keep the highlight in it, after a resize too.
 	const windowStart = (highlight: number) =>
-		clamp(offset(), Math.max(highlight - visibleCount() + 1, 0), highlight);
+		scrollWindow(offset(), highlight, visibleCount(), matches().length);
 	const shown = createMemo(() => {
 		const start = windowStart(highlighted());
 		return matches().slice(start, start + visibleCount());
