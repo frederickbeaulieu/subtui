@@ -65,6 +65,8 @@ const UP_NEXT_ARTIST_WIDTH = 16;
 const [upNextCursor, setUpNextCursor] = createSignal(0);
 
 const upNext = () => queue().slice(index() + 1);
+// The row the cursor shows: Up next shrinks as songs play, and the cursor can be left past
+// its end.
 const upNextRow = () => clampIndex(upNextCursor(), upNext().length);
 
 // A control as a pill, then the key that does the same.
@@ -311,11 +313,11 @@ const registerStageKeys = () =>
 		},
 		activate: () => {
 			if (upNext().length === 0) return;
-			jumpTo(index() + 1 + upNextCursor());
+			jumpTo(index() + 1 + upNextRow());
 			setUpNextCursor(0);
 		},
 		enqueue: () => {
-			const song = upNext()[upNextCursor()];
+			const song = upNext()[upNextRow()];
 			if (song !== undefined) enqueue([song]);
 		},
 		back: toggleNowPlaying,
