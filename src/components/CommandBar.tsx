@@ -72,10 +72,11 @@ type Command = {
 // Loads songs for a play mode; a mode that finds none says so on the player line.
 const loadPlayMode = (
 	load: () => Promise<Child[]>,
-	then: (songs: Child[]) => void,
+	start: (songs: Child[]) => void,
 ) =>
 	void load().then(
-		(songs) => (songs.length > 0 ? then(songs) : showMessage("player.noSongs")),
+		(songs) =>
+			songs.length > 0 ? start(songs) : showMessage("player.noSongs"),
 		() => showMessage("player.noSongs"),
 	);
 

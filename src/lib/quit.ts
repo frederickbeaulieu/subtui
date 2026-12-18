@@ -4,7 +4,7 @@ import { useRenderer } from "@opentui/solid";
 import { shutDown } from "@/state/player.ts";
 
 // Every way out ends the renderer: q, :quit, and ctrl+c or a signal, which OpenTUI handles
-// itself. The process exits then, or the audio engine and the position timer would keep it
+// itself. The process exits then, or mpv and the position timer would keep it
 // running, playing, behind a restored terminal.
 export const useExitWithRenderer = () => {
 	const renderer = useRenderer();

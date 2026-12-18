@@ -10,6 +10,8 @@ const FAILED_STATUS = "failed";
 
 // The most albums or songs Navidrome returns for one list request (size, count).
 export const MAX_LIST_SIZE = 500;
+// Songs fetched for a play mode: about three hours of music.
+export const PLAY_MODE_SIZE = 50;
 
 type FailedResponse = {
 	status: typeof FAILED_STATUS;
@@ -60,9 +62,6 @@ export const getAlbumList = async (params: AlbumListParams) =>
 
 export const getAlbumSongs = async (id: string) =>
 	(await api.getAlbum({ id })).album.song ?? [];
-
-// Songs fetched for a play mode: about three hours of music.
-export const PLAY_MODE_SIZE = 50;
 
 // Without a size, the server's default (10).
 export const getRandomSongs = async (size?: number) =>

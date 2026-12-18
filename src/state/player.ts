@@ -183,7 +183,7 @@ const startSong = (position: number, seconds = 0) => {
 	playlistQueue.clear();
 	playlistQueue
 		.add(async () => {
-			const reply = await engine().command({
+			const reply = await ensureMpv().command({
 				name: "loadfile",
 				url: await streamURL(song),
 				flags: "replace",
@@ -268,7 +268,8 @@ const stopWithoutMpv = () => {
 	showMessage("player.noMpv");
 };
 
-const engine = () => {
+// mpv, started on first use.
+const ensureMpv = () => {
 	if (mpv !== undefined) return mpv;
 	let started: Mpv;
 	try {
